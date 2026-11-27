@@ -7709,7 +7709,7 @@ try {
       const three = view(), stored = store.read('deal', null)?.ndChecks || null, addr = location.search;
       State.deal = keep.deal; if (keep.stored) store.write('deal', keep.stored); saveDeal(); navigate('/property/calculator' + (State.view === 'property' && new URLSearchParams(location.search).get('view') === 'full' ? '' : '?view=full')); await w(300);
       return JSON.stringify({ ids: ND_CHECK_IDS, words: ND_CHECK_IDS.map(id => [ND_CHECKS[id].label, ND_CHECKS[id].what.length]), unchanged: same(none, all),
-        back: back.ndChecks ?? null, junk: 'ndChecks' in junk, open7, three, stored, addr: /ndChecks:developer%2Clayout%2Cincentives|ndChecks:developer,layout,incentives/.test(decodeURIComponent(addr)) });
+        back: back.ndChecks ?? null, junk: 'ndChecks' in junk, open7, three, stored, addr: /ndChecks:layout,developer,incentives/.test(decodeURIComponent(addr)) });
     })()`));
     const p = [];
     if (JSON.stringify(r.ids) !== '["layout","fittings","services","surroundings","parking","developer","incentives"]') p.push(`the questions are ${r.ids.join(', ')}`);
