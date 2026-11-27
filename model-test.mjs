@@ -7685,6 +7685,45 @@ try {
     if (p.length) fail('p4 N8: on the Lab, New development and its inputs are written only on Save', p);
     else ok(`p4 N8: on a saved property in the Lab, New development draws the developer premium model in the price section's place, the premium Unavailable; a comparable, the two months and the Form C template spaced to VP are moves of every column (${one.cols.map(c => c[0]).join(', ')}) — the premium RM100,000, construction interest worked out — with the record, the calculator's deal and the address unwritten and Save offered; Save writes them to the property`);
   });
+  /* THE SHOW-UNIT QUESTIONS (the owner, 27 Nov 2026): seven, drawn before
+     the route's inputs on the calculator; a tick is stored in the list's
+     order, travels in the address, is refused when unknown, and moves no
+     figure — the premium and the construction interest are the same with
+     every question found out as with none. */
+  await p4try('p4 N9: the show-unit questions are ticked, kept and carried, and move nothing', async () => {
+    const r = JSON.parse(await evaluate(`(async () => {
+      const w = (ms) => new Promise(res => setTimeout(res, ms));
+      const fresh = () => ({ ...PROPERTY_DEFAULT_DEAL, evidence: { ...PROPERTY_DEFAULT_DEAL.evidence }, checks: {}, touched: {} });
+      const d = { ...${P4_DEAL}, ndSchedule: '10@0,15@4,75@' };
+      const same = (a, b) => ['premium', 'constructionInterest', 'idc', 'cashRequired'].every(k => JSON.stringify(a[k] ?? null) === JSON.stringify(b[k] ?? null));
+      const none = newDevModel(d), all = newDevModel({ ...d, ndChecks: [...ND_CHECK_IDS] });
+      const back = fresh(); applyDealParam(back, dealToParam({ ...d, ndChecks: ['parking', 'layout'] }));
+      const junk = fresh(); applyDealParam(junk, 'ndChecks:layout,guess');
+      const keep = { deal: State.deal, stored: store.read('deal', null) };
+      const view = () => ({ legend: (document.querySelector('#pc-nd-checks legend')?.textContent || '').trim(),
+        boxes: [...document.querySelectorAll('#pc-nd-checks input[type=checkbox]')].map(n => [n.id.replace('pc-nd-ck-', ''), n.checked]),
+        before: !!document.getElementById('pc-nd-checks') && !!document.getElementById('pc-nd-inputs') && (document.getElementById('pc-nd-checks').compareDocumentPosition(document.getElementById('pc-nd-inputs')) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0 });
+      State.deal = { ...d }; saveDeal(); navigate('/property/calculator' + (State.view === 'property' && new URLSearchParams(location.search).get('view') === 'full' ? '' : '?view=full')); await w(600);
+      const open7 = view();
+      for (const id of ['developer', 'layout', 'incentives']) { document.getElementById('pc-nd-ck-' + id).click(); await w(250); }
+      const three = view(), stored = store.read('deal', null)?.ndChecks || null, addr = location.search;
+      State.deal = keep.deal; if (keep.stored) store.write('deal', keep.stored); saveDeal(); navigate('/property/calculator' + (State.view === 'property' && new URLSearchParams(location.search).get('view') === 'full' ? '' : '?view=full')); await w(300);
+      return JSON.stringify({ ids: ND_CHECK_IDS, words: ND_CHECK_IDS.map(id => [ND_CHECKS[id].label, ND_CHECKS[id].what.length]), unchanged: same(none, all),
+        back: back.ndChecks ?? null, junk: 'ndChecks' in junk, open7, three, stored, addr: /ndChecks:developer%2Clayout%2Cincentives|ndChecks:developer,layout,incentives/.test(decodeURIComponent(addr)) });
+    })()`));
+    const p = [];
+    if (JSON.stringify(r.ids) !== '["layout","fittings","services","surroundings","parking","developer","incentives"]') p.push(`the questions are ${r.ids.join(', ')}`);
+    if (r.words.some(([label, n]) => !label || n < 60)) p.push(`a question is bare: ${JSON.stringify(r.words)}`);
+    if (!r.unchanged) p.push('a tick moves the developer premium model');
+    if (JSON.stringify(r.back) !== '["layout","parking"]') p.push(`the address carries the ticks as ${JSON.stringify(r.back)} (the list's own order expected)`);
+    if (r.junk) p.push('the address took an unknown question');
+    if (!r.open7.before || !/7 of 7 still to find out/.test(r.open7.legend) || r.open7.boxes.length !== 7 || r.open7.boxes.some(b => b[1])) p.push(`none ticked, the calculator: ${JSON.stringify(r.open7)}`);
+    if (!/4 of 7 still to find out/.test(r.three.legend) || r.three.boxes.filter(b => b[1]).map(b => b[0]).join() !== 'layout,developer,incentives') p.push(`three ticked, the calculator: ${JSON.stringify(r.three)}`);
+    if (JSON.stringify(r.stored) !== '["layout","developer","incentives"]') p.push(`stored as ${JSON.stringify(r.stored)}`);
+    if (!r.addr) p.push('the address does not carry the three ticks');
+    if (p.length) fail('p4 N9: the show-unit questions are ticked, kept and carried, and move nothing', p);
+    else ok('p4 N9: seven show-unit questions stand before the new development\'s inputs on the calculator ("7 of 7 still to find out"); three ticked read "4 of 7", are stored and carried in the address in the list\'s order, an unknown one is refused, and the premium and construction interest are the same with every question found out as with none');
+  });
   /* ---- end p4-newdev ---- */
 
   /* ---- p5-commercial ---- */

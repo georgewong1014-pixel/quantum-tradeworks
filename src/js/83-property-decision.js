@@ -655,6 +655,30 @@ function auctionChecklist({ d, prefix, answer }) {
   return fs;
 }
 
+/* THE SHOW-UNIT QUESTIONS (the owner, 27 Nov 2026): what to find out at a
+   new development, each ticked once found out (ndChecks). Drawn as the
+   auction's checklist is; nothing in the model reads the ticks. */
+function ndChecklist({ d, prefix, answer }) {
+  const ticked = new Set(Array.isArray(d.ndChecks) ? d.ndChecks : []);
+  const open = ND_CHECK_IDS.filter(id => !ticked.has(id)).length;
+  const fs = el('fieldset', { class: 'au-checks nd-checks', id: `${prefix}-nd-checks`, tabindex: '-1' });
+  fs.append(el('legend', { class: 'au-legend' }, `Ask at the show unit — ${open} of ${ND_CHECK_IDS.length} still to find out`));
+  fs.append(el('p', { class: 'au-note' }, 'What to find out from the agent, the developer and the SPA before the figures on this route are relied on. No figure moves on a tick; the last question points at the inputs below.'));
+  const list = el('ul', { class: 'au-check-list' });
+  for (const id of ND_CHECK_IDS) {
+    const c = ND_CHECKS[id], cid = `${prefix}-nd-ck-${id}`;
+    list.append(el('li', { class: 'au-check', 'data-check': id }, el('label', { class: 'au-check-row', for: cid }, [
+      el('input', { type: 'checkbox', id: cid, checked: ticked.has(id) ? '' : null, onchange: (e) => {
+        const next = ND_CHECK_IDS.filter(x => (x === id ? e.target.checked : ticked.has(x)));
+        answer('ndChecks', next.length ? next : null);
+      } }),
+      el('span', { class: 'au-check-body' }, [el('strong', {}, c.label), el('span', { class: 'au-check-what' }, c.what)]),
+    ])));
+  }
+  fs.append(list);
+  return fs;
+}
+
 /* THE WATERFALL (L2): from the comparables' median down to the reserve
    and the bid, then up by what the auction adds, to the effective cost. A
    row a step: its name, its kind, its amount, and a bar on one scale —
@@ -1176,6 +1200,8 @@ function pcNewDevInputs(d) {
   const gate = routeAssetGate(d);
   if (gate?.scope === 'route') { box.append(el('p', { class: 'metaline nd-gate', 'data-gate': 'route' }, `Not for this asset: ${gate.why}`)); return box; }
   box.append(el('p', { class: 'metaline', style: 'margin-bottom:8px' }, 'The purchase price above is the SPA price: every figure is worked from it.'));
+  /* The show-unit questions first: the last of them names the inputs. */
+  box.append(ndChecklist({ d, prefix: 'pc', answer: (k, v) => { if (pcSubAnswer(d, k, v)) renderKeepFocus(); } }));
   box.append(ndInputs({ d, prefix: 'pc',
     answer: (k, v) => { if (pcSubAnswer(d, k, v)) renderKeepFocus(); },
     evidence: (k, label) => (k === 'ndCompPrice' || k === 'ndRebates' ? pcEvidencePick(d, k, label) : null),
