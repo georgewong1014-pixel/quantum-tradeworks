@@ -7709,7 +7709,7 @@ try {
       const three = view(), stored = store.read('deal', null)?.ndChecks || null, addr = location.search;
       State.deal = keep.deal; if (keep.stored) store.write('deal', keep.stored); saveDeal(); navigate('/property/calculator' + (State.view === 'property' && new URLSearchParams(location.search).get('view') === 'full' ? '' : '?view=full')); await w(300);
       return JSON.stringify({ ids: ND_CHECK_IDS, words: ND_CHECK_IDS.map(id => [ND_CHECKS[id].label, ND_CHECKS[id].what.length]), unchanged: same(none, all),
-        back: back.ndChecks ?? null, junk: 'ndChecks' in junk, open7, three, stored, addr: /ndChecks:layout,developer,incentives/.test(decodeURIComponent(addr)) });
+        back: back.ndChecks ?? null, junk: 'ndChecks' in junk, open7, three, stored, addr: /ndChecks:layout(,|%2C)developer(,|%2C)incentives/.test(decodeURIComponent(addr)), graded: /evidence\\.ndChecks/.test(decodeURIComponent(addr)) || 'ndChecks' in (store.read('deal', null)?.evidence || {}) });
     })()`));
     const p = [];
     if (JSON.stringify(r.ids) !== '["layout","fittings","services","surroundings","parking","developer","incentives"]') p.push(`the questions are ${r.ids.join(', ')}`);
@@ -7721,6 +7721,7 @@ try {
     if (!/4 of 7 still to find out/.test(r.three.legend) || r.three.boxes.filter(b => b[1]).map(b => b[0]).join() !== 'layout,developer,incentives') p.push(`three ticked, the calculator: ${JSON.stringify(r.three)}`);
     if (JSON.stringify(r.stored) !== '["layout","developer","incentives"]') p.push(`stored as ${JSON.stringify(r.stored)}`);
     if (!r.addr) p.push('the address does not carry the three ticks');
+    if (r.graded) p.push('a tick was recorded as an evidence grade');
     if (p.length) fail('p4 N9: the show-unit questions are ticked, kept and carried, and move nothing', p);
     else ok('p4 N9: seven show-unit questions stand before the new development\'s inputs on the calculator ("7 of 7 still to find out"); three ticked read "4 of 7", are stored and carried in the address in the list\'s order, an unknown one is refused, and the premium and construction interest are the same with every question found out as with none');
   });

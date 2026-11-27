@@ -1201,7 +1201,9 @@ function pcNewDevInputs(d) {
   if (gate?.scope === 'route') { box.append(el('p', { class: 'metaline nd-gate', 'data-gate': 'route' }, `Not for this asset: ${gate.why}`)); return box; }
   box.append(el('p', { class: 'metaline', style: 'margin-bottom:8px' }, 'The purchase price above is the SPA price: every figure is worked from it.'));
   /* The show-unit questions first: the last of them names the inputs. */
-  box.append(ndChecklist({ d, prefix: 'pc', answer: (k, v) => { if (pcSubAnswer(d, k, v)) renderKeepFocus(); } }));
+  /* Written as the auction's checklist is: a tick is an answer, never an
+     evidence grade (pcSubAnswer would record one). */
+  box.append(ndChecklist({ d, prefix: 'pc', answer: (k, v) => { if (setDealAnswer(d, k, v)) { saveDeal(); renderKeepFocus(); } } }));
   box.append(ndInputs({ d, prefix: 'pc',
     answer: (k, v) => { if (pcSubAnswer(d, k, v)) renderKeepFocus(); },
     evidence: (k, label) => (k === 'ndCompPrice' || k === 'ndRebates' ? pcEvidencePick(d, k, label) : null),
