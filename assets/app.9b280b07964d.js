@@ -13022,7 +13022,7 @@ const TOOLS = [
     proof: { journey: 'equities', step: 'The watchlist lists it' },
     action: { label: 'Create a watchlist', path: '/my/watchlists' } },
   { id: 'myAlerts', product: null, label: 'My Alerts', path: '/my/alerts', views: ['alerts'],
-    status: 'live', statusNote: 'Both kinds, each labelled: the conditions that hold now in the research you follow, with their source period, and your price thresholds; and your scanner setups’ matches where the scanner’s record is here. Nothing leaves this browser.',
+    status: 'live', statusNote: 'Both kinds, each labelled: the conditions that hold now in the research you follow, with their source period, and your price thresholds; and your scanner setups’ matches where the scanner’s record is here. Nothing leaves this browser. Not available yet: monitoring and recorded matches.',
     proof: { journey: 'cases', step: 'Set a price threshold: crossed, and listed with its source once price moves are shown' },
     action: { label: 'Review your alerts', path: '/my/alerts' } },
   { id: 'saved', product: null, label: 'Saved work', path: '/my/workspace', views: ['workspace'],
@@ -13331,7 +13331,11 @@ const SHEET_FOOT = [
 const APP_NAV_WORKSPACE = [
   { id: 'dashboard',  label: 'My Dashboard', icon: 'layout', path: '/app' },
   { id: 'watchlists', label: 'Watchlists',   icon: 'list',   path: '/my/watchlists' },
-  { id: 'alerts',     label: 'My Alerts',    icon: 'bell',   path: '/my/alerts' },
+  /* note: said with the link (aria-description), as the products' are —
+     what the page lists is read in this browser, and the hosted half is not
+     available yet (a review of 28 Nov 2026 read the link against the public
+     pages' "not available yet"). */
+  { id: 'alerts',     label: 'My Alerts',    icon: 'bell',   path: '/my/alerts', note: 'Read in this browser. Not available yet: monitoring and recorded matches.' },
   { id: 'workspace',  label: 'Saved work', icon: 'folder', path: '/my/workspace' },
   ...(SHOW_REPORTS ? [{ id: 'reports', label: 'Print & share', icon: 'doc', path: '/my/reports' }] : []),
 ];
@@ -28278,10 +28282,13 @@ const PUB_LAB_KEYS = ['instalment', 'safeCashRequired', 'cashflowMonthly'];
    required is shown: the homepage's card and the two on /how-it-works, as
    /property-investing and the Lab already do (the T7 preview of 24 Oct 2026,
    carried over on the owner's word, 20 Nov 2026). */
-/* short: the homepage card's two words ("RM3,960 estimated"), which keeps
-   its figure inside the homepage's 20-word budget (plan 3.6). */
+/* short: the homepage card's words ("of which RM3,960 estimated"), which
+   keep its figure inside the homepage's 20-word budget (plan 3.6). "of
+   which" (the owner's wording, 28 Nov 2026, from a review that read the
+   smaller figure as a second total): it is a part of the cash required
+   above it, not another amount. */
 const pubUnverified = (m, short = false) => (m?.unconfirmedCost > 0
-  ? (short ? `${labMoney(m.unconfirmedCost)} ${feeUncertainKind(m, true)}` : `${labMoney(m.unconfirmedCost)} on ${feeUncertainKind(m, true)} lines`) : null);
+  ? (short ? `of which ${labMoney(m.unconfirmedCost)} ${feeUncertainKind(m, true)}` : `${labMoney(m.unconfirmedCost)} on ${feeUncertainKind(m, true)} lines`) : null);
 /* The price the reader moved it to, kept in this tab's memory only (never
    stored: the page reads nothing the reader keeps) so a redraw — the
    filings landing a moment after the page opens — leaves it where it was. */
@@ -28294,7 +28301,13 @@ function pubLabRun(price) {
 /* badgeLink: false where every target on the page is held to 44px
    (/property-investing): the badge is then its word and its note, not a
    link of its own. */
-function pubVisProperty({ badgeLink = true, shortNote = true } = {}) {
+/* srcLabel: the source label's words after the Illustrative badge (whose
+   fine print names the sample deal). The homepage card's figure is held to
+   20 words (plan 3.6), and "of which" (28 Nov 2026) took two of them, so
+   its label is the four words "Not a real listing"; /property-investing
+   says "Sample deal — not a real listing" under both its figures, as
+   served-check reads it there. */
+function pubVisProperty({ badgeLink = true, shortNote = true, srcLabel = 'Not a real listing' } = {}) {
   const inp = LAB_INPUT_BY_K.price;
   const base = num0(PROPERTY_DEFAULT_DEAL.price);
   const [lo, hi] = inp.span(base);
@@ -28357,7 +28370,7 @@ function pubVisProperty({ badgeLink = true, shortNote = true } = {}) {
     figs,
     el('div', { class: 'pub-lab-flow' }, [bars,
       el('p', { class: 'pub-vis-legend', 'aria-hidden': 'true' }, [el('i', { class: 'pub-sw pub-sw-rent' }), 'Rent', el('i', { class: 'pub-sw pub-sw-rep' }), 'Repayment', el('i', { class: 'pub-sw pub-sw-cost' }), 'Costs'])]),
-    el('figcaption', { class: 'pub-vis-cap' }, el('p', { class: 'pub-vis-src', id: 'pub-vis-lab-src' }, [kindBadge('illustrative', { fine: 'The sample deal', link: badgeLink }), el('span', {}, 'Sample deal — not a real listing')])),
+    el('figcaption', { class: 'pub-vis-cap' }, el('p', { class: 'pub-vis-src', id: 'pub-vis-lab-src' }, [kindBadge('illustrative', { fine: 'The sample deal', link: badgeLink }), el('span', {}, srcLabel)])),
   );
   return fig;
 }
@@ -30647,7 +30660,7 @@ VIEWS.propertyInvesting = () => {
     ]),
     el('div', { class: 'ls-disclosure pi-disclosure' }, el('p', {}, 'Arithmetic on your figures — not advice, and not an official property valuation.')),
   ]));
-  hero.append(el('div', { class: 'pi-hero-fig' }, pubVisProperty({ badgeLink: false })));
+  hero.append(el('div', { class: 'pi-hero-fig' }, pubVisProperty({ badgeLink: false, srcLabel: 'Sample deal — not a real listing' })));
   wrap.append(hero);
 
   /* -- the cost stack ------------------------------------------------------ */
@@ -32367,7 +32380,11 @@ VIEWS.alerts = () => {
      sentence is the lede now, which a phone shows whole. */
   wrap.append(pageHead({ title: 'My Alerts',
     lede: 'What holds now in the research you follow, and where your scanner setups held. None of it is an instruction to buy or sell.',
-    note: 'Each alert is labelled by kind — Research or Scanner matches — and names its source.' }));
+    /* Which half works, said where the sidebar's "My Alerts" lands (a
+       review of 28 Nov 2026 read the link against the public pages' "not
+       available yet"): both kinds are read in this browser; the hosted
+       half is named in the words of 12 Nov 2026 (55-views-public.js). */
+    note: 'Each alert is labelled by kind — Research or Scanner matches — and names its source. Both are read in this browser. Not available yet: monitoring and recorded matches.' }));
   appendSampleBanner(wrap);
 
   /* generated alert feed, thesis-linked first */

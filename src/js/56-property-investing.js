@@ -135,7 +135,7 @@ VIEWS.propertyInvesting = () => {
     ]),
     el('div', { class: 'ls-disclosure pi-disclosure' }, el('p', {}, 'Arithmetic on your figures — not advice, and not an official property valuation.')),
   ]));
-  hero.append(el('div', { class: 'pi-hero-fig' }, pubVisProperty({ badgeLink: false })));
+  hero.append(el('div', { class: 'pi-hero-fig' }, pubVisProperty({ badgeLink: false, srcLabel: 'Sample deal — not a real listing' })));
   wrap.append(hero);
 
   /* -- the cost stack ------------------------------------------------------ */
