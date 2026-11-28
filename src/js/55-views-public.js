@@ -187,10 +187,13 @@ const PUB_LAB_KEYS = ['instalment', 'safeCashRequired', 'cashflowMonthly'];
    required is shown: the homepage's card and the two on /how-it-works, as
    /property-investing and the Lab already do (the T7 preview of 24 Oct 2026,
    carried over on the owner's word, 20 Nov 2026). */
-/* short: the homepage card's two words ("RM3,960 estimated"), which keeps
-   its figure inside the homepage's 20-word budget (plan 3.6). */
+/* short: the homepage card's words ("of which RM3,960 estimated"), which
+   keep its figure inside the homepage's 20-word budget (plan 3.6). "of
+   which" (the owner's wording, 28 Nov 2026, from a review that read the
+   smaller figure as a second total): it is a part of the cash required
+   above it, not another amount. */
 const pubUnverified = (m, short = false) => (m?.unconfirmedCost > 0
-  ? (short ? `${labMoney(m.unconfirmedCost)} ${feeUncertainKind(m, true)}` : `${labMoney(m.unconfirmedCost)} on ${feeUncertainKind(m, true)} lines`) : null);
+  ? (short ? `of which ${labMoney(m.unconfirmedCost)} ${feeUncertainKind(m, true)}` : `${labMoney(m.unconfirmedCost)} on ${feeUncertainKind(m, true)} lines`) : null);
 /* The price the reader moved it to, kept in this tab's memory only (never
    stored: the page reads nothing the reader keeps) so a redraw — the
    filings landing a moment after the page opens — leaves it where it was. */
@@ -203,7 +206,13 @@ function pubLabRun(price) {
 /* badgeLink: false where every target on the page is held to 44px
    (/property-investing): the badge is then its word and its note, not a
    link of its own. */
-function pubVisProperty({ badgeLink = true, shortNote = true } = {}) {
+/* srcLabel: the source label's words after the Illustrative badge (whose
+   fine print names the sample deal). The homepage card's figure is held to
+   20 words (plan 3.6), and "of which" (28 Nov 2026) took two of them, so
+   its label is the four words "Not a real listing"; /property-investing
+   says "Sample deal — not a real listing" under both its figures, as
+   served-check reads it there. */
+function pubVisProperty({ badgeLink = true, shortNote = true, srcLabel = 'Not a real listing' } = {}) {
   const inp = LAB_INPUT_BY_K.price;
   const base = num0(PROPERTY_DEFAULT_DEAL.price);
   const [lo, hi] = inp.span(base);
@@ -266,7 +275,7 @@ function pubVisProperty({ badgeLink = true, shortNote = true } = {}) {
     figs,
     el('div', { class: 'pub-lab-flow' }, [bars,
       el('p', { class: 'pub-vis-legend', 'aria-hidden': 'true' }, [el('i', { class: 'pub-sw pub-sw-rent' }), 'Rent', el('i', { class: 'pub-sw pub-sw-rep' }), 'Repayment', el('i', { class: 'pub-sw pub-sw-cost' }), 'Costs'])]),
-    el('figcaption', { class: 'pub-vis-cap' }, el('p', { class: 'pub-vis-src', id: 'pub-vis-lab-src' }, [kindBadge('illustrative', { fine: 'The sample deal', link: badgeLink }), el('span', {}, 'Sample deal — not a real listing')])),
+    el('figcaption', { class: 'pub-vis-cap' }, el('p', { class: 'pub-vis-src', id: 'pub-vis-lab-src' }, [kindBadge('illustrative', { fine: 'The sample deal', link: badgeLink }), el('span', {}, srcLabel)])),
   );
   return fig;
 }
