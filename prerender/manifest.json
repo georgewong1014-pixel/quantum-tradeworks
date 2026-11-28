@@ -35,8 +35,8 @@
         "cellStops": 0,
         "emptyDetails": 0
       },
-      "digest": "49fd86061e3428df",
-      "changed": "2026-11-22"
+      "digest": "7b51679edc2af59a",
+      "changed": "2026-11-28"
     },
     "pages/about.html": {
       "path": "/about",
@@ -4555,8 +4555,8 @@
         "cellStops": 0,
         "emptyDetails": 0
       },
-      "digest": "c04e950b31b46299",
-      "changed": "2026-11-09"
+      "digest": "aeb663af12f50911",
+      "changed": "2026-11-28"
     },
     "pages/my/data.html": {
       "path": "/my/data",
@@ -4899,8 +4899,8 @@
         "cellStops": 0,
         "emptyDetails": 0
       },
-      "digest": "b962f0c9df318d00",
-      "changed": "2026-11-20"
+      "digest": "b2ff8c7e9a22a492",
+      "changed": "2026-11-28"
     },
     "pages/property.html": {
       "path": "/property",

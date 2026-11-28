@@ -735,7 +735,13 @@ VIEWS.alerts = () => {
      sentence is the lede now, which a phone shows whole. */
   wrap.append(pageHead({ title: 'My Alerts',
     lede: 'What holds now in the research you follow, and where your scanner setups held. None of it is an instruction to buy or sell.',
-    note: 'Each alert is labelled by kind — Research or Scanner matches — and names its source.' }));
+    /* Which half works, said where the sidebar's "My Alerts" lands (a
+       review of 28 Nov 2026 read the link against the public pages' "not
+       available yet"): what is listed is read in this browser; the hosted
+       half is named in the words of 12 Nov 2026 (55-views-public.js). It
+       comes first: a phone clamps the note to two lines (styles.css), and
+       these two sentences are what must stay in sight there. */
+    note: 'Read in this browser. Not available yet: monitoring and recorded matches. Each alert is labelled by kind — Research or Scanner matches — and names its source.' }));
   appendSampleBanner(wrap);
 
   /* generated alert feed, thesis-linked first */

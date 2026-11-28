@@ -666,7 +666,7 @@ const TOOLS = [
     proof: { journey: 'equities', step: 'The watchlist lists it' },
     action: { label: 'Create a watchlist', path: '/my/watchlists' } },
   { id: 'myAlerts', product: null, label: 'My Alerts', path: '/my/alerts', views: ['alerts'],
-    status: 'live', statusNote: 'Both kinds, each labelled: the conditions that hold now in the research you follow, with their source period, and your price thresholds; and your scanner setups’ matches where the scanner’s record is here. Nothing leaves this browser.',
+    status: 'live', statusNote: 'Both kinds, each labelled: the conditions that hold now in the research you follow, with their source period, and your price thresholds; and your scanner setups’ matches where the scanner’s record is here. Nothing leaves this browser. Not available yet: monitoring and recorded matches.',
     proof: { journey: 'cases', step: 'Set a price threshold: crossed, and listed with its source once price moves are shown' },
     action: { label: 'Review your alerts', path: '/my/alerts' } },
   { id: 'saved', product: null, label: 'Saved work', path: '/my/workspace', views: ['workspace'],
@@ -975,7 +975,11 @@ const SHEET_FOOT = [
 const APP_NAV_WORKSPACE = [
   { id: 'dashboard',  label: 'My Dashboard', icon: 'layout', path: '/app' },
   { id: 'watchlists', label: 'Watchlists',   icon: 'list',   path: '/my/watchlists' },
-  { id: 'alerts',     label: 'My Alerts',    icon: 'bell',   path: '/my/alerts' },
+  /* note: said with the link (aria-description), as the products' are —
+     what the page lists is read in this browser, and the hosted half is not
+     available yet (a review of 28 Nov 2026 read the link against the public
+     pages' "not available yet"). */
+  { id: 'alerts',     label: 'My Alerts',    icon: 'bell',   path: '/my/alerts', note: 'Read in this browser. Not available yet: monitoring and recorded matches.' },
   { id: 'workspace',  label: 'Saved work', icon: 'folder', path: '/my/workspace' },
   ...(SHOW_REPORTS ? [{ id: 'reports', label: 'Print & share', icon: 'doc', path: '/my/reports' }] : []),
 ];

@@ -2293,9 +2293,10 @@ const HOME_PAGE = read(HOME);
   for (const [path, n] of Object.entries(want)) {
     const r = got.get(path);
     if (r.status !== 200) { p.push(`${path}: ${described(r)}`); continue; }
-    /* The cards on / and /property-investing say it in two words
-       ("RM3,960 estimated", the homepage's 20-word budget); /how-it-works
-       in the Lab's ("RM3,960 on estimated lines"). */
+    /* The cards on / and /property-investing say it short ("of which
+       RM3,960 estimated" — a part of the cash required, the owner's words of
+       28 Nov 2026, inside the homepage's 20-word budget); /how-it-works in
+       the Lab's ("RM3,960 on estimated lines"). */
     const hits = (text(r.body).match(/RM\s?[\d,]+ (on (estimated|unverified) lines|estimated|unverified)\b/g) || []).length;
     if (hits < n) p.push(`${path}: serves the amount on estimated lines ${hits} time${hits === 1 ? '' : 's'} beside a cash required, not ${n}`);
   }
