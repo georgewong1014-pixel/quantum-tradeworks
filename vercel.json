@@ -1563,7 +1563,7 @@
       ]
     },
     {
-      "source": "/assets/app.9b280b07964d.js",
+      "source": "/assets/app.d067aad93203.js",
       "headers": [
         {
           "key": "Cache-Control",
@@ -1605,7 +1605,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'sha256-mygLB5ZNug9eIN6j2mHcd6aug5T9Dg8TRiJMxakr8/s=' 'sha256-mvVYHai1LccYsjxUMWOCQU2kZBxNiAxcLW8Py4GQnZE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'"
+          "value": "default-src 'self'; script-src 'self' 'sha256-0Geq2TIDY6ZBdpFg9S9utGXDJkS2YPnX7EaoFes/ZLM=' 'sha256-mvVYHai1LccYsjxUMWOCQU2kZBxNiAxcLW8Py4GQnZE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'"
         },
         {
           "key": "X-Content-Type-Options",
@@ -1614,7 +1614,7 @@
       ]
     },
     {
-      "source": "/((?!data/|vendor/|assets/app\\.9b280b07964d\\.js$|assets/app\\.0e5511a89ce8\\.css$).*)",
+      "source": "/((?!data/|vendor/|assets/app\\.d067aad93203\\.js$|assets/app\\.0e5511a89ce8\\.css$).*)",
       "headers": [
         {
           "key": "Cache-Control",
@@ -1622,7 +1622,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'sha256-mygLB5ZNug9eIN6j2mHcd6aug5T9Dg8TRiJMxakr8/s=' 'sha256-mvVYHai1LccYsjxUMWOCQU2kZBxNiAxcLW8Py4GQnZE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'"
+          "value": "default-src 'self'; script-src 'self' 'sha256-0Geq2TIDY6ZBdpFg9S9utGXDJkS2YPnX7EaoFes/ZLM=' 'sha256-mvVYHai1LccYsjxUMWOCQU2kZBxNiAxcLW8Py4GQnZE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'"
         },
         {
           "key": "X-Content-Type-Options",
