@@ -5004,7 +5004,7 @@
         ]
       },
       "inert": {
-        "buttons": 17,
+        "buttons": 13,
         "fields": 14,
         "choices": 1,
         "roles": 0,
@@ -5015,7 +5015,7 @@
         "cellStops": 0,
         "emptyDetails": 0
       },
-      "digest": "a3e6bccdf3e49ff0",
+      "digest": "65acdf06bd29c4f6",
       "changed": "2026-11-29"
     },
     "pages/property/comparables.html": {
