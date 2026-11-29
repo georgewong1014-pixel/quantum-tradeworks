@@ -1672,6 +1672,8 @@ const carriedResearchTab = () => currentTabIn(RESEARCH_TABS)
 
 let lastPath = location.pathname;
 function navigate(path, { push = true, replace = false } = {}) {
+  /* Leaving the calculator answers its "continue or start a new property" (71-property-models.js). */
+  if (typeof pmResumeLeft === 'function') pmResumeLeft(path);
   /* A path with no query keeps the current one — MINUS a tab that belongs to
      another view. A tab id means something only inside its own view, and a
      research tab riding onto /discover reached a panel lookup with no such
