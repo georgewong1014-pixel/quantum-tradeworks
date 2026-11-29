@@ -4848,7 +4848,17 @@ const HOME_PAGE = read(HOME);
     const inFlow = all(flow);
     const steps = inFlow.filter(n => B.hasClass(n, 'pf-step'));
     const words = steps.map(n => sight(n).trim()).join(' ');
-    if (words !== STEPS) p.push(`${path}: the steps read "${words}", not "${STEPS}"`);
+    /* The calculator is served in its Quick model, whose track is one line
+       (the owner, 29 Nov 2026: "Replace any duplicated step navigation with
+       a compact Current step / Next action indicator"): the step it is at,
+       named and marked, and the count — no step to press. */
+    if (path === '/property/calculator') {
+      const now = inFlow.find(n => attr(n, 'id') === 'pf-now');
+      const nowSaid = now ? sight(now).replace(/\s+/g, ' ').trim() : '';
+      if (!now || nowSaid !== 'Current step Analyse · 0 of 5 done') p.push(`${path}: the Quick model's track reads "${nowSaid}", not "Current step Analyse · 0 of 5 done"`);
+      if (inFlow.some(n => (n.tag === 'button' || n.tag === 'a') && B.hasClass(n, 'pf-step'))) p.push(`${path}: the Quick model serves step buttons beside its one-line track`);
+      if (words !== 'Analyse') p.push(`${path}: the marked step reads "${words}", not "Analyse"`);
+    } else if (words !== STEPS) p.push(`${path}: the steps read "${words}", not "${STEPS}"`);
     /* A served button is its words (prerender: its id and class kept), so
        a step is known by its id. */
     const cur = steps.filter(n => B.hasClass(n, 'is-here')).map(n => attr(n, 'data-pf-step') || String(attr(n, 'id') || '').replace(/^pf-/, ''));

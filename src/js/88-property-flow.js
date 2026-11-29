@@ -132,6 +132,10 @@ function pfMark(id) {
   const flow = document.querySelector('#views .pf-flow');
   if (!flow) return;
   flow.dataset.pfHere = id;
+  /* The Quick model's one-line indicator names the step rather than marking
+     one of five (pfNowNode). */
+  const now = document.getElementById('pf-now-step');
+  if (now) { now.dataset.pfStep = id; now.textContent = PF_STEPS.find(s => s.id === id)?.label || ''; }
   flow.querySelectorAll('.pf-step').forEach(n => {
     const on = n.dataset.pfStep === id;
     n.classList.toggle('is-here', on);
@@ -203,7 +207,7 @@ function pfNextGo(view, id) {
     const b = document.getElementById('wb-property-save');
     if (b && b.getClientRects().length) { lsGoTo(b.closest('.pm-bar') || b, b); return; }
   }
-  document.getElementById(`pf-${id}`)?.click();
+  pfStepGo(view, id);
 }
 /* THE TRACK, WRITTEN IN PLACE where the page is not redrawn (the Lab's
    paint; the comparison opened): each tick, each title and the count, only
@@ -222,6 +226,8 @@ function pfProgressPaint(done) {
     c.dataset.done = String(pfDoneCount(done));
     c.replaceChildren(...pfCountKids(done));
   }
+  const now = document.getElementById('pf-now');
+  if (now) now.title = pfNowTitle(done);
 }
 const pfCountKids = (done) => [pfDoneWords(done), pfDoneCount(done) ? el('span', { class: 'sr-only' }, `: ${pfDoneNames(done)}`) : null].filter(Boolean);
 /* The comparison opened (labGoTo, 82-property-lab.js): Compare is done for
@@ -457,55 +463,85 @@ function pfLabPaint(lab, ev) {
 /* The words the Lab's line beside its sliders carries on a phone. */
 function pfLabWords(lab, ev) { return `${ev ? `${ev.words} · ` : ''}${pfLabMovesWords(lab).words}.`; }
 
+/* WHAT A STEP DOES, pressed on a page's track or as its Next (pfNextGo) —
+   one place, so Next acts the same where the Quick model draws no steps. */
+function pfStepGo(view, id) {
+  if (id === 'explore') { navigate(pfExplore); return; }
+  if (id === 'evidence') { pfEvidenceGo(view); return; }
+  /* On the calculator, Analyse is the model on this page: back to its
+     first figure from the evidence, never away to the Lab (Compare
+     and the tab row go there). */
+  if (id === 'analyse' && view === 'property') {
+    pfAtEvidence = false; pfMark('analyse');
+    const t = document.getElementById('pc-quick') || document.querySelector('#views .pc-page');
+    if (t) lsGoTo(t);
+    return;
+  }
+  const ctx = pfContext(), onLab = view === 'propertyLab', save = id === 'save';
+  if (save && !(ctx ? ctx.moves : 0) && !onLab) { navigate('/property/models'); return; }
+  /* On the Lab itself: the comparison, or its Save, where they are —
+     and, with nothing to save there, the saved properties. */
+  if (onLab) {
+    if (id === 'analyse') { const t = document.getElementById('lab-root'); if (t) lsGoTo(t.closest('.lab-page') || t); return; }
+    if (labGoTo(id === 'compare' ? 'compare' : 'save')) return;
+    if (save) { navigate('/property/models'); return; }
+  }
+  pfToLab(ctx, id === 'compare' ? 'compare' : save ? 'save' : null);
+}
+/* Each step, done or not, for the indicator's title (the five steps' own
+   titles, one per line). */
+const pfNowTitle = (done) => PF_STEPS.map(s => pfStepTitle(s, done)).join('\n');
+/* The Quick model's track (see propertyFlowNode): "Current step Analyse ·
+   0 of 5 done". The step's name keeps the track's marks — .pf-step,
+   aria-current="step", data-pf-step — so what reads the marked step reads
+   it here; it is words, not a button. */
+function pfNowNode(here, done) {
+  return el('p', { class: 'pf-now', id: 'pf-now', title: pfNowTitle(done) }, [
+    el('span', { class: 'pf-k' }, 'Current step'), ' ',
+    el('span', { class: 'pf-step pf-now-step is-here', id: 'pf-now-step', 'aria-current': 'step', 'data-pf-step': here }, PF_STEPS.find(s => s.id === here)?.label || ''),
+    pfSep(),
+    el('span', { class: 'pf-count', id: 'pf-count', 'data-done': String(pfDoneCount(done)) }, pfCountKids(done))]);
+}
+
 /* THE LINE OF STEPS AND THE CONTEXT LINE, drawn above every Property page
    (drawPage, 35-ui.js). */
 function propertyFlowNode(view = State.view) {
   const here = pfHereOf(view);
   if (!here) return null;
   if (here === 'explore') { pfExplore = PF_EXPLORE_PATH[view]; pfExplored = true; }
-  const ctx = pfContext();
   const line = pfLineOf(view);
   const savedBase = pfSavedBase(line?.k);
   const done = pfDoneOf(view, { ev: line?.ev, moves: line?.moves || 0, savedBase });
   const onLab = view === 'propertyLab';
-  const unsaved = ctx ? ctx.moves : 0;
   /* Explore is a page — a link. Analyse, Evidence, Compare and Save act on
      the work this tab holds (the Lab's columns, moves and answers, in its
      memory): a link to them would open a new tab without it, so each is a
      button, and the line is no second strip of the tab row's links. */
   const step = (s) => {
-    const save = s.id === 'save', toModels = save && !unsaved && !onLab;
     const current = s.id === here;
     const attrs = { class: `pf-step${current ? ' is-here' : ''}${done[s.id] ? ' is-done' : ''}`, id: `pf-${s.id}`, 'aria-current': current ? 'step' : null, 'data-pf-step': s.id, title: pfStepTitle(s, done) };
     if (s.id === 'explore') return el('li', { class: 'pf-li' }, el('a', { ...attrs, href: href(pfExplore),
       onclick: (e) => { if (!pfPlain(e)) return; e.preventDefault(); navigate(pfExplore); } }, s.label));
-    return el('li', { class: 'pf-li' }, el('button', { ...attrs, type: 'button',
-      onclick: () => {
-        if (s.id === 'evidence') { pfEvidenceGo(view); return; }
-        /* On the calculator, Analyse is the model on this page: back to its
-           first figure from the evidence, never away to the Lab (Compare
-           and the tab row go there). */
-        if (s.id === 'analyse' && view === 'property') {
-          pfAtEvidence = false; pfMark('analyse');
-          const t = document.getElementById('pc-quick') || document.querySelector('#views .pc-page');
-          if (t) lsGoTo(t);
-          return;
-        }
-        if (toModels) { navigate('/property/models'); return; }
-        /* On the Lab itself: the comparison, or its Save, where they are —
-           and, with nothing to save there, the saved properties. */
-        if (onLab) {
-          if (s.id === 'analyse') { const t = document.getElementById('lab-root'); if (t) lsGoTo(t.closest('.lab-page') || t); return; }
-          if (labGoTo(s.id === 'compare' ? 'compare' : 'save')) return;
-          if (save) { navigate('/property/models'); return; }
-        }
-        pfToLab(ctx, s.id === 'compare' ? 'compare' : save ? 'save' : null);
-      } }, s.label));
+    return el('li', { class: 'pf-li' }, el('button', { ...attrs, type: 'button', onclick: () => pfStepGo(view, s.id) }, s.label));
   };
+  /* THE QUICK MODEL: ONE LINE, NOT A SECOND NAVIGATION (the owner, 29 Nov
+     2026: "Replace any duplicated step navigation with a compact Current
+     step / Next action indicator ... Fewer navigation decisions without
+     removing functionality"). Over the Quick model the five steps were five
+     more buttons under the tab row, beside the work bar's Save and the
+     line's Next. There the track is one line — the step this page is at and
+     how many are done (pfNowNode) — and the context line under it keeps the
+     one recommended action, Next. Nothing a step did is gone: Explore and
+     the Lab are the tab row's, Evidence is Next until it is done (and
+     "Review the defaults" in the answer), Compare and Save are the work
+     bar's and Next's, and the full model and every other Property page
+     keep the five. Under 640px nothing changes: the calculator drew no
+     steps there (its bar carries Analyse · Compare · Save). */
+  const compact = view === 'property' && typeof pcViewIsFull === 'function' && !pcViewIsFull();
   /* The count is not drawn on the Lab: the Lab's words before its first
      figure are budgeted (mobile.mjs, lab-words: 184 at 1440), and its ticks
      and its own numbered stages already say how far the work has got. */
-  const kids = [el('ol', { class: 'pf-steps' }, [...PF_STEPS.map(step),
+  const kids = [compact ? pfNowNode(here, done) : el('ol', { class: 'pf-steps' }, [...PF_STEPS.map(step),
     onLab ? null : el('li', { class: 'pf-li pf-count', id: 'pf-count', 'data-done': String(pfDoneCount(done)) }, pfCountKids(done))])];
   if (line) kids.push(pfLineNode(line, pfNextOf(view, line, done), view));
   /* Where the Evidence step was pressed from another page: its landing,
