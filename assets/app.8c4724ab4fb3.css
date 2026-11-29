@@ -7818,3 +7818,26 @@ input.au-in[type="text"] { text-align: left; }
    left alone, so no figure moves or dims while it is read. Opacity only. */
 .chart-settle svg :is(rect, path, line, circle, polyline, polygon) { animation: chart-settle 240ms ease-out 1; }
 @keyframes chart-settle { from { opacity: .3; } }
+
+/* ---- pm-resume ---- */
+/* CONTINUE, OR START A NEW PROPERTY (propertyResumeChoice,
+   71-property-models.js): once, above the inputs, where a returning reader
+   arrives. The two choices side by side and the same size; the card is the
+   model bar's surface with the brand's rule, so it reads as the page's
+   first question and not as a warning. */
+.pm-resume { display: flex; flex-direction: column; gap: var(--xs); margin: 0 0 var(--md); padding: var(--md) var(--lg); border-left: 3px solid var(--brand); }
+.pm-resume-h { margin: 0; font-size: var(--ls-support); line-height: 22px; font-weight: var(--weight-semibold); color: var(--ink); }
+.pm-resume-what { margin: 0; font-size: var(--ls-support); line-height: 22px; color: var(--ink-2); overflow-wrap: anywhere; }
+.pm-resume-what strong { color: var(--ink); font-weight: var(--weight-semibold); }
+.pm-resume-acts { display: flex; flex-wrap: wrap; gap: var(--xs); margin-top: 4px; }
+.pm-resume-acts > .btn { min-height: 44px; }
+.pm-resume-after { margin: 0; color: var(--ink-2); }
+/* Beside the model bar's foot on a desk (the bar spans the head's rows),
+   not under it. */
+@media (min-width: 1366px) { .pc-page > .pm-resume { grid-column: 1; } }
+@media (max-width: 639.98px) {
+  .pm-resume { padding: var(--md); }
+  .pm-resume-acts > .btn { flex: 1 1 100%; }
+}
+@media print { .pm-resume { display: none !important; } }
+/* ---- end pm-resume ---- */

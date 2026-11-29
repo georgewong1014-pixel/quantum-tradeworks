@@ -3789,6 +3789,11 @@ VIEWS.property = () => {
      before it is replaced. The report paywall's buttons at the page's end
      were once its only filled ones, 15,000px down. */
   wrap.append(propertyModelBar(d));
+  /* Continue the deal this tab opened on, or start a new property: once,
+     above the inputs, where a returning reader arrives (propertyResumeChoice,
+     71-property-models.js). */
+  const resume = propertyResumeChoice(d, arrival);
+  if (resume) wrap.append(resume);
   /* QUICK MODEL | FULL MODEL, at the top of the inputs (QT-003). */
   const full = pcViewIsFull();
   wrap.append(pcViewSwitch(full));

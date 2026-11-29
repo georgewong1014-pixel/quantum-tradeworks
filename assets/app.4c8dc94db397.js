@@ -14028,6 +14028,8 @@ const carriedResearchTab = () => currentTabIn(RESEARCH_TABS)
 
 let lastPath = location.pathname;
 function navigate(path, { push = true, replace = false } = {}) {
+  /* Leaving the calculator answers its "continue or start a new property" (71-property-models.js). */
+  if (typeof pmResumeLeft === 'function') pmResumeLeft(path);
   /* A path with no query keeps the current one — MINUS a tab that belongs to
      another view. A tab id means something only inside its own view, and a
      research tab riding onto /discover reached a panel lookup with no such
@@ -39779,6 +39781,58 @@ function propertyMovedNote(st) {
     ' The figures here use the versions in use now; your saved inputs are unchanged. ',
     el('a', { href: href('/data-sources#fee-rulebook') }, 'What changed')]);
 }
+/* CONTINUE IT, OR START A NEW ONE (the owner's harmonisation brief of 29 Nov
+   2026, item 5, from the orientation review of 28 Nov: the calculator
+   "opened an existing browser-saved model" and "New property" was
+   secondary). A returning reader opened the calculator on the last deal they
+   worked on with nothing before the first box to say so: the bar that names
+   it stands beside the page's head on a desk and under the model on a phone,
+   and its "New property" is one quiet button among several. So once, where
+   this tab opened on the calculator with the reader's own deal on it, the
+   two choices stand above the inputs at every width. Looking writes nothing:
+   no saved property and no stored deal changes until a choice is pressed,
+   and "Start a new property" is "New property" (newPropertyDeal), which
+   keeps work held nowhere else aside (propertySetAside). A link's own deal,
+   an edit, another property opened, or a move to another page answers it,
+   and it is not offered again in this tab. */
+let pmResume = location.pathname.replace(/\/+$/, '').endsWith('/property/calculator') ? 'unasked' : 'done';
+/* navigate (35-ui.js) calls this: leaving the calculator answers it. */
+function pmResumeLeft(path) {
+  if (pmResume !== 'done' && !String(path || '').split(/[?#]/)[0].replace(/\/+$/, '').endsWith('/property/calculator')) pmResume = 'done';
+}
+addEventListener('popstate', () => { if (pmResume !== 'done' && !location.pathname.replace(/\/+$/, '').endsWith('/property/calculator')) pmResume = 'done'; });
+function propertyResumeChoice(d = State.deal, arrival = null) {
+  if (pmResume === 'done') return null;
+  const st = propertyStatus(d);
+  const at = (s) => ({ id: s.rec ? s.rec.id : null, sc: s.sc ? s.sc.id : null });
+  if (pmResume === 'unasked') {
+    if (arrival?.replaced || (st.kind !== 'model' && st.kind !== 'unsaved')) { pmResume = 'done'; return null; }
+    pmResume = { snap: pmCopy(pmNormalInputs(d)), ...at(st) };
+  }
+  const now = at(st);
+  if (!pmSame(d, pmResume.snap) || now.id !== pmResume.id || now.sc !== pmResume.sc) { pmResume = 'done'; return null; }
+  const unsavedWork = st.kind === 'unsaved' || st.dirty;
+  const what = st.kind === 'model'
+    ? ['You were working on ', el('strong', {}, st.rec.name), st.sc ? [' — scenario ', el('strong', {}, `“${st.sc.name}”`)] : null,
+      st.dirty ? ', with changes not saved yet.' : `, saved ${pmWhen(st.sc ? st.sc.updatedAt : pmUpdated(st.rec))}.`]
+    : ['You were working on a deal not saved as a property yet.'];
+  const after = unsavedWork
+    ? 'Starting a new one keeps this work aside: “Restore my previous deal” puts it back.'
+    : `Starting a new one leaves “${st.rec.name}” saved in My properties.`;
+  /* To the model's first part (the Quick model's section; the full model's bar), not to a box: a phone's keyboard is not opened by a choice. */
+  const done = (focus) => { pmResume = 'done'; renderKeepFocus(); focusAfterRedraw(focus, '#pm-status'); };
+  const box = el('section', { class: 'card pm-resume', id: 'pm-resume', 'aria-labelledby': 'pm-resume-h' }, [
+    el('h2', { class: 'pm-resume-h', id: 'pm-resume-h' }, 'Continue, or start a new property?'),
+    el('p', { class: 'pm-resume-what' }, what),
+    el('div', { class: 'pm-resume-acts' }, [
+      el('button', { class: 'btn btn-primary', type: 'button', id: 'pm-resume-continue', onclick: () => done('#pc-quick') },
+        st.kind === 'model' ? 'Continue this property' : 'Continue this deal'),
+      el('button', { class: 'btn', type: 'button', id: 'pm-resume-new', onclick: () => { newPropertyDeal({ show: false }); done('#pc-quick'); } },
+        'Start a new property')]),
+    el('p', { class: 'caption pm-resume-after' }, [after, ' Both stay in this browser only.'])]);
+  return box;
+}
+
 function propertyModelBar(d = State.deal) {
   const st = propertyStatus(d);
   const bar = el('section', { class: 'card pm-bar ls-bar', 'aria-label': 'The property on the calculator' });
@@ -46302,6 +46356,11 @@ VIEWS.property = () => {
      before it is replaced. The report paywall's buttons at the page's end
      were once its only filled ones, 15,000px down. */
   wrap.append(propertyModelBar(d));
+  /* Continue the deal this tab opened on, or start a new property: once,
+     above the inputs, where a returning reader arrives (propertyResumeChoice,
+     71-property-models.js). */
+  const resume = propertyResumeChoice(d, arrival);
+  if (resume) wrap.append(resume);
   /* QUICK MODEL | FULL MODEL, at the top of the inputs (QT-003). */
   const full = pcViewIsFull();
   wrap.append(pcViewSwitch(full));
