@@ -221,11 +221,15 @@ function pfProgressPaint(done) {
     const on = !!done[s.id];
     if (n.classList.contains('is-done') !== on) { n.classList.toggle('is-done', on); n.title = pfStepTitle(s, done); }
   });
-  const c = document.getElementById('pf-count');
-  if (c && c.dataset.done !== String(pfDoneCount(done))) {
+  /* Both counts — the phone's track's and the one-line track's — and what
+     is done, kept on the flow: from 640px no step carries its tick, so
+     pfComparedNow reads it here. */
+  flow.dataset.pfDone = PF_STEPS.filter(s => done[s.id]).map(s => s.id).join(' ');
+  flow.querySelectorAll('.pf-count').forEach(c => {
+    if (c.dataset.done === String(pfDoneCount(done))) return;
     c.dataset.done = String(pfDoneCount(done));
     c.replaceChildren(...pfCountKids(done));
-  }
+  });
   const now = document.getElementById('pf-now');
   if (now) now.title = pfNowTitle(done);
 }
@@ -237,8 +241,9 @@ function pfComparedNow() {
   pfCompared = true;
   const flow = document.querySelector('#views .pf-flow');
   if (!flow) return;
+  const was = new Set((flow.dataset.pfDone || '').split(' ').filter(Boolean));
   const done = {};
-  PF_STEPS.forEach(s => { done[s.id] = !!document.getElementById(`pf-${s.id}`)?.classList.contains('is-done'); });
+  PF_STEPS.forEach(s => { done[s.id] = was.has(s.id); });
   done.compare = true;
   pfProgressPaint(done);
 }
@@ -417,7 +422,17 @@ function pfLineNode(line, next = null, view = State.view) {
   const parts = [];
   if (line.what) parts.push(el('span', { class: 'pf-seg pf-ctx-what', id: 'pf-ctx-what', title: line.title || null }, line.what));
   if (line.route) parts.push(el('span', { class: 'pf-seg pf-ctx-route', id: 'pf-ctx-route' }, line.route));
-  if (line.ev) parts.push(el('span', { class: 'pf-seg pf-ctx-ev', id: 'pf-ctx-ev', 'data-sample': String(line.ev.n), 'data-of': String(line.ev.of) }, line.ev.words));
+  /* The evidence count is the Evidence step (30 Nov 2026: from 640px the
+     line, not five buttons, carries the steps): a link to where its figures
+     are confirmed — the calculator's review, the record's source line, the
+     saved property — landed on as the step landed (pfEvidenceGo). A link, so
+     a page served with no script still goes there. */
+  if (line.ev) {
+    const t = pfEvidenceTarget(view);
+    parts.push(el('a', { class: 'pf-seg pf-ctx-ev', id: 'pf-ctx-ev', 'data-sample': String(line.ev.n), 'data-of': String(line.ev.of),
+      href: href(PF_LAND_PATH[t.kind]), title: t.kind === 'record' ? 'Evidence: the record’s source' : t.kind === 'saved' ? 'Evidence: the saved property' : 'Evidence: the figures still the sample’s',
+      onclick: (e) => { if (!pfPlain(e)) return; e.preventDefault(); pfEvidenceGo(view); } }, line.ev.words));
+  }
   if (line.movesWords) parts.push(el('span', { class: 'pf-seg pf-ctx-state', id: 'pf-unsaved', 'data-unsaved': String(line.moves || 0) }, line.movesWords));
   const text = el('p', { class: 'pf-ctx-text' }, parts.flatMap((p, i) => (i ? [pfSep(), p] : [p])));
   const resume = line.resume
@@ -495,12 +510,12 @@ const pfNowTitle = (done) => PF_STEPS.map(s => pfStepTitle(s, done)).join('\n');
    0 of 5 done". The step's name keeps the track's marks — .pf-step,
    aria-current="step", data-pf-step — so what reads the marked step reads
    it here; it is words, not a button. */
-function pfNowNode(here, done) {
+function pfNowNode(here, done, { count = true } = {}) {
   return el('p', { class: 'pf-now', id: 'pf-now', title: pfNowTitle(done) }, [
     el('span', { class: 'pf-k' }, 'Current step'), ' ',
     el('span', { class: 'pf-step pf-now-step is-here', id: 'pf-now-step', 'aria-current': 'step', 'data-pf-step': here }, PF_STEPS.find(s => s.id === here)?.label || ''),
-    pfSep(),
-    el('span', { class: 'pf-count', id: 'pf-count', 'data-done': String(pfDoneCount(done)) }, pfCountKids(done))]);
+    count ? pfSep() : null,
+    count ? el('span', { class: 'pf-count pf-now-count', 'data-done': String(pfDoneCount(done)) }, pfCountKids(done)) : null]);
 }
 
 /* THE LINE OF STEPS AND THE CONTEXT LINE, drawn above every Property page
@@ -513,41 +528,53 @@ function propertyFlowNode(view = State.view) {
   const savedBase = pfSavedBase(line?.k);
   const done = pfDoneOf(view, { ev: line?.ev, moves: line?.moves || 0, savedBase });
   const onLab = view === 'propertyLab';
-  /* Explore is a page — a link. Analyse, Evidence, Compare and Save act on
-     the work this tab holds (the Lab's columns, moves and answers, in its
-     memory): a link to them would open a new tab without it, so each is a
-     button, and the line is no second strip of the tab row's links. */
+  /* Every step is a button. Analyse, Evidence, Compare and Save act on the
+     work this tab holds (the Lab's columns, moves and answers, in its
+     memory): a link to them would open a new tab without it. Explore goes
+     back to the last explore page — a page the tab row already links to, so
+     here it is a button too, and the flow is no second strip of the tab
+     row's links (sweep.mjs, Release B: one product header); the one link
+     the flow keeps is the evidence count (pfLineNode). The steps are drawn
+     for phones only, by the app: the served page is its 1280px render, which
+     has none (served-check). */
   const step = (s) => {
     const current = s.id === here;
     const attrs = { class: `pf-step${current ? ' is-here' : ''}${done[s.id] ? ' is-done' : ''}`, id: `pf-${s.id}`, 'aria-current': current ? 'step' : null, 'data-pf-step': s.id, title: pfStepTitle(s, done) };
-    if (s.id === 'explore') return el('li', { class: 'pf-li' }, el('a', { ...attrs, href: href(pfExplore),
-      onclick: (e) => { if (!pfPlain(e)) return; e.preventDefault(); navigate(pfExplore); } }, s.label));
     return el('li', { class: 'pf-li' }, el('button', { ...attrs, type: 'button', onclick: () => pfStepGo(view, s.id) }, s.label));
   };
-  /* THE QUICK MODEL: ONE LINE, NOT A SECOND NAVIGATION (the owner, 29 Nov
-     2026: "Replace any duplicated step navigation with a compact Current
-     step / Next action indicator ... Fewer navigation decisions without
-     removing functionality"). Over the Quick model the five steps were five
-     more buttons under the tab row, beside the work bar's Save and the
-     line's Next. There the track is one line — the step this page is at and
-     how many are done (pfNowNode) — and the context line under it keeps the
-     one recommended action, Next. Nothing a step did is gone: Explore and
-     the Lab are the tab row's, Evidence is Next until it is done (and
-     "Review the defaults" in the answer), Compare and Save are the work
-     bar's and Next's, and the full model and every other Property page
-     keep the five. Under 640px nothing changes: the calculator drew no
-     steps there (its bar carries Analyse · Compare · Save). */
-  const compact = view === 'property' && typeof pcViewIsFull === 'function' && !pcViewIsFull();
+  /* ONE LINE, NOT A SECOND NAVIGATION (the owner, 29 Nov 2026: "Keep one
+     primary navigation system. Retain Property Lab's existing Stages 1–2–3.
+     Replace any duplicated step navigation with a compact Current step /
+     Next action indicator ... Fewer navigation decisions without removing
+     functionality"; on the Quick model first, then — 30 Nov, "Finish
+     navigation harmonisation" — every Property page). From 640px the five
+     steps were five more buttons under the tab row: on the explore pages
+     and My properties beside the tabs that open them, on the Lab beside its
+     own stages 1–2–3 (Model a property, Compare scenarios, Save), on the
+     calculator beside its work bar. There the track is one line — the step
+     this page is at and how many are done (pfNowNode; on the Lab the step
+     alone, its stages saying how far the work has got) — and the context
+     line under it keeps the one recommended action, Next. Nothing a step
+     did is gone: Explore, Analyse and My properties are the tab row's,
+     Compare and Save are Next's, the Lab's stages and the work bar's, and
+     Evidence is the evidence count in the line (pfLineNode). Under 640px,
+     where Next is not drawn, the explore pages and My properties keep the
+     five steps as 44px chips — a phone's one way to them there; the
+     calculator and the Lab draw none (their bar carries Analyse · Compare ·
+     Save). Both are drawn and the stylesheet shows one (property-flow). */
+  const chips = view !== 'property' && !onLab
+    ? el('ol', { class: 'pf-steps' }, [...PF_STEPS.map(step),
+      el('li', { class: 'pf-li pf-count', id: 'pf-count', 'data-done': String(pfDoneCount(done)) }, pfCountKids(done))])
+    : null;
   /* The count is not drawn on the Lab: the Lab's words before its first
      figure are budgeted (mobile.mjs, lab-words: 184 at 1440), and its ticks
      and its own numbered stages already say how far the work has got. */
-  const kids = [compact ? pfNowNode(here, done) : el('ol', { class: 'pf-steps' }, [...PF_STEPS.map(step),
-    onLab ? null : el('li', { class: 'pf-li pf-count', id: 'pf-count', 'data-done': String(pfDoneCount(done)) }, pfCountKids(done))])];
+  const kids = [chips, pfNowNode(here, done, { count: !onLab })];
   if (line) kids.push(pfLineNode(line, pfNextOf(view, line, done), view));
   /* Where the Evidence step was pressed from another page: its landing,
      once this page is drawn. */
   if (State.pfLand && view === { calc: 'property', record: 'opportunities', saved: 'propertyModels' }[State.pfLand.kind]) setTimeout(pfLand, 0);
-  return el('nav', { class: 'pf-flow', 'aria-label': 'Property progress: explore, analyse, evidence, compare, save', 'data-pf-view': view, 'data-pf-here': here, 'data-pf-saved': savedBase ? '1' : '0' }, kids);
+  return el('nav', { class: 'pf-flow', 'aria-label': 'Property progress: explore, analyse, evidence, compare, save', 'data-pf-view': view, 'data-pf-here': here, 'data-pf-saved': savedBase ? '1' : '0', 'data-pf-done': PF_STEPS.filter(x => done[x.id]).map(x => x.id).join(' ') }, kids);
 }
 
 /* THE BROWSER'S OWN PROMPT, where the work would be lost: a reload, a closed

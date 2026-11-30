@@ -1563,7 +1563,7 @@
       ]
     },
     {
-      "source": "/assets/app.9f0ded82b8b5.js",
+      "source": "/assets/app.28864c9e60b0.js",
       "headers": [
         {
           "key": "Cache-Control",
@@ -1580,7 +1580,7 @@
       ]
     },
     {
-      "source": "/assets/app.47780f0bc039.css",
+      "source": "/assets/app.ccbd66fab40e.css",
       "headers": [
         {
           "key": "Cache-Control",
@@ -1605,7 +1605,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'sha256-nw3tgri1jmCXaGm9JiyCMSKwpJT7hM6a8IPOqXHIoek=' 'sha256-mvVYHai1LccYsjxUMWOCQU2kZBxNiAxcLW8Py4GQnZE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'"
+          "value": "default-src 'self'; script-src 'self' 'sha256-KIZMnmCwSd72RkPIw+ZxM7CbfIeXmRJQb2vOwIxCZr4=' 'sha256-mvVYHai1LccYsjxUMWOCQU2kZBxNiAxcLW8Py4GQnZE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'"
         },
         {
           "key": "X-Content-Type-Options",
@@ -1614,7 +1614,7 @@
       ]
     },
     {
-      "source": "/((?!data/|vendor/|assets/app\\.9f0ded82b8b5\\.js$|assets/app\\.47780f0bc039\\.css$).*)",
+      "source": "/((?!data/|vendor/|assets/app\\.28864c9e60b0\\.js$|assets/app\\.ccbd66fab40e\\.css$).*)",
       "headers": [
         {
           "key": "Cache-Control",
@@ -1622,7 +1622,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'sha256-nw3tgri1jmCXaGm9JiyCMSKwpJT7hM6a8IPOqXHIoek=' 'sha256-mvVYHai1LccYsjxUMWOCQU2kZBxNiAxcLW8Py4GQnZE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'"
+          "value": "default-src 'self'; script-src 'self' 'sha256-KIZMnmCwSd72RkPIw+ZxM7CbfIeXmRJQb2vOwIxCZr4=' 'sha256-mvVYHai1LccYsjxUMWOCQU2kZBxNiAxcLW8Py4GQnZE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'"
         },
         {
           "key": "X-Content-Type-Options",
