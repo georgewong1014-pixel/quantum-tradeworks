@@ -4917,7 +4917,7 @@
         ]
       },
       "inert": {
-        "buttons": 40,
+        "buttons": 36,
         "fields": 20,
         "choices": 30,
         "roles": 0,
@@ -4928,8 +4928,8 @@
         "cellStops": 0,
         "emptyDetails": 0
       },
-      "digest": "c3fded1aede3e0b8",
-      "changed": "2026-11-16"
+      "digest": "a64b31704f617840",
+      "changed": "2026-11-30"
     },
     "pages/property/areas.html": {
       "path": "/property/areas",
@@ -4946,19 +4946,19 @@
         ]
       },
       "inert": {
-        "buttons": 68,
+        "buttons": 64,
         "fields": 4,
         "choices": 0,
         "roles": 0,
         "forms": 0,
         "removed": 0,
-        "notShown": 0,
+        "notShown": 1,
         "now": 1,
         "cellStops": 1,
         "emptyDetails": 0
       },
-      "digest": "469d40d7700a7cc2",
-      "changed": "2026-11-16"
+      "digest": "9f5771453ff002f8",
+      "changed": "2026-11-30"
     },
     "pages/property/areas/map.html": {
       "path": "/property/areas/map",
@@ -4975,19 +4975,19 @@
         ]
       },
       "inert": {
-        "buttons": 88,
+        "buttons": 84,
         "fields": 1,
         "choices": 0,
         "roles": 0,
         "forms": 0,
         "removed": 0,
-        "notShown": 0,
+        "notShown": 1,
         "now": 1,
         "cellStops": 0,
         "emptyDetails": 0
       },
-      "digest": "cd81940f59d208dd",
-      "changed": "2026-11-20"
+      "digest": "482d872edf65784a",
+      "changed": "2026-11-30"
     },
     "pages/property/calculator.html": {
       "path": "/property/calculator",
@@ -5015,8 +5015,8 @@
         "cellStops": 0,
         "emptyDetails": 0
       },
-      "digest": "65acdf06bd29c4f6",
-      "changed": "2026-11-29"
+      "digest": "cd756dd7a58dc602",
+      "changed": "2026-11-30"
     },
     "pages/property/comparables.html": {
       "path": "/property/comparables",
@@ -5033,19 +5033,19 @@
         ]
       },
       "inert": {
-        "buttons": 13,
+        "buttons": 9,
         "fields": 6,
         "choices": 8,
         "roles": 0,
         "forms": 0,
         "removed": 0,
-        "notShown": 0,
+        "notShown": 1,
         "now": 0,
         "cellStops": 0,
         "emptyDetails": 0
       },
-      "digest": "ac14968c9f16db9a",
-      "changed": "2026-11-16"
+      "digest": "3aab1e71e72e77e9",
+      "changed": "2026-11-30"
     },
     "pages/property/market.html": {
       "path": "/property/market",
@@ -5091,19 +5091,19 @@
         ]
       },
       "inert": {
-        "buttons": 9,
+        "buttons": 5,
         "fields": 0,
         "choices": 0,
         "roles": 0,
         "forms": 0,
         "removed": 0,
-        "notShown": 1,
+        "notShown": 2,
         "now": 0,
         "cellStops": 0,
         "emptyDetails": 0
       },
-      "digest": "496f8a3eba00850c",
-      "changed": "2026-11-16"
+      "digest": "c0e4cba0e62f669d",
+      "changed": "2026-11-30"
     },
     "pages/property/opportunities.html": {
       "path": "/property/opportunities",
@@ -5120,19 +5120,19 @@
         ]
       },
       "inert": {
-        "buttons": 8,
+        "buttons": 4,
         "fields": 8,
         "choices": 0,
         "roles": 0,
         "forms": 0,
         "removed": 0,
-        "notShown": 0,
+        "notShown": 1,
         "now": 0,
         "cellStops": 0,
         "emptyDetails": 0
       },
-      "digest": "573d2f33131f32d0",
-      "changed": "2026-11-16"
+      "digest": "f24fcc7581524533",
+      "changed": "2026-11-30"
     },
     "pages/research.html": {
       "path": "/research",

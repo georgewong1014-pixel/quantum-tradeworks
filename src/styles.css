@@ -7306,7 +7306,7 @@ input.au-in[type="text"] { text-align: left; }
    them: its first slider stays on the first screen (n3-first-view). */
 @media (min-width: 1440px) {
   .pf-flow[data-pf-view="propertyLab"] { display: block; margin: 0; }
-  .pf-flow[data-pf-view="propertyLab"] > .pf-steps { float: right; margin: 0 0 var(--xs) var(--lg); }
+  .pf-flow[data-pf-view="propertyLab"] > .pf-now { float: right; margin: 0 0 var(--xs) var(--lg); }
   /* One width, moves or none: sized to its words, the box widened at the
      first move (324 → 642px) and the head beside it narrowed, and in CI's
      font its line wrapped — the first slider moved 19px under the thumb
@@ -7841,15 +7841,26 @@ input.au-in[type="text"] { text-align: left; }
 @media print { .pm-resume { display: none !important; } }
 /* ---- end pm-resume ---- */
 
-/* ---- pf-now: the Quick model's one-line track (the owner, 29 Nov 2026) ----
+/* ---- pf-now: the one-line track (the owner, 29 Nov 2026; every Property
+   page from 30 Nov) ----
    "Current step Analyse · 0 of 5 done" in place of five step buttons; the
-   step's name keeps .pf-step for what reads the marked step, styled as words. */
+   step's name keeps .pf-step for what reads the marked step, styled as words.
+   From 640px the line; under it, where Next is not drawn, the explore pages
+   and My properties keep the five 44px chips (88-property-flow.js). */
+@media (min-width: 640px) { .pf-flow > .pf-steps { display: none; } }
 .pf-now { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 0; min-height: 32px; padding-top: 6px; font-size: var(--ls-meta); line-height: 20px; color: var(--ink-2); }
 .pf-now .pf-now-step, .pf-now .pf-now-step.is-here { display: inline; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; color: var(--brand); font-size: var(--ls-body, 1rem); font-weight: var(--weight-semibold); }
 .pf-now .pf-now-step::before, .pf-now .pf-now-step.is-here::before { content: none; }
 .pf-now .pf-sep { color: var(--ink-3); }
 .pf-now .pf-count { margin-left: 0; }
-@media (max-width: 639.98px) { .pf-flow[data-pf-view="property"] .pf-now { display: none; } }
+@media (max-width: 639.98px) { .pf-now { display: none; } }
+/* The evidence count is the Evidence step: a quiet link in the line, its
+   rule dotted until it is pointed at. On a phone its target is 44px tall —
+   the padding outside the line's own height, so the line does not grow. */
+.pf-ctx-ev[href] { color: var(--ink); text-decoration: underline dotted; text-decoration-color: var(--ink-3); text-underline-offset: 3px; }
+.pf-ctx-ev[href]:hover { color: var(--brand); text-decoration-style: solid; text-decoration-color: currentColor; }
+.pf-ctx-ev[href]:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 2px; }
+@media (max-width: 639.98px) { .pf-ctx-ev[href] { display: inline-block; padding: 12px 0; margin: -12px 0; } }
 @media print { .pf-now { display: none; } }
 /* Its one recommended action, Next, drawn at a target's height beside it. */
 .pf-flow:has(> .pf-now) .pf-next-btn { min-height: 36px; padding: 0 16px; font-weight: var(--weight-semibold); }
