@@ -528,15 +528,18 @@ function propertyFlowNode(view = State.view) {
   const savedBase = pfSavedBase(line?.k);
   const done = pfDoneOf(view, { ev: line?.ev, moves: line?.moves || 0, savedBase });
   const onLab = view === 'propertyLab';
-  /* Explore is a page — a link. Analyse, Evidence, Compare and Save act on
-     the work this tab holds (the Lab's columns, moves and answers, in its
-     memory): a link to them would open a new tab without it, so each is a
-     button, and the line is no second strip of the tab row's links. */
+  /* Every step is a button. Analyse, Evidence, Compare and Save act on the
+     work this tab holds (the Lab's columns, moves and answers, in its
+     memory): a link to them would open a new tab without it. Explore goes
+     back to the last explore page — a page the tab row already links to, so
+     here it is a button too, and the flow is no second strip of the tab
+     row's links (sweep.mjs, Release B: one product header); the one link
+     the flow keeps is the evidence count (pfLineNode). The steps are drawn
+     for phones only, by the app: the served page is its 1280px render, which
+     has none (served-check). */
   const step = (s) => {
     const current = s.id === here;
     const attrs = { class: `pf-step${current ? ' is-here' : ''}${done[s.id] ? ' is-done' : ''}`, id: `pf-${s.id}`, 'aria-current': current ? 'step' : null, 'data-pf-step': s.id, title: pfStepTitle(s, done) };
-    if (s.id === 'explore') return el('li', { class: 'pf-li' }, el('a', { ...attrs, href: href(pfExplore),
-      onclick: (e) => { if (!pfPlain(e)) return; e.preventDefault(); navigate(pfExplore); } }, s.label));
     return el('li', { class: 'pf-li' }, el('button', { ...attrs, type: 'button', onclick: () => pfStepGo(view, s.id) }, s.label));
   };
   /* ONE LINE, NOT A SECOND NAVIGATION (the owner, 29 Nov 2026: "Keep one

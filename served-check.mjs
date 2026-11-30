@@ -4834,7 +4834,6 @@ const HOME_PAGE = read(HOME);
      only once the Evidence step is pressed, which no served page has had. */
   const WANT = { '/property': ['analyse', 'lab'], '/property/calculator': ['analyse', 'calc'], '/property/models': ['save', 'calc'],
     '/property/opportunities': ['explore', 'calc'], '/property/comparables': ['explore', 'calc'], '/property/areas': ['explore', 'calc'], '/property/areas/map': ['explore', 'calc'] };
-  const STEPS = 'Explore Analyse Evidence Compare Save';
   const p = [], said = [];
   const got = await getAll(Object.keys(WANT));
   for (const [path, [here, where]] of Object.entries(WANT)) {
@@ -4850,9 +4849,10 @@ const HOME_PAGE = read(HOME);
        Nov 2026: "Replace any duplicated step navigation with a compact
        Current step / Next action indicator"): the step it is at, named and
        marked, and the count (not on the Lab, whose stages 1–2–3 say it).
-       The five steps are served only where a phone shows them in its place —
-       the explore pages and My properties — inside their own list (.pf-steps,
-       shown under 640px alone); the Lab and the calculator serve none. */
+       The five steps are a phone's alone — the app draws them under 640px,
+       on the explore pages and My properties, in their own list (.pf-steps) —
+       and the served page is the 1280px render, so no page serves them, and
+       no step stands outside the one-line track. */
     const now = inFlow.find(n => attr(n, 'id') === 'pf-now');
     const nowSaid = now ? sight(now).replace(/\s+/g, ' ').trim() : '';
     const label = { explore: 'Explore', analyse: 'Analyse', save: 'Save' }[here];
@@ -4861,18 +4861,8 @@ const HOME_PAGE = read(HOME);
     const nowStep = now ? all(now).find(n => attr(n, 'id') === 'pf-now-step') : null;
     if (!nowStep || attr(nowStep, 'data-pf-step') !== here || attr(nowStep, 'aria-current') !== 'step' || attr(flow, 'data-pf-here') !== here) p.push(`${path}: the track marks ${nowStep ? attr(nowStep, 'data-pf-step') : 'no step'} (data-pf-here ${attr(flow, 'data-pf-here')}), not ${here}`);
     const list = inFlow.find(n => n.tag === 'ol' && B.hasClass(n, 'pf-steps'));
-    const chips = list ? all(list).filter(n => B.hasClass(n, 'pf-step')) : [];
-    const loose = inFlow.filter(n => B.hasClass(n, 'pf-step') && n !== nowStep && !chips.includes(n));
-    if (loose.length) p.push(`${path}: ${loose.length} step(s) served outside the phone's list`);
-    const phone = path !== '/property' && path !== '/property/calculator';
-    if (phone) {
-      const words = chips.map(n => sight(n).trim()).join(' ');
-      if (words !== STEPS) p.push(`${path}: the phone's steps read "${words}", not "${STEPS}"`);
-      /* A served button is its words (prerender: its id and class kept), so
-         a step is known by its id. */
-      const cur = chips.filter(n => B.hasClass(n, 'is-here')).map(n => attr(n, 'data-pf-step') || String(attr(n, 'id') || '').replace(/^pf-/, ''));
-      if (cur.length !== 1 || cur[0] !== here) p.push(`${path}: the phone's steps mark ${cur.join(', ') || 'no step'}, not ${here}`);
-    } else if (list) p.push(`${path}: serves the five steps, which no width of this page shows`);
+    const more = inFlow.filter(n => B.hasClass(n, 'pf-step') && n !== nowStep);
+    if (list || more.length) p.push(`${path}: serves ${more.length} more step(s)${list ? ' in a list' : ''} beside the one-line track — the five steps only a phone draws (the render is 1280px wide)`);
     const byId = (id) => inFlow.find(n => attr(n, 'id') === id) || null;
     const t = (id) => { const n = byId(id); return n ? sight(n).replace(/\s+/g, ' ').trim() : null; };
     const ctx = byId('pf-ctx');
@@ -4902,7 +4892,7 @@ const HOME_PAGE = read(HOME);
   }
   const calc = got.get('/property/calculator');
   if (calc?.status === 200) { /* The Quick model's one count is the sentence of "What these figures rest on" (B3, 30 Oct 2026), not a review bar. */ const m = /(\d+) inputs? (?:is|are) still the tool’s illustrative default/.exec(pageText(calc.body)); if (!m || m[1] !== '10') p.push(`/property/calculator's review counts ${m ? m[1] : 'nothing'}, its line 10`); }
-  judge(p, `the property journey bar as served: ${said.length} Property pages each serve a one-line track — "Current step …", its own step marked — and the five steps only where a phone shows them (the explore pages and My properties) (${said.join(', ')}); the evidence count the Evidence step's link; the context line under them — "The sample deal · Residential · Subsale · Sample figures: 10 of 10" on six, "Sample figures: 10 of 10 · No unsaved moves" on the Lab's two (its heading names the rest) and beside its sliders — a count and no figure, the calculator's count its review's; each render read the deal and the saved work`,
+  judge(p, `the property journey bar as served: ${said.length} Property pages each serve a one-line track — "Current step …", its own step marked, and no other step (the five steps are a phone's, drawn by the app) (${said.join(', ')}); the evidence count the Evidence step's link; the context line under them — "The sample deal · Residential · Subsale · Sample figures: 10 of 10" on six, "Sample figures: 10 of 10 · No unsaved moves" on the Lab's two (its heading names the rest) and beside its sliders — a count and no figure, the calculator's count its review's; each render read the deal and the saved work`,
     'the property journey bar is not served as it is drawn for a fresh visitor');
 }
 /* ---- end journey-bar-served ---- */
