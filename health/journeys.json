@@ -1,12 +1,12 @@
 {
   "kind": "quantum-tradeworks-journeys",
   "schema": 2,
-  "ranAt": "2026-12-04T22:30:11.484Z",
+  "ranAt": "2026-12-05T11:56:11.642Z",
   "url": "https://quantum-tradeworks.vercel.app",
-  "commit": "0675e87b9f388c34460622f20e7391319adbfb24",
+  "commit": "a06beb8ad9414e8da0a95e030e6b289d69aac77d",
   "commitFrom": "the served root page (pages/home.app.html) is the build of the commit checked out",
   "trigger": "schedule",
-  "run": "https://github.com/georgewong1014-pixel/quantum-tradeworks/actions/runs/47438627957",
+  "run": "https://github.com/georgewong1014-pixel/quantum-tradeworks/actions/runs/47516958124",
   "journeys": [
     {
       "id": "equities",
@@ -14,42 +14,42 @@
       "status": "PASS",
       "failedStep": null,
       "route": null,
-      "ms": 4371,
+      "ms": 4043,
       "note": null,
       "steps": [
         {
           "name": "Open Equities Research",
-          "ms": 577,
+          "ms": 474,
           "status": "OK"
         },
         {
           "name": "One press on the Apple example: its filed revenue chart",
-          "ms": 753,
+          "ms": 705,
           "status": "OK"
         },
         {
           "name": "Search for “apple”",
-          "ms": 347,
+          "ms": 338,
           "status": "OK"
         },
         {
           "name": "Open Apple’s company page",
-          "ms": 265,
+          "ms": 259,
           "status": "OK"
         },
         {
           "name": "Financials: the filed statements, and where a figure came from",
-          "ms": 689,
+          "ms": 628,
           "status": "OK"
         },
         {
           "name": "Add to watchlist",
-          "ms": 254,
+          "ms": 243,
           "status": "OK"
         },
         {
           "name": "The watchlist lists it",
-          "ms": 233,
+          "ms": 218,
           "status": "OK"
         }
       ]
@@ -60,27 +60,27 @@
       "status": "PASS",
       "failedStep": null,
       "route": null,
-      "ms": 2440,
+      "ms": 2206,
       "note": null,
       "steps": [
         {
           "name": "Open the screener",
-          "ms": 1019,
+          "ms": 845,
           "status": "OK"
         },
         {
           "name": "Templates: a price-based one says why it is off for filed companies",
-          "ms": 437,
+          "ms": 438,
           "status": "OK"
         },
         {
           "name": "Filter: return on equity of at least 20",
-          "ms": 540,
+          "ms": 536,
           "status": "OK"
         },
         {
           "name": "Open a result",
-          "ms": 278,
+          "ms": 258,
           "status": "OK"
         }
       ]
@@ -91,47 +91,47 @@
       "status": "PASS",
       "failedStep": null,
       "route": null,
-      "ms": 3842,
+      "ms": 3394,
       "note": null,
       "steps": [
         {
           "name": "Open Compare",
-          "ms": 759,
+          "ms": 500,
           "status": "OK"
         },
         {
           "name": "Add AAPL and MSFT: a column each, from their SEC filings",
-          "ms": 434,
+          "ms": 427,
           "status": "OK"
         },
         {
           "name": "They open on the fiscal year both hold, FY2025",
-          "ms": 1,
+          "ms": 0,
           "status": "OK"
         },
         {
           "name": "Each company’s latest: every figure names its year",
-          "ms": 431,
+          "ms": 432,
           "status": "OK"
         },
         {
           "name": "Save this comparison",
-          "ms": 237,
+          "ms": 227,
           "status": "OK"
         },
         {
           "name": "Clear the page’s selection",
-          "ms": 428,
+          "ms": 427,
           "status": "OK"
         },
         {
           "name": "The workspace lists it",
-          "ms": 223,
+          "ms": 216,
           "status": "OK"
         },
         {
           "name": "Open restores both columns",
-          "ms": 245,
+          "ms": 240,
           "status": "OK"
         }
       ]
@@ -142,32 +142,32 @@
       "status": "PASS",
       "failedStep": null,
       "route": null,
-      "ms": 9740,
+      "ms": 8262,
       "note": null,
       "steps": [
         {
           "name": "Open the property calculator on a phone",
-          "ms": 1306,
+          "ms": 1041,
           "status": "OK"
         },
         {
           "name": "On a phone, enter a price, a rent and a deposit, one section at a time",
-          "ms": 4707,
+          "ms": 4550,
           "status": "OK"
         },
         {
           "name": "Save it from the action bar",
-          "ms": 1872,
+          "ms": 1243,
           "status": "OK"
         },
         {
           "name": "It is listed with the saved properties",
-          "ms": 774,
+          "ms": 475,
           "status": "OK"
         },
         {
           "name": "Reopen it: the figures as typed, not a sample",
-          "ms": 911,
+          "ms": 854,
           "status": "OK"
         }
       ]
@@ -178,52 +178,52 @@
       "status": "PASS",
       "failedStep": null,
       "route": null,
-      "ms": 9917,
+      "ms": 8572,
       "note": null,
       "steps": [
         {
           "name": "Open the property calculator",
-          "ms": 1522,
+          "ms": 1224,
           "status": "OK"
         },
         {
           "name": "Enter a price, a rent and a loan",
-          "ms": 2413,
+          "ms": 2363,
           "status": "OK"
         },
         {
           "name": "Change the rent: the cash flow and the yield move",
-          "ms": 794,
+          "ms": 783,
           "status": "OK"
         },
         {
           "name": "Change the loan: the cash required moves",
-          "ms": 907,
+          "ms": 786,
           "status": "OK"
         },
         {
           "name": "The optional ELS panel: open it, the roles stated, copy the brief, the clipboard matches the panel, the link opens the ELS enquiry page (els.alumax.pro/contact) and the deal is unchanged",
-          "ms": 467,
+          "ms": 434,
           "status": "OK"
         },
         {
           "name": "Save the property",
-          "ms": 1402,
+          "ms": 1247,
           "status": "OK"
         },
         {
           "name": "It is listed with the saved properties",
-          "ms": 572,
+          "ms": 435,
           "status": "OK"
         },
         {
           "name": "Proposal hides the sale’s costs, proceeds and profit until unlocked",
-          "ms": 286,
+          "ms": 247,
           "status": "OK"
         },
         {
           "name": "The Scenario Lab’s ELS link opens the calculator’s panel and keeps ?real=0",
-          "ms": 1410,
+          "ms": 943,
           "status": "OK"
         }
       ]
@@ -234,32 +234,32 @@
       "status": "PASS",
       "failedStep": null,
       "route": null,
-      "ms": 7685,
+      "ms": 6754,
       "note": null,
       "steps": [
         {
           "name": "Open the calculator: the Quick model",
-          "ms": 1134,
+          "ms": 1116,
           "status": "OK"
         },
         {
           "name": "Type a price and a rent, no Tab: the answer moves",
-          "ms": 2298,
+          "ms": 2272,
           "status": "OK"
         },
         {
           "name": "Open the full model: the same deal and the same figures",
-          "ms": 929,
+          "ms": 650,
           "status": "OK"
         },
         {
           "name": "Other running costs: opened in place, a box changed, the answer moves",
-          "ms": 1017,
+          "ms": 971,
           "status": "OK"
         },
         {
           "name": "A reload keeps the view the address names",
-          "ms": 2147,
+          "ms": 1629,
           "status": "OK"
         }
       ]
@@ -270,17 +270,17 @@
       "status": "PASS",
       "failedStep": null,
       "route": null,
-      "ms": 12434,
+      "ms": 11592,
       "note": null,
       "steps": [
         {
           "name": "Open /property: the Scenario Lab on the sample deal",
-          "ms": 1156,
+          "ms": 944,
           "status": "OK"
         },
         {
           "name": "Move the rent: the monthly position and the net yield follow, the repayment does not",
-          "ms": 797,
+          "ms": 773,
           "status": "OK"
         },
         {
@@ -290,37 +290,37 @@
         },
         {
           "name": "Moving tenure changes the repayment",
-          "ms": 1608,
+          "ms": 1579,
           "status": "OK"
         },
         {
           "name": "Compare by cash flow: A, then B",
-          "ms": 224,
+          "ms": 214,
           "status": "OK"
         },
         {
           "name": "Save the property, then B as a scenario",
-          "ms": 886,
+          "ms": 848,
           "status": "OK"
         },
         {
           "name": "Export is disabled until saved, then opens the proposal",
-          "ms": 582,
+          "ms": 554,
           "status": "OK"
         },
         {
           "name": "It is listed with the saved properties",
-          "ms": 577,
+          "ms": 454,
           "status": "OK"
         },
         {
           "name": "Choose Commercial and Subsale, set a target: the price that makes it work is solved",
-          "ms": 2762,
+          "ms": 2566,
           "status": "OK"
         },
         {
           "name": "Choose Auction, enter the Proclamation’s terms: the effective cost is read",
-          "ms": 3556,
+          "ms": 3380,
           "status": "OK"
         }
       ]
@@ -331,32 +331,32 @@
       "status": "PASS",
       "failedStep": null,
       "route": null,
-      "ms": 4203,
+      "ms": 3939,
       "note": null,
       "steps": [
         {
           "name": "Open the comparables register: the guided flow, an empty register",
-          "ms": 958,
+          "ms": 887,
           "status": "OK"
         },
         {
           "name": "Record a transaction price, step by step: its locality, source and date",
-          "ms": 1656,
+          "ms": 1622,
           "status": "OK"
         },
         {
           "name": "Use it in the Scenario Lab: it is named in the comparables",
-          "ms": 325,
+          "ms": 292,
           "status": "OK"
         },
         {
           "name": "Enter an asking price: the price gap names it with its source and date",
-          "ms": 814,
+          "ms": 769,
           "status": "OK"
         },
         {
           "name": "Choose Auction: your comparables’ median is the value it implies",
-          "ms": 278,
+          "ms": 250,
           "status": "OK"
         }
       ]
@@ -367,27 +367,27 @@
       "status": "PASS",
       "failedStep": null,
       "route": null,
-      "ms": 4387,
+      "ms": 4000,
       "note": null,
       "steps": [
         {
           "name": "Open /property: the Scenario Lab on the sample deal",
-          "ms": 1132,
+          "ms": 927,
           "status": "OK"
         },
         {
           "name": "Choose New development: the premium is Unavailable without a comparable",
-          "ms": 251,
+          "ms": 235,
           "status": "OK"
         },
         {
           "name": "Enter a completed comparable and the dates: the premium is read",
-          "ms": 2160,
+          "ms": 2068,
           "status": "OK"
         },
         {
           "name": "Apply the Form C template and space it to VP: construction interest is worked out",
-          "ms": 710,
+          "ms": 671,
           "status": "OK"
         }
       ]
@@ -398,32 +398,32 @@
       "status": "PASS",
       "failedStep": null,
       "route": null,
-      "ms": 6069,
+      "ms": 5718,
       "note": null,
       "steps": [
         {
           "name": "Open /property: the Scenario Lab on the sample deal",
-          "ms": 1126,
+          "ms": 1001,
           "status": "OK"
         },
         {
           "name": "Choose Commercial — whole shoplot: sustainability and the reserve are Unavailable",
-          "ms": 519,
+          "ms": 478,
           "status": "OK"
         },
         {
           "name": "Enter the contract rent, its expiry and the model rent: the yield both ways",
-          "ms": 2080,
+          "ms": 2033,
           "status": "OK"
         },
         {
           "name": "Record an achieved rent and use it in the Lab",
-          "ms": 2181,
+          "ms": 2092,
           "status": "OK"
         },
         {
           "name": "Read the sustainability line and the 12-month reserve",
-          "ms": 8,
+          "ms": 2,
           "status": "OK"
         }
       ]
@@ -434,27 +434,27 @@
       "status": "PASS",
       "failedStep": null,
       "route": null,
-      "ms": 6129,
+      "ms": 5290,
       "note": null,
       "steps": [
         {
           "name": "Open the Lab on a saved subsale condominium",
-          "ms": 1899,
+          "ms": 1524,
           "status": "OK"
         },
         {
           "name": "Add an auction condominium and a shoplot: each column on its own route",
-          "ms": 748,
+          "ms": 701,
           "status": "OK"
         },
         {
           "name": "Switch the lens: the columns stay A, B, C",
-          "ms": 930,
+          "ms": 879,
           "status": "OK"
         },
         {
           "name": "Save the comparison and reopen it",
-          "ms": 2370,
+          "ms": 2079,
           "status": "OK"
         }
       ]
@@ -465,27 +465,27 @@
       "status": "PASS",
       "failedStep": null,
       "route": null,
-      "ms": 6747,
+      "ms": 6232,
       "note": null,
       "steps": [
         {
           "name": "Open the Lab on a saved property",
-          "ms": 1895,
+          "ms": 1561,
           "status": "OK"
         },
         {
           "name": "Enter Refurbish and Upgrade: the cost, the rent each adds, the months without rent",
-          "ms": 3791,
+          "ms": 3644,
           "status": "OK"
         },
         {
           "name": "Read the improvement payback",
-          "ms": 657,
+          "ms": 650,
           "status": "OK"
         },
         {
           "name": "Save the figures to the property",
-          "ms": 252,
+          "ms": 242,
           "status": "OK"
         }
       ]
@@ -496,32 +496,32 @@
       "status": "PASS",
       "failedStep": null,
       "route": null,
-      "ms": 8659,
+      "ms": 8267,
       "note": null,
       "steps": [
         {
           "name": "Open the Lab on a saved property",
-          "ms": 1892,
+          "ms": 1534,
           "status": "OK"
         },
         {
           "name": "Enter cost lines with sources",
-          "ms": 4044,
+          "ms": 3950,
           "status": "OK"
         },
         {
           "name": "Open the report and see the four sections",
-          "ms": 500,
+          "ms": 593,
           "status": "OK"
         },
         {
           "name": "Record an actual and see the difference",
-          "ms": 1674,
+          "ms": 1605,
           "status": "OK"
         },
         {
           "name": "Import the synthetic schedule",
-          "ms": 423,
+          "ms": 473,
           "status": "OK"
         }
       ]
@@ -532,47 +532,47 @@
       "status": "PASS",
       "failedStep": null,
       "route": null,
-      "ms": 7867,
+      "ms": 7613,
       "note": null,
       "steps": [
         {
           "name": "Save a property in the Scenario Lab",
-          "ms": 1972,
+          "ms": 1811,
           "status": "OK"
         },
         {
           "name": "Record an opportunity with its source and date",
-          "ms": 2799,
+          "ms": 2755,
           "status": "OK"
         },
         {
           "name": "Open it in the Scenario Lab: a column beside the saved property, its provenance with it",
-          "ms": 305,
+          "ms": 279,
           "status": "OK"
         },
         {
           "name": "Move its price and answer Auction: a what-if, nothing written",
-          "ms": 830,
+          "ms": 807,
           "status": "OK"
         },
         {
           "name": "Visit the comparables: the work in the Lab is named, not saved",
-          "ms": 249,
+          "ms": 234,
           "status": "OK"
         },
         {
           "name": "Press Evidence: the record’s source, in the register",
-          "ms": 468,
+          "ms": 579,
           "status": "OK"
         },
         {
           "name": "Resume in the Lab: the what-if intact",
-          "ms": 313,
+          "ms": 287,
           "status": "OK"
         },
         {
           "name": "Save it as a property: tied to the record, its provenance kept",
-          "ms": 796,
+          "ms": 735,
           "status": "OK"
         }
       ]
@@ -583,42 +583,42 @@
       "status": "PASS",
       "failedStep": null,
       "route": null,
-      "ms": 3798,
+      "ms": 3576,
       "note": null,
       "steps": [
         {
           "name": "A first visit to the comparables: the sample deal, how it is bought and its sample figures, Explore marked",
-          "ms": 976,
+          "ms": 858,
           "status": "OK"
         },
         {
           "name": "Open the Lab from the steps: its evidence and its moves under them, the property and how it is bought in its heading",
-          "ms": 312,
+          "ms": 281,
           "status": "OK"
         },
         {
           "name": "Move the price and answer Auction: the line counts the moves, the evidence stays the sample’s, nothing written",
-          "ms": 812,
+          "ms": 793,
           "status": "OK"
         },
         {
           "name": "Visit the comparables: the line names the Lab’s work, Auction and its moves, with Resume",
-          "ms": 242,
+          "ms": 234,
           "status": "OK"
         },
         {
           "name": "Press Evidence: the calculator, at the figures still the sample’s, Evidence marked",
-          "ms": 266,
+          "ms": 250,
           "status": "OK"
         },
         {
           "name": "Replace the rent on the calculator: the count follows the review, 9 of 10",
-          "ms": 551,
+          "ms": 547,
           "status": "OK"
         },
         {
           "name": "Resume in the Lab: the moves intact, the evidence 9 of 10, Save in the line gives the keyboard to the Lab’s Save",
-          "ms": 511,
+          "ms": 503,
           "status": "OK"
         }
       ]
@@ -629,12 +629,12 @@
       "status": "PASS",
       "failedStep": null,
       "route": null,
-      "ms": 3587,
+      "ms": 3226,
       "note": null,
       "steps": [
         {
           "name": "Open the Kuching scheme map: the map or the locality diagram in its place, the list and the attribution",
-          "ms": 2072,
+          "ms": 1880,
           "status": "OK"
         },
         {
@@ -644,12 +644,12 @@
         },
         {
           "name": "Find a placed scheme in the list: its confidence, its evidence and NAPIC’s rows",
-          "ms": 896,
+          "ms": 853,
           "status": "OK"
         },
         {
           "name": "Open the Scenario Lab from it: the column on the nearest listed locality, nothing written",
-          "ms": 472,
+          "ms": 398,
           "status": "OK"
         }
       ]
@@ -660,53 +660,53 @@
       "status": "PASS",
       "failedStep": null,
       "route": null,
-      "ms": 5270,
+      "ms": 4704,
       "note": null,
       "steps": [
         {
           "name": "The dashboard shows the example on a generated series",
-          "ms": 1106,
+          "ms": 844,
           "status": "OK"
         },
         {
           "name": "Its replay holds the rule only at bar 66",
-          "ms": 540,
+          "ms": 537,
           "status": "OK"
         },
         {
           "name": "The dashboard’s four steps, in order, with their states",
-          "ms": 846,
+          "ms": 706,
           "status": "OK"
         },
         {
           "name": "Open the setup builder",
-          "ms": 554,
+          "ms": 465,
           "status": "OK"
         },
         {
           "name": "Build a condition: price crosses above its 20-bar EMA, on AAPL",
-          "ms": 1116,
+          "ms": 1107,
           "status": "OK"
         },
         {
           "name": "Save the setup",
-          "ms": 237,
+          "ms": 221,
           "status": "OK"
         },
         {
           "name": "The setup’s page shows it",
-          "ms": 3,
+          "ms": 2,
           "status": "OK"
         },
         {
           "name": "Evaluate it: the page says there is no price history here",
-          "ms": 241,
+          "ms": 231,
           "status": "OK",
           "gated": "no prices ship"
         },
         {
           "name": "The dashboard’s first step counts the saved setup",
-          "ms": 468,
+          "ms": 444,
           "status": "OK"
         }
       ]
@@ -717,47 +717,47 @@
       "status": "PASS",
       "failedStep": null,
       "route": null,
-      "ms": 5755,
+      "ms": 5094,
       "note": null,
       "steps": [
         {
           "name": "Open Apple’s company page",
-          "ms": 1064,
+          "ms": 851,
           "status": "OK"
         },
         {
           "name": "Open My Dashboard: a first visit",
-          "ms": 592,
+          "ms": 489,
           "status": "OK"
         },
         {
           "name": "Its “Recently opened” row opens Apple",
-          "ms": 255,
+          "ms": 242,
           "status": "OK"
         },
         {
           "name": "Save a property of your own",
-          "ms": 2605,
+          "ms": 2421,
           "status": "OK"
         },
         {
           "name": "Open the homepage",
-          "ms": 487,
+          "ms": 437,
           "status": "OK"
         },
         {
           "name": "Press “Open workspace”: the reader’s work first",
-          "ms": 254,
+          "ms": 239,
           "status": "OK"
         },
         {
           "name": "Saved properties tile reads 1",
-          "ms": 2,
+          "ms": 1,
           "status": "OK"
         },
         {
           "name": "Continue reopens it: the second press",
-          "ms": 356,
+          "ms": 305,
           "status": "OK"
         }
       ]
@@ -768,17 +768,17 @@
       "status": "PASS",
       "failedStep": null,
       "route": null,
-      "ms": 9774,
+      "ms": 9333,
       "note": null,
       "steps": [
         {
           "name": "Open the Cash Wheel",
-          "ms": 1071,
+          "ms": 936,
           "status": "OK"
         },
         {
           "name": "Enter a contract: the obligation, the shortfall and the payoff at expiry",
-          "ms": 4244,
+          "ms": 4175,
           "status": "OK"
         },
         {
@@ -788,12 +788,12 @@
         },
         {
           "name": "Open the Trading Index",
-          "ms": 620,
+          "ms": 624,
           "status": "OK"
         },
         {
           "name": "Load the §14 worked example: it returns 38, 35 and 77",
-          "ms": 221,
+          "ms": 218,
           "status": "OK"
         },
         {
@@ -803,27 +803,27 @@
         },
         {
           "name": "Open Apple’s company page",
-          "ms": 468,
+          "ms": 427,
           "status": "OK"
         },
         {
           "name": "Print & share lists the contract, the trend evidence and Apple",
-          "ms": 572,
+          "ms": 528,
           "status": "OK"
         },
         {
           "name": "The Cash Wheel’s decision record opens from Print & share with the contract’s figures",
-          "ms": 236,
+          "ms": 234,
           "status": "OK"
         },
         {
           "name": "The Trading Index’s decision record opens from Print & share with the evidence’s figures",
-          "ms": 711,
+          "ms": 660,
           "status": "OK"
         },
         {
           "name": "Apple’s research report opens from Print & share",
-          "ms": 696,
+          "ms": 677,
           "status": "OK"
         }
       ]
@@ -834,47 +834,47 @@
       "status": "PASS",
       "failedStep": null,
       "route": null,
-      "ms": 7945,
+      "ms": 7335,
       "note": null,
       "steps": [
         {
           "name": "Open the comparables register: empty",
-          "ms": 982,
+          "ms": 824,
           "status": "OK"
         },
         {
           "name": "Record a transaction and a rent: each listed with what it rests on",
-          "ms": 1027,
+          "ms": 1028,
           "status": "OK"
         },
         {
           "name": "Open the area screen: Kuching’s localities, each unrecorded one hollow",
-          "ms": 717,
+          "ms": 626,
           "status": "OK"
         },
         {
           "name": "Record Tabuan’s flood exposure: its point is shaded, an unrecorded one stays hollow",
-          "ms": 1296,
+          "ms": 1255,
           "status": "OK"
         },
         {
           "name": "Shade by achieved rent: the rent recorded for Tabuan shades it",
-          "ms": 252,
+          "ms": 250,
           "status": "OK"
         },
         {
           "name": "Open the opportunity register: empty",
-          "ms": 719,
+          "ms": 460,
           "status": "OK"
         },
         {
           "name": "Record a property: it is listed with what is known and what is not",
-          "ms": 2329,
+          "ms": 2312,
           "status": "OK"
         },
         {
           "name": "It is still listed after a reload",
-          "ms": 479,
+          "ms": 466,
           "status": "OK"
         }
       ]
@@ -885,43 +885,43 @@
       "status": "PASS",
       "failedStep": null,
       "route": null,
-      "ms": 8039,
+      "ms": 7639,
       "note": null,
       "steps": [
         {
           "name": "Open Tenaga’s investment case tab",
-          "ms": 1208,
+          "ms": 931,
           "status": "OK"
         },
         {
           "name": "Start a case: it is listed, its condition checked against the latest data held",
-          "ms": 239,
+          "ms": 231,
           "status": "OK"
         },
         {
           "name": "Write the case in a sentence: kept after a reload",
-          "ms": 1287,
+          "ms": 1285,
           "status": "OK"
         },
         {
           "name": "My Alerts lists the case’s breached condition as research, with its source period",
-          "ms": 453,
+          "ms": 485,
           "status": "OK"
         },
         {
           "name": "Set a price threshold: crossed, and listed with its source once price moves are shown",
-          "ms": 1612,
+          "ms": 1596,
           "status": "OK"
         },
         {
           "name": "Scanner matches: the page says the scanner’s record cannot be seen here",
-          "ms": 1,
+          "ms": 0,
           "status": "OK",
           "gated": "no scanner record ships"
         },
         {
           "name": "Add a holding: listed, its price return worked from its cost, its case marked written",
-          "ms": 2139,
+          "ms": 2165,
           "status": "OK"
         }
       ]
@@ -932,32 +932,32 @@
       "status": "PASS",
       "failedStep": null,
       "route": null,
-      "ms": 4626,
+      "ms": 4134,
       "note": null,
       "steps": [
         {
           "name": "Open Your data & settings",
-          "ms": 1048,
+          "ms": 845,
           "status": "OK"
         },
         {
           "name": "Paste closes: read, and listed once the page reloads",
-          "ms": 1318,
+          "ms": 1183,
           "status": "OK"
         },
         {
           "name": "Export: the prices, and everything you have made, carry the closes",
-          "ms": 443,
+          "ms": 446,
           "status": "OK"
         },
         {
           "name": "Open the scanner’s settings",
-          "ms": 563,
+          "ms": 467,
           "status": "OK"
         },
         {
           "name": "Change three scanner settings: each holds after a reload",
-          "ms": 1109,
+          "ms": 1072,
           "status": "OK"
         }
       ]
@@ -968,22 +968,22 @@
       "status": "PASS",
       "failedStep": null,
       "route": null,
-      "ms": 7136,
+      "ms": 6713,
       "note": null,
       "steps": [
         {
           "name": "Save representative items",
-          "ms": 2057,
+          "ms": 1896,
           "status": "OK"
         },
         {
           "name": "Export everything: the file holds each item, and the page says when",
-          "ms": 964,
+          "ms": 949,
           "status": "OK"
         },
         {
           "name": "Clear this browser, as a new one",
-          "ms": 472,
+          "ms": 451,
           "status": "OK"
         },
         {
@@ -993,12 +993,12 @@
         },
         {
           "name": "Import it again: nothing doubled",
-          "ms": 955,
+          "ms": 949,
           "status": "OK"
         },
         {
           "name": "Reopen the restored property: A and B as saved, its version shown, not a sample",
-          "ms": 1556,
+          "ms": 1373,
           "status": "OK"
         }
       ]
@@ -1009,32 +1009,32 @@
       "status": "PASS",
       "failedStep": null,
       "route": null,
-      "ms": 3170,
+      "ms": 2916,
       "note": null,
       "steps": [
         {
           "name": "Open the Scanner: its example at bar 66",
-          "ms": 993,
+          "ms": 811,
           "status": "OK"
         },
         {
           "name": "Replay to bar 65 by the keyboard: Held becomes Not held, each figure the series’",
-          "ms": 528,
+          "ms": 529,
           "status": "OK"
         },
         {
           "name": "Replay to bar 66 again: Not held becomes Held",
-          "ms": 157,
+          "ms": 155,
           "status": "OK"
         },
         {
           "name": "Replay to bars 60, 20 and 14: each condition reads what the series allows",
-          "ms": 10,
+          "ms": 8,
           "status": "OK"
         },
         {
           "name": "The how-it-works example replays the same",
-          "ms": 1331,
+          "ms": 1287,
           "status": "OK"
         }
       ]
@@ -1045,37 +1045,37 @@
       "status": "PASS",
       "failedStep": null,
       "route": null,
-      "ms": 8131,
+      "ms": 7614,
       "note": null,
       "steps": [
         {
           "name": "Open a filed company",
-          "ms": 1162,
+          "ms": 878,
           "status": "OK"
         },
         {
           "name": "Start an investment case: a draft, its defaults marked suggested",
-          "ms": 239,
+          "ms": 229,
           "status": "OK"
         },
         {
           "name": "Confirm the review date: its mark goes and the others stay",
-          "ms": 247,
+          "ms": 236,
           "status": "OK"
         },
         {
           "name": "Reopen from Saved work and write the case in your words: the research when saved, with its versions",
-          "ms": 1616,
+          "ms": 1574,
           "status": "OK"
         },
         {
           "name": "Export everything: the file holds the case as saved",
-          "ms": 962,
+          "ms": 951,
           "status": "OK"
         },
         {
           "name": "Clear this browser, restore the file twice: the case back once, as saved, and an older case with no version added",
-          "ms": 2811,
+          "ms": 2794,
           "status": "OK"
         }
       ]
@@ -1086,47 +1086,47 @@
       "status": "PASS",
       "failedStep": null,
       "route": null,
-      "ms": 5286,
+      "ms": 4989,
       "note": null,
       "steps": [
         {
           "name": "Open Apple’s company page",
-          "ms": 989,
+          "ms": 869,
           "status": "OK"
         },
         {
           "name": "Report a data error: what is recorded is shown first",
-          "ms": 232,
+          "ms": 225,
           "status": "OK"
         },
         {
           "name": "Closed before saving and opened again: what was typed is still there, and nothing is stored",
-          "ms": 1306,
+          "ms": 1303,
           "status": "OK"
         },
         {
           "name": "Save the case: “saved in this browser. Nothing has been sent”",
-          "ms": 1344,
+          "ms": 1331,
           "status": "OK"
         },
         {
           "name": "Copy it: the clipboard holds the case",
-          "ms": 209,
+          "ms": 208,
           "status": "OK"
         },
         {
           "name": "Load /corrections afresh: the case is listed under its id",
-          "ms": 572,
+          "ms": 494,
           "status": "OK"
         },
         {
           "name": "Open it: the same case, copied again",
-          "ms": 451,
+          "ms": 431,
           "status": "OK"
         },
         {
           "name": "No request carried the case or left the site",
-          "ms": 2,
+          "ms": 1,
           "status": "OK"
         }
       ]
@@ -1137,17 +1137,17 @@
       "status": "DEGRADED",
       "failedStep": null,
       "route": "/company/aapl-apple-inc",
-      "ms": 3961,
+      "ms": 3445,
       "note": "submitting from the page is not switched on for this deployment (/api/report answered configured: false): the supported way to report is to copy the report and email it, which the correction-case journey checks; docs/report-submission.md names the two settings",
       "steps": [
         {
           "name": "Open Apple’s company page and report a data error",
-          "ms": 2217,
+          "ms": 2047,
           "status": "OK"
         },
         {
           "name": "Customer completion: submitted from the page, receipt shown, no other program opened",
-          "ms": 1376,
+          "ms": 1044,
           "status": "OK",
           "gated": "submitting from the page is not switched on for this deployment (/api/report answered configured: false): the supported way to report is to copy the report and email it, which the correction-case journey checks; docs/report-submission.md names the two settings"
         },
@@ -1171,12 +1171,12 @@
       "status": "PASS",
       "failedStep": null,
       "route": null,
-      "ms": 2471,
+      "ms": 2096,
       "note": null,
       "steps": [
         {
           "name": "The form is offered only with its retention sentence, and the privacy page says so with it",
-          "ms": 2167,
+          "ms": 1866,
           "status": "OK"
         },
         {
@@ -1211,72 +1211,72 @@
       "status": "PASS",
       "failedStep": null,
       "route": null,
-      "ms": 30590,
+      "ms": 29480,
       "note": "31 calls to action pressed (32 steps: the page opened, then each call), each landing on a working page",
       "steps": [
         {
           "name": "Open My Dashboard",
-          "ms": 1149,
+          "ms": 816,
           "status": "OK"
         },
         {
           "name": "Dashboard action “Research a company”",
-          "ms": 704,
+          "ms": 667,
           "status": "OK"
         },
         {
           "name": "Dashboard action “Create a scanner setup”",
-          "ms": 694,
+          "ms": 681,
           "status": "OK"
         },
         {
           "name": "Dashboard action “Model a property”",
-          "ms": 731,
-          "status": "OK"
-        },
-        {
-          "name": "Dashboard action “Create a watchlist”",
-          "ms": 778,
-          "status": "OK"
-        },
-        {
-          "name": "Dashboard action “Set your preferences”",
-          "ms": 672,
-          "status": "OK"
-        },
-        {
-          "name": "Dashboard action “Not sure where to start?”",
-          "ms": 675,
-          "status": "OK"
-        },
-        {
-          "name": "The header’s “Open workspace”",
-          "ms": 689,
-          "status": "OK"
-        },
-        {
-          "name": "Homepage card “Research a company”",
-          "ms": 694,
-          "status": "OK"
-        },
-        {
-          "name": "Homepage card “Apple Inc.’s filed statements”",
-          "ms": 737,
-          "status": "OK"
-        },
-        {
-          "name": "Homepage card “Create a scanner setup”",
           "ms": 698,
           "status": "OK"
         },
         {
-          "name": "Homepage card “Model a property”",
+          "name": "Dashboard action “Create a watchlist”",
           "ms": 711,
           "status": "OK"
         },
         {
-          "name": "/property-investing: “Start with the quick model”",
+          "name": "Dashboard action “Set your preferences”",
+          "ms": 742,
+          "status": "OK"
+        },
+        {
+          "name": "Dashboard action “Not sure where to start?”",
           "ms": 703,
+          "status": "OK"
+        },
+        {
+          "name": "The header’s “Open workspace”",
+          "ms": 662,
+          "status": "OK"
+        },
+        {
+          "name": "Homepage card “Research a company”",
+          "ms": 681,
+          "status": "OK"
+        },
+        {
+          "name": "Homepage card “Apple Inc.’s filed statements”",
+          "ms": 700,
+          "status": "OK"
+        },
+        {
+          "name": "Homepage card “Create a scanner setup”",
+          "ms": 688,
+          "status": "OK"
+        },
+        {
+          "name": "Homepage card “Model a property”",
+          "ms": 694,
+          "status": "OK"
+        },
+        {
+          "name": "/property-investing: “Start with the quick model”",
+          "ms": 801,
           "status": "OK"
         },
         {
@@ -1286,92 +1286,92 @@
         },
         {
           "name": "Equities tab “Overview”",
-          "ms": 653,
-          "status": "OK"
-        },
-        {
-          "name": "Equities tab “Screener”",
-          "ms": 728,
-          "status": "OK"
-        },
-        {
-          "name": "Equities tab “Compare”",
-          "ms": 684,
-          "status": "OK"
-        },
-        {
-          "name": "Equities tab “Research queue”",
-          "ms": 682,
-          "status": "OK"
-        },
-        {
-          "name": "Equities tab “Sarawak watch”",
-          "ms": 671,
-          "status": "OK"
-        },
-        {
-          "name": "Equities tab “Cash Wheel”",
-          "ms": 722,
-          "status": "OK"
-        },
-        {
-          "name": "Property tab “My properties”",
-          "ms": 670,
-          "status": "OK"
-        },
-        {
-          "name": "Property tab “Calculator”",
-          "ms": 685,
-          "status": "OK"
-        },
-        {
-          "name": "Property tab “Scenario Lab”",
-          "ms": 690,
-          "status": "OK"
-        },
-        {
-          "name": "Property tab “Area screen”",
-          "ms": 685,
-          "status": "OK"
-        },
-        {
-          "name": "Property tab “Comparables”",
-          "ms": 658,
-          "status": "OK"
-        },
-        {
-          "name": "Property tab “Market pulse”",
-          "ms": 658,
-          "status": "OK"
-        },
-        {
-          "name": "Property tab “Opportunities”",
-          "ms": 656,
-          "status": "OK"
-        },
-        {
-          "name": "Scanner tab “Dashboard”",
           "ms": 651,
           "status": "OK"
         },
         {
-          "name": "Scanner tab “Setups”",
-          "ms": 825,
+          "name": "Equities tab “Screener”",
+          "ms": 693,
           "status": "OK"
         },
         {
-          "name": "Scanner tab “Watchlist scanner”",
+          "name": "Equities tab “Compare”",
           "ms": 665,
           "status": "OK"
         },
         {
-          "name": "Scanner tab “Settings”",
+          "name": "Equities tab “Research queue”",
+          "ms": 721,
+          "status": "OK"
+        },
+        {
+          "name": "Equities tab “Sarawak watch”",
+          "ms": 722,
+          "status": "OK"
+        },
+        {
+          "name": "Equities tab “Cash Wheel”",
+          "ms": 663,
+          "status": "OK"
+        },
+        {
+          "name": "Property tab “My properties”",
+          "ms": 657,
+          "status": "OK"
+        },
+        {
+          "name": "Property tab “Calculator”",
+          "ms": 667,
+          "status": "OK"
+        },
+        {
+          "name": "Property tab “Scenario Lab”",
+          "ms": 664,
+          "status": "OK"
+        },
+        {
+          "name": "Property tab “Area screen”",
           "ms": 669,
           "status": "OK"
         },
         {
-          "name": "Scanner tab “Trading Index”",
+          "name": "Property tab “Comparables”",
+          "ms": 666,
+          "status": "OK"
+        },
+        {
+          "name": "Property tab “Market pulse”",
+          "ms": 690,
+          "status": "OK"
+        },
+        {
+          "name": "Property tab “Opportunities”",
           "ms": 697,
+          "status": "OK"
+        },
+        {
+          "name": "Scanner tab “Dashboard”",
+          "ms": 643,
+          "status": "OK"
+        },
+        {
+          "name": "Scanner tab “Setups”",
+          "ms": 694,
+          "status": "OK"
+        },
+        {
+          "name": "Scanner tab “Watchlist scanner”",
+          "ms": 695,
+          "status": "OK"
+        },
+        {
+          "name": "Scanner tab “Settings”",
+          "ms": 648,
+          "status": "OK"
+        },
+        {
+          "name": "Scanner tab “Trading Index”",
+          "ms": 709,
           "status": "OK"
         }
       ]
