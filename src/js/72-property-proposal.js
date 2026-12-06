@@ -469,6 +469,7 @@ const CP_IN = {
   /* The developer premium model's answers (P4): a figure not entered says so. */
   ndCompPrice: (v) => (num0(v) > 0 ? cpMoneyIn(v) : 'Not entered'), ndRebates: (v) => (num0(v) > 0 ? cpMoneyIn(v) : 'None entered'),
   ndLegal: (v) => (v == null ? 'Not entered' : cpMoneyIn(v)),
+  ndChecks: (v) => (Array.isArray(v) && v.length ? `${v.length} of ${ND_CHECK_IDS.length} found out` : 'None found out'),
   ndCompSource: (v) => (v ? String(v) : 'Not entered'), ndCompDate: (v) => (v ? String(v) : 'Not entered'),
   ndSpaMonth: (v) => ndMonthWords(v), ndVpMonth: (v) => ndMonthWords(v),
   ndSchedule: (v) => { const st = parseNdSchedule(v), t = ndTemplateOf(st); return st ? `${st.length} stage${st.length === 1 ? '' : 's'}${t ? `, Sarawak’s ${t.form} template` : ''}` : 'Not entered'; },
