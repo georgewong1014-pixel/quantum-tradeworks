@@ -860,6 +860,31 @@ const AUCTION_CHECKS = {
     what:'The Proclamation of Sale and its Conditions: the deposit, the days to pay the balance — the guidance says usually 90 or 120 — and whether an extension may be granted, and at what interest.' },
 };
 const AUCTION_CHECK_IDS = Object.keys(AUCTION_CHECKS);
+/* THE SHOW-UNIT QUESTIONS (the owner, 27 Nov 2026): what to find out from
+   the agent or the developer at a new development before its figures are
+   relied on. Questions, not verdicts, and this tool's own words: each says
+   what to find out and from what — the floor plan, the SPA, the site, the
+   developer's completed projects — never the show unit or the brochure.
+   None moves a figure or the grade; the last points at the inputs this
+   route already takes. Ticked once found out (ndChecks), as the auction's
+   checklist is. */
+const ND_CHECKS = {
+  layout: { id:'layout', label:'Layout and room sizes',
+    what:'Whether each bedroom takes the bed you need, where the kitchen and bathrooms sit, and which walls are structural or shared and cannot be removed — from the developer’s floor plan with its dimensions, not from the show unit’s furniture.' },
+  fittings: { id:'fittings', label:'What is included',
+    what:'Which of the show unit’s kitchen, wardrobes, air-conditioning, lights and furniture are in the SPA’s schedule of fittings and finishes, and which are the show unit’s only. Confirm against the SPA, in writing.' },
+  services: { id:'services', label:'Service rooms on or near your floor',
+    what:'Which floors hold the water tanks, pump rooms, refuse rooms, electrical rooms or other service and shared rooms, and whether any sits on, above or beside your unit.' },
+  surroundings: { id:'surroundings', label:'What is next to the site',
+    what:'Telecommunication towers, substations, waste or sewage facilities, factories, cemeteries or roads planned nearby — walk the site, and ask the local council what is approved around it.' },
+  parking: { id:'parking', label:'Your parking bays',
+    what:'Where the bays are, whether two bays sit side by side or one behind the other, and the route from the entrance to them — how many ramps and turns.' },
+  developer: { id:'developer', label:'The developer’s record',
+    what:'How many projects it has completed and handed over, whether on time and with what defects, and any award it names — from its completed projects, which you can visit, not from its brochure.' },
+  incentives: { id:'incentives', label:'Discount, cashback and the costs',
+    what:'The discount on the price, as against any cashback paid after signing — they are not the same thing; the booking fee and whether it is refundable; who pays the legal fees and the stamp duty; and the interest during construction. Then enter the figures below: the rebates and incentives, your lawyer’s quote and the drawdown schedule.' },
+};
+const ND_CHECK_IDS = Object.keys(ND_CHECKS);
 /* The arrears a Proclamation may pass to the buyer, each entered on its own
    (the brief's four: maintenance, quit rent, assessment and utilities). */
 const AUCTION_ARREARS = [
@@ -1183,11 +1208,13 @@ const ansSum = (raw) => (/^\d+(\.\d+)?$/.test(String(raw)) ? Number(raw) : undef
 const ansSigned = (raw) => (/^-?\d+(\.\d+)?$/.test(String(raw)) ? Number(raw) : undefined);
 const ansPct = (raw) => { const v = ansSum(raw); return v !== undefined && v <= 100 ? v : undefined; };
 const ansDays = (raw) => (/^\d{1,4}$/.test(String(raw)) ? Number(raw) : undefined);
-/* The checks ticked, in the checklist's own order and words. */
-const ansChecks = (raw) => {
+/* The checks ticked, in the checklist's own order and words — the auction's
+   six, or the new development's show-unit questions. */
+const ansChecksOf = (all) => (raw) => {
   const ids = String(raw).split(',').filter(Boolean);
-  return ids.length && ids.every(id => AUCTION_CHECK_IDS.includes(id)) ? AUCTION_CHECK_IDS.filter(id => ids.includes(id)) : undefined;
+  return ids.length && ids.every(id => all.includes(id)) ? all.filter(id => ids.includes(id)) : undefined;
 };
+const ansChecks = ansChecksOf(AUCTION_CHECK_IDS);
 const DEAL_ANSWER_FIELDS = {
   /* Subsale is the absence of the key, so the address never carries it. */
   route: ansEnum(PROPERTY_ROUTE_IDS.filter(r => r !== DEFAULT_PROPERTY_ROUTE)),
@@ -1229,6 +1256,8 @@ const DEAL_ANSWER_FIELDS = {
      the expected vacant possession — it extends the construction interest
      and moves the first month of rent. Not entered, no delay. */
   ndDelayMonths: ansDays,
+  /* The show-unit questions found out (the owner, 27 Nov 2026). */
+  ndChecks: ansChecksOf(ND_CHECK_IDS),
   /* The commercial models (P5): the asking rent for this unit; the lease —
      its expiry month, the escalation and the deposit as the tenancy states
      them, the fit-out a re-let would need; and the unit as the reader
