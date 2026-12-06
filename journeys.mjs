@@ -2625,10 +2625,13 @@ const JOURNEYS = [
         savedId = await tab.eval(`pmAll()[0].id`);
       });
       await step(j, tab, 'Record an opportunity with its source and date', BUDGET.load * 2 + BUDGET.action * 4, async () => {
-        /* Explore opens the Area screen before an explore page is visited
-           (the Day-10 pre-audit, NAV-06); the register is its tab. */
-        await tab.click(`document.getElementById('pf-explore')`, 'Explore — the property flow');
-        await tab.expect(`State.view === 'areas'`, async () => `Explore opened ${await tab.eval('State.view')}, not the Area screen`);
+        /* From 640px the Lab's track is one line, not five steps (the owner,
+           29–30 Nov 2026: one navigation system): the explore pages are the
+           tab row's. The Area screen first, then the register, its tab. */
+        const now = await tab.eval(`JSON.stringify({ now: (document.getElementById('pf-now')?.textContent || '').replace(/\\s+/g, ' ').trim(), steps: [...document.querySelectorAll('#views .pf-flow button.pf-step, #views .pf-flow a.pf-step')].filter(n => n.getClientRects().length).length })`);
+        if (JSON.parse(now).now !== 'Current step Analyse' || JSON.parse(now).steps) throw new StepError(`the Lab's track reads ${now}, not "Current step Analyse" with no step to press`);
+        await tab.click(`document.querySelector('.ptabs-list a[href$="/property/areas"]')`, 'Area screen — the property tabs');
+        await tab.expect(`State.view === 'areas'`, async () => `the Area screen tab opened ${await tab.eval('State.view')}`);
         await tab.click(`document.querySelector('.ptabs-list a[href$="/property/opportunities"]')`, 'Opportunities — the property tabs');
         await tab.expect(`State.view === 'opportunities' && !!document.getElementById('opp-add')`, async () => `Opportunities opened ${await tab.eval('State.view')}, not the opportunity register`);
         const before = await snap();
@@ -2691,7 +2694,8 @@ const JOURNEYS = [
         if (await snap() !== before) throw new StepError('leaving the Lab wrote to storage');
       });
       await step(j, tab, 'Press Evidence: the record’s source, in the register', BUDGET.load + BUDGET.action * 2, async () => {
-        await tab.click(`document.getElementById('pf-evidence')`, 'Evidence — the property flow');
+        /* The evidence count in the line is the Evidence step from 640px. */
+        await tab.click(`document.getElementById('pf-ctx-ev')`, 'Figures not in the record: 8 of 10 — Evidence, in the line');
         await tab.expect(`State.view === 'opportunities' && !!document.activeElement?.closest?.('[data-opp]')`,
           async () => `Evidence opened ${await tab.eval('State.view')} with focus on ${await tab.eval(`document.activeElement?.id || document.activeElement?.className || document.activeElement?.tagName`)}`, 6000);
         /* Scrolled to, as the page scrolls (smoothly, where motion is not reduced). */
@@ -2727,9 +2731,10 @@ const JOURNEYS = [
         if (s.kind !== 'opportunity' || s.id !== oppId || s.ref !== SRC || s.dated !== DATED || !/^\d{4}-\d{2}-\d{2}$/.test(s.recordedAt || '')) throw new StepError(`the property's source is ${JSON.stringify(s)}`);
         if (r.price !== 430000 || r.route !== 'auction') throw new StepError(`the property holds ${r.price} by ${r.route}, not the what-if (430000, auction)`);
         if (r.col !== `pm:${r.id}` || r.moves) throw new StepError(`B is ${r.col} with ${r.moves} moves — not the saved property`);
-        /* Explore goes back to the explore page last visited — the comparables. */
-        await tab.click(`document.getElementById('pf-explore')`, 'Explore — the property flow');
-        await tab.expect(`State.view === 'comparables'`, async () => `Explore opened ${await tab.eval('State.view')}, not the comparables last visited`);
+        /* Saved: the Lab's line has no Save left to offer, and its track
+           still names the step it is at. */
+        await tab.expect(`(document.getElementById('pf-now')?.textContent || '').replace(/\\s+/g, ' ').trim() === 'Current step Analyse' && !(() => { const s = document.getElementById('pf-ctx-save'); return !!s && !s.hidden && s.getClientRects().length > 0; })()`,
+          async () => `after Save the Lab's track reads "${await tab.eval(`(document.getElementById('pf-now')?.textContent || '').replace(/\\s+/g, ' ').trim()`)}", its line ${await tab.eval(`(() => { const s = document.getElementById('pf-ctx-save'); return !!s && !s.hidden && s.getClientRects().length > 0; })()`) ? 'still offering Save' : 'with no Save'}`);
         await tab.click(`[...document.querySelectorAll('#productTabs a')].find(a => /^Opportunities/.test(a.textContent.trim()))`, 'Opportunities — the product tabs');
         await tab.expect(`State.view === 'opportunities'`, 'the tab did not open the register');
         const c = JSON.parse(await tab.eval(`JSON.stringify({ chip: document.querySelector('#views [data-tied]')?.textContent || '', inLab: document.querySelector('#views [data-in-lab]')?.dataset.inLab || null,
@@ -2770,8 +2775,8 @@ const JOURNEYS = [
         return JSON.stringify({ where: box?.dataset.pfCtx || null, what: t('pf-ctx-what'), route: t('pf-ctx-route'), ev: t('pf-ctx-ev'),
           n: ev ? Number(ev.dataset.sample) : null, of: ev ? Number(ev.dataset.of) : null, moves: st ? Number(st.dataset.unsaved) : null, state: t('pf-unsaved'),
           resume: !!document.getElementById('pf-resume'), save: !!sv && !sv.hidden && sv.getClientRects().length > 0,
-          steps: [...document.querySelectorAll('#views .pf-flow .pf-step')].map(s => s.textContent.trim()).join(' '),
-          here: document.querySelector('#views .pf-step[aria-current="step"]')?.dataset.pfStep || null,
+          now: t('pf-now'), steps: [...document.querySelectorAll('#views .pf-flow button.pf-step, #views .pf-flow a.pf-step')].filter(s => s.getClientRects().length).length,
+          here: document.getElementById('pf-now-step')?.dataset.pfStep || null,
           lines: p ? Math.round(p.getBoundingClientRect().height / parseFloat(getComputedStyle(p).lineHeight)) : null }); })()`));
       const said = (r) => JSON.stringify({ where: r.where, what: r.what, route: r.route, ev: r.ev, state: r.state });
       let before = null;
@@ -2779,7 +2784,8 @@ const JOURNEYS = [
         await tab.goto('/property/comparables');
         await tab.expect(`State.view === 'comparables' && !!document.getElementById('pf-ctx')`, 'the comparables carry no context line under the steps');
         const r = await line();
-        if (r.steps !== 'Explore Analyse Evidence Compare Save' || r.here !== 'explore') throw new StepError(`the steps read “${r.steps}”, ${r.here || 'none'} marked`);
+        /* From 640px one line, no step to press (the owner, 29–30 Nov 2026). */
+        if (r.now !== 'Current step Explore · 0 of 5 done' || r.steps || r.here !== 'explore') throw new StepError(`the track reads “${r.now}” with ${r.steps} step(s) to press, ${r.here || 'none'} marked`);
         if (r.where !== 'calc' || r.what !== 'The sample deal' || r.route !== 'Residential · Subsale' || r.ev !== 'Sample figures: 10 of 10' || r.n !== 10 || r.of !== 10)
           throw new StepError(`the line reads ${said(r)}`);
         if (r.moves !== null || r.resume) throw new StepError('the line speaks of moves in a Lab this tab has not opened');
@@ -2787,10 +2793,10 @@ const JOURNEYS = [
         before = await snap();
       });
       await step(j, tab, 'Open the Lab from the steps: its evidence and its moves under them, the property and how it is bought in its heading', BUDGET.load + BUDGET.action, async () => {
-        await tab.click(`document.getElementById('pf-analyse')`, 'Analyse — the property flow');
+        await tab.click(`document.querySelector('.ptabs-list a[href$="/property"]')`, 'Scenario Lab — the property tabs');
         await tab.expect(`State.view === 'propertyLab' && document.getElementById('pf-ctx')?.dataset.pfCtx === 'lab'`, async () => `Analyse opened ${await tab.eval('State.view')}`, 8000);
         const r = await line();
-        if (r.here !== 'analyse' || r.what !== null || r.route !== null || r.ev !== 'Sample figures: 10 of 10' || r.moves !== 0 || r.state !== 'No unsaved moves' || r.save)
+        if (r.here !== 'analyse' || r.now !== 'Current step Analyse' || r.steps || r.what !== null || r.route !== null || r.ev !== 'Sample figures: 10 of 10' || r.moves !== 0 || r.state !== 'No unsaved moves' || r.save)
           throw new StepError(`the Lab's line reads ${said(r)}${r.save ? ', Save offered with nothing moved' : ''}, ${r.here} marked`);
         const id = JSON.parse(await tab.eval(`JSON.stringify({ name: (document.getElementById('lab-status')?.textContent || '').trim(), assume: document.getElementById('lab-assume') ? 'drawn' : '', route: (document.getElementById('lab-q-sum')?.textContent || '').trim() })`));
         if (id.name !== 'Sample deal' || id.route !== 'Residential · Subsale') throw new StepError(`the Lab's heading names “${id.name}”, “${id.route}”`);
@@ -2824,7 +2830,7 @@ const JOURNEYS = [
         if (await snap() !== before) throw new StepError('leaving the Lab wrote to storage');
       });
       await step(j, tab, 'Press Evidence: the calculator, at the figures still the sample’s, Evidence marked', BUDGET.load + BUDGET.action, async () => {
-        await tab.click(`document.getElementById('pf-evidence')`, 'Evidence — the property flow');
+        await tab.click(`document.getElementById('pf-ctx-ev')`, 'Sample figures: 10 of 10 — Evidence, in the line');
         await tab.expect(`State.view === 'property' && document.getElementById('pc-review-list')?.open && document.activeElement === document.querySelector('#pc-review-list > summary')`,
           async () => `Evidence opened ${await tab.eval('State.view')}, the review ${await tab.eval(`document.getElementById('pc-review-list')?.open ? 'open' : 'closed'`)}, focus on ${await tab.eval(`document.activeElement?.id || document.activeElement?.tagName`)}`, 8000);
         const r = await line();

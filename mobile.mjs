@@ -5114,14 +5114,23 @@ for (const w of [360, 390]) {
     await load('/privacy'); await forget();
     await load('/property');
     const r = await ev(steps);
-    if (r.steps.map(s => s.t).join(' ') !== 'Explore Analyse Evidence Compare Save' || r.steps.find(s => s.cur === 'step')?.t !== 'Analyse') fails.push(`1440 /property: the flow reads ${JSON.stringify(r.steps)}`);
+    /* From 640px the track is one line, the step named (the owner, 29–30 Nov
+       2026): on the Lab "Current step Analyse", beside its stages 1–2–3. */
+    if (r.steps.map(s => s.t).join(' ') !== 'Analyse' || r.steps[0]?.cur !== 'step') fails.push(`1440 /property: the flow reads ${JSON.stringify(r.steps)}, not the one step named, Analyse`);
+    if ((await ev(`(document.getElementById('pf-now')?.textContent || '').replace(/\\s+/g, ' ').trim()`)) !== 'Current step Analyse') fails.push(`1440 /property: the one-line track reads "${await ev(`document.getElementById('pf-now')?.textContent || ''`)}"`);
+    for (const path of ['/property/opportunities', '/property/models', '/property/calculator?view=full']) {
+      await load(path);
+      const s = await ev(steps);
+      if (s.steps.map(x => x.t).join(' ') !== { '/property/opportunities': 'Explore', '/property/models': 'Save' }[path] && !(path.includes('calculator') && s.steps.map(x => x.t).join(' ') === 'Analyse')) fails.push(`1440 ${path}: the steps in sight read ${JSON.stringify(s.steps.map(x => x.t))}, not the one step named`);
+      if (s.over > 0) fails.push(`1440 ${path}: the page scrolls ${s.over}px sideways`);
+    }
   } catch (e) {
     fails.push(`the check could not run: ${e.message}`);
   } finally {
     await ev(`(() => { Object.keys(localStorage).filter(k => k.startsWith('vl.')).forEach(k => localStorage.removeItem(k)); return true; })()`).catch(() => {});
   }
   if (fails.length) { bad++; console.log(`FAIL pu-flow — the property flow laid out (the 11 Oct audit, #8): ${fails.length} problem(s):`); fails.slice(0, 40).forEach(f => console.log(`     ${f}`)); }
-  else console.log(`ok   pu-flow: on the opportunity register at ${said.join(', ')} the flow's five steps one line of 44px chips, Explore marked, nothing sideways; not drawn over the Lab on a phone; at 1440 on the Lab, Analyse marked`);
+  else console.log(`ok   pu-flow: on the opportunity register at ${said.join(', ')} the flow's five steps one line of 44px chips, Explore marked, nothing sideways; not drawn over the Lab on a phone; at 1440 one line naming the step — Analyse on the Lab and the full model, Explore on the register, Save on My properties`);
 }
 /* ---- end pu-flow ---- */
 

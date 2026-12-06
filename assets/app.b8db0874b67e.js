@@ -13022,7 +13022,7 @@ const TOOLS = [
     proof: { journey: 'equities', step: 'The watchlist lists it' },
     action: { label: 'Create a watchlist', path: '/my/watchlists' } },
   { id: 'myAlerts', product: null, label: 'My Alerts', path: '/my/alerts', views: ['alerts'],
-    status: 'live', statusNote: 'Both kinds, each labelled: the conditions that hold now in the research you follow, with their source period, and your price thresholds; and your scanner setups’ matches where the scanner’s record is here. Nothing leaves this browser.',
+    status: 'live', statusNote: 'Both kinds, each labelled: the conditions that hold now in the research you follow, with their source period, and your price thresholds; and your scanner setups’ matches where the scanner’s record is here. Nothing leaves this browser. Not available yet: monitoring and recorded matches.',
     proof: { journey: 'cases', step: 'Set a price threshold: crossed, and listed with its source once price moves are shown' },
     action: { label: 'Review your alerts', path: '/my/alerts' } },
   { id: 'saved', product: null, label: 'Saved work', path: '/my/workspace', views: ['workspace'],
@@ -13331,7 +13331,11 @@ const SHEET_FOOT = [
 const APP_NAV_WORKSPACE = [
   { id: 'dashboard',  label: 'My Dashboard', icon: 'layout', path: '/app' },
   { id: 'watchlists', label: 'Watchlists',   icon: 'list',   path: '/my/watchlists' },
-  { id: 'alerts',     label: 'My Alerts',    icon: 'bell',   path: '/my/alerts' },
+  /* note: said with the link (aria-description), as the products' are —
+     what the page lists is read in this browser, and the hosted half is not
+     available yet (a review of 28 Nov 2026 read the link against the public
+     pages' "not available yet"). */
+  { id: 'alerts',     label: 'My Alerts',    icon: 'bell',   path: '/my/alerts', note: 'Read in this browser. Not available yet: monitoring and recorded matches.' },
   { id: 'workspace',  label: 'Saved work', icon: 'folder', path: '/my/workspace' },
   ...(SHOW_REPORTS ? [{ id: 'reports', label: 'Print & share', icon: 'doc', path: '/my/reports' }] : []),
 ];
@@ -14024,6 +14028,8 @@ const carriedResearchTab = () => currentTabIn(RESEARCH_TABS)
 
 let lastPath = location.pathname;
 function navigate(path, { push = true, replace = false } = {}) {
+  /* Leaving the calculator answers its "continue or start a new property" (71-property-models.js). */
+  if (typeof pmResumeLeft === 'function') pmResumeLeft(path);
   /* A path with no query keeps the current one — MINUS a tab that belongs to
      another view. A tab id means something only inside its own view, and a
      research tab riding onto /discover reached a panel lookup with no such
@@ -28278,10 +28284,13 @@ const PUB_LAB_KEYS = ['instalment', 'safeCashRequired', 'cashflowMonthly'];
    required is shown: the homepage's card and the two on /how-it-works, as
    /property-investing and the Lab already do (the T7 preview of 24 Oct 2026,
    carried over on the owner's word, 20 Nov 2026). */
-/* short: the homepage card's two words ("RM3,960 estimated"), which keeps
-   its figure inside the homepage's 20-word budget (plan 3.6). */
+/* short: the homepage card's words ("of which RM3,960 estimated"), which
+   keep its figure inside the homepage's 20-word budget (plan 3.6). "of
+   which" (the owner's wording, 28 Nov 2026, from a review that read the
+   smaller figure as a second total): it is a part of the cash required
+   above it, not another amount. */
 const pubUnverified = (m, short = false) => (m?.unconfirmedCost > 0
-  ? (short ? `${labMoney(m.unconfirmedCost)} ${feeUncertainKind(m, true)}` : `${labMoney(m.unconfirmedCost)} on ${feeUncertainKind(m, true)} lines`) : null);
+  ? (short ? `of which ${labMoney(m.unconfirmedCost)} ${feeUncertainKind(m, true)}` : `${labMoney(m.unconfirmedCost)} on ${feeUncertainKind(m, true)} lines`) : null);
 /* The price the reader moved it to, kept in this tab's memory only (never
    stored: the page reads nothing the reader keeps) so a redraw — the
    filings landing a moment after the page opens — leaves it where it was. */
@@ -28294,7 +28303,13 @@ function pubLabRun(price) {
 /* badgeLink: false where every target on the page is held to 44px
    (/property-investing): the badge is then its word and its note, not a
    link of its own. */
-function pubVisProperty({ badgeLink = true, shortNote = true } = {}) {
+/* srcLabel: the source label's words after the Illustrative badge (whose
+   fine print names the sample deal). The homepage card's figure is held to
+   20 words (plan 3.6), and "of which" (28 Nov 2026) took two of them, so
+   its label is the four words "Not a real listing"; /property-investing
+   says "Sample deal — not a real listing" under both its figures, as
+   served-check reads it there. */
+function pubVisProperty({ badgeLink = true, shortNote = true, srcLabel = 'Not a real listing' } = {}) {
   const inp = LAB_INPUT_BY_K.price;
   const base = num0(PROPERTY_DEFAULT_DEAL.price);
   const [lo, hi] = inp.span(base);
@@ -28357,7 +28372,7 @@ function pubVisProperty({ badgeLink = true, shortNote = true } = {}) {
     figs,
     el('div', { class: 'pub-lab-flow' }, [bars,
       el('p', { class: 'pub-vis-legend', 'aria-hidden': 'true' }, [el('i', { class: 'pub-sw pub-sw-rent' }), 'Rent', el('i', { class: 'pub-sw pub-sw-rep' }), 'Repayment', el('i', { class: 'pub-sw pub-sw-cost' }), 'Costs'])]),
-    el('figcaption', { class: 'pub-vis-cap' }, el('p', { class: 'pub-vis-src', id: 'pub-vis-lab-src' }, [kindBadge('illustrative', { fine: 'The sample deal', link: badgeLink }), el('span', {}, 'Sample deal — not a real listing')])),
+    el('figcaption', { class: 'pub-vis-cap' }, el('p', { class: 'pub-vis-src', id: 'pub-vis-lab-src' }, [kindBadge('illustrative', { fine: 'The sample deal', link: badgeLink }), el('span', {}, srcLabel)])),
   );
   return fig;
 }
@@ -30647,7 +30662,7 @@ VIEWS.propertyInvesting = () => {
     ]),
     el('div', { class: 'ls-disclosure pi-disclosure' }, el('p', {}, 'Arithmetic on your figures — not advice, and not an official property valuation.')),
   ]));
-  hero.append(el('div', { class: 'pi-hero-fig' }, pubVisProperty({ badgeLink: false })));
+  hero.append(el('div', { class: 'pi-hero-fig' }, pubVisProperty({ badgeLink: false, srcLabel: 'Sample deal — not a real listing' })));
   wrap.append(hero);
 
   /* -- the cost stack ------------------------------------------------------ */
@@ -32367,7 +32382,13 @@ VIEWS.alerts = () => {
      sentence is the lede now, which a phone shows whole. */
   wrap.append(pageHead({ title: 'My Alerts',
     lede: 'What holds now in the research you follow, and where your scanner setups held. None of it is an instruction to buy or sell.',
-    note: 'Each alert is labelled by kind — Research or Scanner matches — and names its source.' }));
+    /* Which half works, said where the sidebar's "My Alerts" lands (a
+       review of 28 Nov 2026 read the link against the public pages' "not
+       available yet"): what is listed is read in this browser; the hosted
+       half is named in the words of 12 Nov 2026 (55-views-public.js). It
+       comes first: a phone clamps the note to two lines (styles.css), and
+       these two sentences are what must stay in sight there. */
+    note: 'Read in this browser. Not available yet: monitoring and recorded matches. Each alert is labelled by kind — Research or Scanner matches — and names its source.' }));
   appendSampleBanner(wrap);
 
   /* generated alert feed, thesis-linked first */
@@ -39789,6 +39810,58 @@ function propertyMovedNote(st) {
     ' The figures here use the versions in use now; your saved inputs are unchanged. ',
     el('a', { href: href('/data-sources#fee-rulebook') }, 'What changed')]);
 }
+/* CONTINUE IT, OR START A NEW ONE (the owner's harmonisation brief of 29 Nov
+   2026, item 5, from the orientation review of 28 Nov: the calculator
+   "opened an existing browser-saved model" and "New property" was
+   secondary). A returning reader opened the calculator on the last deal they
+   worked on with nothing before the first box to say so: the bar that names
+   it stands beside the page's head on a desk and under the model on a phone,
+   and its "New property" is one quiet button among several. So once, where
+   this tab opened on the calculator with the reader's own deal on it, the
+   two choices stand above the inputs at every width. Looking writes nothing:
+   no saved property and no stored deal changes until a choice is pressed,
+   and "Start a new property" is "New property" (newPropertyDeal), which
+   keeps work held nowhere else aside (propertySetAside). A link's own deal,
+   an edit, another property opened, or a move to another page answers it,
+   and it is not offered again in this tab. */
+let pmResume = location.pathname.replace(/\/+$/, '').endsWith('/property/calculator') ? 'unasked' : 'done';
+/* navigate (35-ui.js) calls this: leaving the calculator answers it. */
+function pmResumeLeft(path) {
+  if (pmResume !== 'done' && !String(path || '').split(/[?#]/)[0].replace(/\/+$/, '').endsWith('/property/calculator')) pmResume = 'done';
+}
+addEventListener('popstate', () => { if (pmResume !== 'done' && !location.pathname.replace(/\/+$/, '').endsWith('/property/calculator')) pmResume = 'done'; });
+function propertyResumeChoice(d = State.deal, arrival = null) {
+  if (pmResume === 'done') return null;
+  const st = propertyStatus(d);
+  const at = (s) => ({ id: s.rec ? s.rec.id : null, sc: s.sc ? s.sc.id : null });
+  if (pmResume === 'unasked') {
+    if (arrival?.replaced || (st.kind !== 'model' && st.kind !== 'unsaved')) { pmResume = 'done'; return null; }
+    pmResume = { snap: pmCopy(pmNormalInputs(d)), ...at(st) };
+  }
+  const now = at(st);
+  if (!pmSame(d, pmResume.snap) || now.id !== pmResume.id || now.sc !== pmResume.sc) { pmResume = 'done'; return null; }
+  const unsavedWork = st.kind === 'unsaved' || st.dirty;
+  const what = st.kind === 'model'
+    ? ['You were working on ', el('strong', {}, st.rec.name), st.sc ? [' — scenario ', el('strong', {}, `“${st.sc.name}”`)] : null,
+      st.dirty ? ', with changes not saved yet.' : `, saved ${pmWhen(st.sc ? st.sc.updatedAt : pmUpdated(st.rec))}.`]
+    : ['You were working on a deal not saved as a property yet.'];
+  const after = unsavedWork
+    ? 'Starting a new one keeps this work aside: “Restore my previous deal” puts it back.'
+    : `Starting a new one leaves “${st.rec.name}” saved in My properties.`;
+  /* To the model's first part (the Quick model's section; the full model's bar), not to a box: a phone's keyboard is not opened by a choice. */
+  const done = (focus) => { pmResume = 'done'; renderKeepFocus(); focusAfterRedraw(focus, '#pm-status'); };
+  const box = el('section', { class: 'card pm-resume', id: 'pm-resume', 'aria-labelledby': 'pm-resume-h' }, [
+    el('h2', { class: 'pm-resume-h', id: 'pm-resume-h' }, 'Continue, or start a new property?'),
+    el('p', { class: 'pm-resume-what' }, what),
+    el('div', { class: 'pm-resume-acts' }, [
+      el('button', { class: 'btn btn-primary', type: 'button', id: 'pm-resume-continue', onclick: () => done('#pc-quick') },
+        st.kind === 'model' ? 'Continue this property' : 'Continue this deal'),
+      el('button', { class: 'btn', type: 'button', id: 'pm-resume-new', onclick: () => { newPropertyDeal({ show: false }); done('#pc-quick'); } },
+        'Start a new property')]),
+    el('p', { class: 'caption pm-resume-after' }, [after, ' Both stay in this browser only.'])]);
+  return box;
+}
+
 function propertyModelBar(d = State.deal) {
   const st = propertyStatus(d);
   const bar = el('section', { class: 'card pm-bar ls-bar', 'aria-label': 'The property on the calculator' });
@@ -46313,6 +46386,11 @@ VIEWS.property = () => {
      before it is replaced. The report paywall's buttons at the page's end
      were once its only filled ones, 15,000px down. */
   wrap.append(propertyModelBar(d));
+  /* Continue the deal this tab opened on, or start a new property: once,
+     above the inputs, where a returning reader arrives (propertyResumeChoice,
+     71-property-models.js). */
+  const resume = propertyResumeChoice(d, arrival);
+  if (resume) wrap.append(resume);
   /* QUICK MODEL | FULL MODEL, at the top of the inputs (QT-003). */
   const full = pcViewIsFull();
   wrap.append(pcViewSwitch(full));
@@ -64759,6 +64837,10 @@ function pfMark(id) {
   const flow = document.querySelector('#views .pf-flow');
   if (!flow) return;
   flow.dataset.pfHere = id;
+  /* The Quick model's one-line indicator names the step rather than marking
+     one of five (pfNowNode). */
+  const now = document.getElementById('pf-now-step');
+  if (now) { now.dataset.pfStep = id; now.textContent = PF_STEPS.find(s => s.id === id)?.label || ''; }
   flow.querySelectorAll('.pf-step').forEach(n => {
     const on = n.dataset.pfStep === id;
     n.classList.toggle('is-here', on);
@@ -64830,7 +64912,7 @@ function pfNextGo(view, id) {
     const b = document.getElementById('wb-property-save');
     if (b && b.getClientRects().length) { lsGoTo(b.closest('.pm-bar') || b, b); return; }
   }
-  document.getElementById(`pf-${id}`)?.click();
+  pfStepGo(view, id);
 }
 /* THE TRACK, WRITTEN IN PLACE where the page is not redrawn (the Lab's
    paint; the comparison opened): each tick, each title and the count, only
@@ -64844,11 +64926,17 @@ function pfProgressPaint(done) {
     const on = !!done[s.id];
     if (n.classList.contains('is-done') !== on) { n.classList.toggle('is-done', on); n.title = pfStepTitle(s, done); }
   });
-  const c = document.getElementById('pf-count');
-  if (c && c.dataset.done !== String(pfDoneCount(done))) {
+  /* Both counts — the phone's track's and the one-line track's — and what
+     is done, kept on the flow: from 640px no step carries its tick, so
+     pfComparedNow reads it here. */
+  flow.dataset.pfDone = PF_STEPS.filter(s => done[s.id]).map(s => s.id).join(' ');
+  flow.querySelectorAll('.pf-count').forEach(c => {
+    if (c.dataset.done === String(pfDoneCount(done))) return;
     c.dataset.done = String(pfDoneCount(done));
     c.replaceChildren(...pfCountKids(done));
-  }
+  });
+  const now = document.getElementById('pf-now');
+  if (now) now.title = pfNowTitle(done);
 }
 const pfCountKids = (done) => [pfDoneWords(done), pfDoneCount(done) ? el('span', { class: 'sr-only' }, `: ${pfDoneNames(done)}`) : null].filter(Boolean);
 /* The comparison opened (labGoTo, 82-property-lab.js): Compare is done for
@@ -64858,8 +64946,9 @@ function pfComparedNow() {
   pfCompared = true;
   const flow = document.querySelector('#views .pf-flow');
   if (!flow) return;
+  const was = new Set((flow.dataset.pfDone || '').split(' ').filter(Boolean));
   const done = {};
-  PF_STEPS.forEach(s => { done[s.id] = !!document.getElementById(`pf-${s.id}`)?.classList.contains('is-done'); });
+  PF_STEPS.forEach(s => { done[s.id] = was.has(s.id); });
   done.compare = true;
   pfProgressPaint(done);
 }
@@ -65038,7 +65127,17 @@ function pfLineNode(line, next = null, view = State.view) {
   const parts = [];
   if (line.what) parts.push(el('span', { class: 'pf-seg pf-ctx-what', id: 'pf-ctx-what', title: line.title || null }, line.what));
   if (line.route) parts.push(el('span', { class: 'pf-seg pf-ctx-route', id: 'pf-ctx-route' }, line.route));
-  if (line.ev) parts.push(el('span', { class: 'pf-seg pf-ctx-ev', id: 'pf-ctx-ev', 'data-sample': String(line.ev.n), 'data-of': String(line.ev.of) }, line.ev.words));
+  /* The evidence count is the Evidence step (30 Nov 2026: from 640px the
+     line, not five buttons, carries the steps): a link to where its figures
+     are confirmed — the calculator's review, the record's source line, the
+     saved property — landed on as the step landed (pfEvidenceGo). A link, so
+     a page served with no script still goes there. */
+  if (line.ev) {
+    const t = pfEvidenceTarget(view);
+    parts.push(el('a', { class: 'pf-seg pf-ctx-ev', id: 'pf-ctx-ev', 'data-sample': String(line.ev.n), 'data-of': String(line.ev.of),
+      href: href(PF_LAND_PATH[t.kind]), title: t.kind === 'record' ? 'Evidence: the record’s source' : t.kind === 'saved' ? 'Evidence: the saved property' : 'Evidence: the figures still the sample’s',
+      onclick: (e) => { if (!pfPlain(e)) return; e.preventDefault(); pfEvidenceGo(view); } }, line.ev.words));
+  }
   if (line.movesWords) parts.push(el('span', { class: 'pf-seg pf-ctx-state', id: 'pf-unsaved', 'data-unsaved': String(line.moves || 0) }, line.movesWords));
   const text = el('p', { class: 'pf-ctx-text' }, parts.flatMap((p, i) => (i ? [pfSep(), p] : [p])));
   const resume = line.resume
@@ -65084,61 +65183,103 @@ function pfLabPaint(lab, ev) {
 /* The words the Lab's line beside its sliders carries on a phone. */
 function pfLabWords(lab, ev) { return `${ev ? `${ev.words} · ` : ''}${pfLabMovesWords(lab).words}.`; }
 
+/* WHAT A STEP DOES, pressed on a page's track or as its Next (pfNextGo) —
+   one place, so Next acts the same where the Quick model draws no steps. */
+function pfStepGo(view, id) {
+  if (id === 'explore') { navigate(pfExplore); return; }
+  if (id === 'evidence') { pfEvidenceGo(view); return; }
+  /* On the calculator, Analyse is the model on this page: back to its
+     first figure from the evidence, never away to the Lab (Compare
+     and the tab row go there). */
+  if (id === 'analyse' && view === 'property') {
+    pfAtEvidence = false; pfMark('analyse');
+    const t = document.getElementById('pc-quick') || document.querySelector('#views .pc-page');
+    if (t) lsGoTo(t);
+    return;
+  }
+  const ctx = pfContext(), onLab = view === 'propertyLab', save = id === 'save';
+  if (save && !(ctx ? ctx.moves : 0) && !onLab) { navigate('/property/models'); return; }
+  /* On the Lab itself: the comparison, or its Save, where they are —
+     and, with nothing to save there, the saved properties. */
+  if (onLab) {
+    if (id === 'analyse') { const t = document.getElementById('lab-root'); if (t) lsGoTo(t.closest('.lab-page') || t); return; }
+    if (labGoTo(id === 'compare' ? 'compare' : 'save')) return;
+    if (save) { navigate('/property/models'); return; }
+  }
+  pfToLab(ctx, id === 'compare' ? 'compare' : save ? 'save' : null);
+}
+/* Each step, done or not, for the indicator's title (the five steps' own
+   titles, one per line). */
+const pfNowTitle = (done) => PF_STEPS.map(s => pfStepTitle(s, done)).join('\n');
+/* The Quick model's track (see propertyFlowNode): "Current step Analyse ·
+   0 of 5 done". The step's name keeps the track's marks — .pf-step,
+   aria-current="step", data-pf-step — so what reads the marked step reads
+   it here; it is words, not a button. */
+function pfNowNode(here, done, { count = true } = {}) {
+  return el('p', { class: 'pf-now', id: 'pf-now', title: pfNowTitle(done) }, [
+    el('span', { class: 'pf-k' }, 'Current step'), ' ',
+    el('span', { class: 'pf-step pf-now-step is-here', id: 'pf-now-step', 'aria-current': 'step', 'data-pf-step': here }, PF_STEPS.find(s => s.id === here)?.label || ''),
+    count ? pfSep() : null,
+    count ? el('span', { class: 'pf-count pf-now-count', 'data-done': String(pfDoneCount(done)) }, pfCountKids(done)) : null]);
+}
+
 /* THE LINE OF STEPS AND THE CONTEXT LINE, drawn above every Property page
    (drawPage, 35-ui.js). */
 function propertyFlowNode(view = State.view) {
   const here = pfHereOf(view);
   if (!here) return null;
   if (here === 'explore') { pfExplore = PF_EXPLORE_PATH[view]; pfExplored = true; }
-  const ctx = pfContext();
   const line = pfLineOf(view);
   const savedBase = pfSavedBase(line?.k);
   const done = pfDoneOf(view, { ev: line?.ev, moves: line?.moves || 0, savedBase });
   const onLab = view === 'propertyLab';
-  const unsaved = ctx ? ctx.moves : 0;
-  /* Explore is a page — a link. Analyse, Evidence, Compare and Save act on
-     the work this tab holds (the Lab's columns, moves and answers, in its
-     memory): a link to them would open a new tab without it, so each is a
-     button, and the line is no second strip of the tab row's links. */
+  /* Every step is a button. Analyse, Evidence, Compare and Save act on the
+     work this tab holds (the Lab's columns, moves and answers, in its
+     memory): a link to them would open a new tab without it. Explore goes
+     back to the last explore page — a page the tab row already links to, so
+     here it is a button too, and the flow is no second strip of the tab
+     row's links (sweep.mjs, Release B: one product header); the one link
+     the flow keeps is the evidence count (pfLineNode). The steps are drawn
+     for phones only, by the app: the served page is its 1280px render, which
+     has none (served-check). */
   const step = (s) => {
-    const save = s.id === 'save', toModels = save && !unsaved && !onLab;
     const current = s.id === here;
     const attrs = { class: `pf-step${current ? ' is-here' : ''}${done[s.id] ? ' is-done' : ''}`, id: `pf-${s.id}`, 'aria-current': current ? 'step' : null, 'data-pf-step': s.id, title: pfStepTitle(s, done) };
-    if (s.id === 'explore') return el('li', { class: 'pf-li' }, el('a', { ...attrs, href: href(pfExplore),
-      onclick: (e) => { if (!pfPlain(e)) return; e.preventDefault(); navigate(pfExplore); } }, s.label));
-    return el('li', { class: 'pf-li' }, el('button', { ...attrs, type: 'button',
-      onclick: () => {
-        if (s.id === 'evidence') { pfEvidenceGo(view); return; }
-        /* On the calculator, Analyse is the model on this page: back to its
-           first figure from the evidence, never away to the Lab (Compare
-           and the tab row go there). */
-        if (s.id === 'analyse' && view === 'property') {
-          pfAtEvidence = false; pfMark('analyse');
-          const t = document.getElementById('pc-quick') || document.querySelector('#views .pc-page');
-          if (t) lsGoTo(t);
-          return;
-        }
-        if (toModels) { navigate('/property/models'); return; }
-        /* On the Lab itself: the comparison, or its Save, where they are —
-           and, with nothing to save there, the saved properties. */
-        if (onLab) {
-          if (s.id === 'analyse') { const t = document.getElementById('lab-root'); if (t) lsGoTo(t.closest('.lab-page') || t); return; }
-          if (labGoTo(s.id === 'compare' ? 'compare' : 'save')) return;
-          if (save) { navigate('/property/models'); return; }
-        }
-        pfToLab(ctx, s.id === 'compare' ? 'compare' : save ? 'save' : null);
-      } }, s.label));
+    return el('li', { class: 'pf-li' }, el('button', { ...attrs, type: 'button', onclick: () => pfStepGo(view, s.id) }, s.label));
   };
+  /* ONE LINE, NOT A SECOND NAVIGATION (the owner, 29 Nov 2026: "Keep one
+     primary navigation system. Retain Property Lab's existing Stages 1–2–3.
+     Replace any duplicated step navigation with a compact Current step /
+     Next action indicator ... Fewer navigation decisions without removing
+     functionality"; on the Quick model first, then — 30 Nov, "Finish
+     navigation harmonisation" — every Property page). From 640px the five
+     steps were five more buttons under the tab row: on the explore pages
+     and My properties beside the tabs that open them, on the Lab beside its
+     own stages 1–2–3 (Model a property, Compare scenarios, Save), on the
+     calculator beside its work bar. There the track is one line — the step
+     this page is at and how many are done (pfNowNode; on the Lab the step
+     alone, its stages saying how far the work has got) — and the context
+     line under it keeps the one recommended action, Next. Nothing a step
+     did is gone: Explore, Analyse and My properties are the tab row's,
+     Compare and Save are Next's, the Lab's stages and the work bar's, and
+     Evidence is the evidence count in the line (pfLineNode). Under 640px,
+     where Next is not drawn, the explore pages and My properties keep the
+     five steps as 44px chips — a phone's one way to them there; the
+     calculator and the Lab draw none (their bar carries Analyse · Compare ·
+     Save). Both are drawn and the stylesheet shows one (property-flow). */
+  const chips = view !== 'property' && !onLab
+    ? el('ol', { class: 'pf-steps' }, [...PF_STEPS.map(step),
+      el('li', { class: 'pf-li pf-count', id: 'pf-count', 'data-done': String(pfDoneCount(done)) }, pfCountKids(done))])
+    : null;
   /* The count is not drawn on the Lab: the Lab's words before its first
      figure are budgeted (mobile.mjs, lab-words: 184 at 1440), and its ticks
      and its own numbered stages already say how far the work has got. */
-  const kids = [el('ol', { class: 'pf-steps' }, [...PF_STEPS.map(step),
-    onLab ? null : el('li', { class: 'pf-li pf-count', id: 'pf-count', 'data-done': String(pfDoneCount(done)) }, pfCountKids(done))])];
+  const kids = [chips, pfNowNode(here, done, { count: !onLab })];
   if (line) kids.push(pfLineNode(line, pfNextOf(view, line, done), view));
   /* Where the Evidence step was pressed from another page: its landing,
      once this page is drawn. */
   if (State.pfLand && view === { calc: 'property', record: 'opportunities', saved: 'propertyModels' }[State.pfLand.kind]) setTimeout(pfLand, 0);
-  return el('nav', { class: 'pf-flow', 'aria-label': 'Property progress: explore, analyse, evidence, compare, save', 'data-pf-view': view, 'data-pf-here': here, 'data-pf-saved': savedBase ? '1' : '0' }, kids);
+  return el('nav', { class: 'pf-flow', 'aria-label': 'Property progress: explore, analyse, evidence, compare, save', 'data-pf-view': view, 'data-pf-here': here, 'data-pf-saved': savedBase ? '1' : '0', 'data-pf-done': PF_STEPS.filter(x => done[x.id]).map(x => x.id).join(' ') }, kids);
 }
 
 /* THE BROWSER'S OWN PROMPT, where the work would be lost: a reload, a closed
