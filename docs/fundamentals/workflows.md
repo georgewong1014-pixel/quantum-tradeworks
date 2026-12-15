@@ -1,6 +1,6 @@
 Internal research method notes. Not financial, investment or property advice.
-Status: draft from repo, 27 Nov 2026
-Last checked against code: 2818eba23
+Status: draft from repo, 27 Nov 2026; re-checked 16 Dec 2026
+Last checked against code: 91db754b1
 
 # Workflows
 
@@ -106,12 +106,12 @@ flowchart TD
 | C2 | Same visit | person | price, rent, deposit, rate, tenure, vacancy, costs, hold, seller category; for each, where it came from | the deal, each figure badged by evidence kind | `PROPERTY_DEFAULT_DEAL` and `EVIDENCE` in `src/js/70-property.js`; a figure left at its default is an "illustrative default" |
 | C3 | The model runs | script in the browser | `data/napic-h1-2025/<division>.json`, `data/sarawak-geo.json`, `data/sarawak-reach.json`, `FEE_TABLE`, `RPGT_SCHEDULE` | area evidence shown beside the deal (never scored into the grade); fee lines with provenance | `src/js/81-napic.js`, `src/js/77-property-reach.js`, `src/js/70-property.js` |
 | C4 | Any input changes | script in the browser | the deal | loan, cash required, ledger, instalment, yields, DSCR, break-even occupancy, stress rows, exit and gains tax; auction and new-development models where chosen | `dealModel` (`src/js/75-property-grade.js:564`), `auctionModel`, `newDevModel` |
-| C5 | The reader answers | person | yes, no or not sure for each question | settled, adverse or open per question | `SARAWAK_CHECKS` (`src/js/70-property.js:1767`) |
+| C5 | The reader answers | person | yes, no or not sure for each question | settled, adverse or open per question; on the new-development route, also the show-unit questions ticked once found out, which nothing in the model reads | `SARAWAK_CHECKS` (`src/js/70-property.js:1796`); `ND_CHECKS` (`src/js/70-property.js:871`) |
 | C6 | After C4 and C5 | script in the browser | model and checklist | grade A, B, C, D or U, six pillar scores, coverage, named gates, with who can resolve each | `propertyGrade` (`src/js/75-property-grade.js:338`) |
 | C7 | The reader moves sliders | person edits, script recomputes | up to three columns | the same model on each column; nothing ranked; nothing saved until a commit | `/property`, `src/js/82-property-lab.js` |
 | C8 | Save | person | the deal | a saved property with `buildStamp('property')`, including the fee rulebook version | browser storage; `src/js/15-derivation.js:78` |
 | C9 | The reader exports | person | a saved property | a printable client proposal or report (browser print); the Lab's export needs a saved property | `/property/models/:property/proposal`, `src/js/72-property-proposal.js` |
 | C10 | A saved property is reopened | script in the browser | the stamp and the current build | "Current", "Fee rulebook moved", "Data moved" or "Fee rulebook and data moved" | `propertyStampDiff` (`src/js/15-derivation.js:149`) |
-| C11 | Budget or gazette change; the rulebook's `nextReviewDue` is 2026-12-15 and its `reviewOwner` is null (reviewer: UNKNOWN - George to confirm [Q1]) | person | the cited official texts | a decision to change a line or not | `FEE_TABLE` (`src/js/70-property.js:1894`) |
-| C12 | After C11 | person | the new rule | a new line value, `version` bumped, `checkedOn` and a `changelog` entry; a changelog row with `amounts: true` needs a matching row in the corrections log | `src/js/70-property.js`, `src/js/65-learn.js`; `model-test.mjs` pins version 1.5.0 (line 8732), so a bump needs that pin updated (see also the comment above `FEE_TABLE.changelog`) |
+| C11 | Budget or gazette change; the rulebook's `nextReviewDue` is 2026-12-15 and its `reviewOwner` is null (reviewer: UNKNOWN - George to confirm [Q1]) | person | the cited official texts | a decision to change a line or not | `FEE_TABLE` (`src/js/70-property.js:1923`) |
+| C12 | After C11 | person | the new rule | a new line value, `version` bumped, `checkedOn` and a `changelog` entry; a changelog row with `amounts: true` needs a matching row in the corrections log | `src/js/70-property.js`, `src/js/65-learn.js`; `model-test.mjs` pins version 1.5.0 (lines 8712 and 8772), so a bump needs that pin updated (see also the comment above `FEE_TABLE.changelog`) |
 | C13 | A push to a branch or `main` | script (GitHub Actions on push; Vercel Git integration) | the commit | CI suites, then production serves it; saved properties then read "Fee rulebook moved" | `.github/workflows/checks.yml`, `vercel.json` |

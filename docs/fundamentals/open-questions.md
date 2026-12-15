@@ -1,6 +1,6 @@
 Internal research method notes. Not financial, investment or property advice.
-Status: draft from repo, 27 Nov 2026
-Last checked against code: 2818eba23
+Status: draft from repo, 27 Nov 2026; re-checked 16 Dec 2026
+Last checked against code: 91db754b1
 
 # Open questions
 
@@ -8,15 +8,15 @@ Every `UNKNOWN - George to confirm` in these notes, numbered. Each row says whic
 
 | No. | Appears in | Question | What the repository shows | Needed to close |
 |---|---|---|---|---|
-| Q1 | methodologies.md 6.2; workflows.md C11; automation-status.md | Who is the named reviewer of the fee rulebook? | `FEE_TABLE.reviewOwner: null`, `reviewOwnership: 'pending'`, `nextReviewDue: '2026-12-15'` (`src/js/70-property.js:1894`); the comment above says no reviewer has accepted | A named reviewer, or a decision that the role stays open |
-| Q2 | methodologies.md 6.3; automation-status.md | When were the RPGT rates and the Schedule 4 relief verified, from which text, and who owns the review? | `RPGT_SCHEDULE.status: 'unverified'`; `sourceUrl`, `effectiveFrom`, `verifiedAt`, `verifiedBy`, `reviewOwner`, `nextReviewDue` all null (`src/js/70-property.js:2697`) | Verification record and reviewer |
+| Q1 | methodologies.md 6.2; workflows.md C11; automation-status.md | Who is the named reviewer of the fee rulebook? | `FEE_TABLE.reviewOwner: null`, `reviewOwnership: 'pending'`, `nextReviewDue: '2026-12-15'` (`src/js/70-property.js:1923`); the comment above says no reviewer has accepted | A named reviewer, or a decision that the role stays open |
+| Q2 | methodologies.md 6.3; automation-status.md | When were the RPGT rates and the Schedule 4 relief verified, from which text, and who owns the review? | `RPGT_SCHEDULE.status: 'unverified'`; `sourceUrl`, `effectiveFrom`, `verifiedAt`, `verifiedBy`, `reviewOwner`, `nextReviewDue` all null (`src/js/70-property.js:2726`) | Verification record and reviewer |
 | Q3 | methodologies.md 7; workflows.md A2 | What is the intended refresh cadence for `data/us.json`? | One file generated 2026-08-03T00:16:33.980Z; the ingest is a command run by hand (`ingest/README.md`); no workflow runs it | A stated cadence, or "on demand" |
 | Q4 | methodologies.md 7; automation-status.md | When is the next NAPIC release to be ingested? | `data/napic-h1-2025.json` is the H1 2025 period; `napic-ingest.mjs` is run by hand | A stated cadence or date |
 | Q5 | methodologies.md 7 | What is the refresh cadence for `data/sarawak-geo.json` (retrieved 2026-08-03) and `data/sarawak-reach.json` (retrieved 2026-11-01, population as of 2026-01-01)? | Both are produced by scripts run by hand | A stated cadence |
 | Q6 | methodologies.md 7; workflows.md B1; automation-status.md | Is the daily price run registered as a scheduled task on the owner's machine, and does it run? | `ingest/schedule.ps1` can register it (default 18:30); the registration lives outside the repository; its outputs are git-ignored | The owner's confirmation of the machine state |
 | Q7 | methodologies.md 7 | When will each open NAPIC licence question be answered in writing? | `NAPIC_LICENCE_QUESTIONS` (`src/js/19-data-licence.js:165`) are all stated as open on `/data-sources`; record-level data is "licence pending" | Written answers from the data owner, with dates |
 | Q8 | automation-status.md | Is the Vercel "Deployment Checks" setting on, and is any branch protection set on `main` today? | `docs/release-gate.md` records the setting off on 6 and 9 Nov 2026 and no branch protection; the setting lives in the Vercel project, not in the repository | A current reading of both settings |
-| Q9 | products.md 2 | Is any host other than `.vercel.app` configured for the site, and what does `/admin/scanner` do there? | The four redirects in `vercel.json` match only a host ending `.vercel.app`; the route table lists `/admin/scanner` and three sub-routes (`src/js/35-ui.js:1284`) | The list of hosts in the Vercel project |
+| Q9 | products.md 2 | Is any host other than `.vercel.app` configured for the site, and what does `/admin/scanner` do there? | The four redirects in `vercel.json` match only a host ending `.vercel.app`; the route table lists `/admin/scanner` and three sub-routes (`src/js/35-ui.js:1288`) | The list of hosts in the Vercel project |
 | Q10 | products.md 5; automation-status.md | Are the report store and the enquiry store configured on the live site? | The functions answer 503 not-configured until the deployment's environment names a store (`api/report.mjs`, `api/enquiry.mjs`); `docs/report-submission.md` and `docs/enquiry-submission.md` describe both states | The owner's confirmation of the Vercel environment |
 | Q11 | methodologies.md 2.2, 2.4 | What is the basis for the pillar anchors and weights and for the risk-flag thresholds (for example net debt above 3.5 times EBIT, ROIC anchors 2 to 30)? | The values are in `PILLARS`, `VALUE_PILLAR` and `riskFlags` (`src/js/15-derivation.js`); comments explain individual changes, but none gives an external basis for the anchors or thresholds | A written rationale or a statement that they are house judgement |
 | Q12 | methodologies.md 2.5 | What are the sources of the base rates (variable riskFree) (US 4.2, MY 3.9), equity risk premiums (US 4.6, MY 5.0), betas by business type and the 1.2 debt spread? | The numbers are in `defaultInputs` (`src/js/20-valuation.js:69` to 74 and 246); `src/js/65-learn.js` header text notes the rates and premiums are not published on the Learn pages | The source and date of each |

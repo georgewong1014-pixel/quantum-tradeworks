@@ -1,6 +1,6 @@
 Internal research method notes. Not financial, investment or property advice.
-Status: draft from repo, 27 Nov 2026
-Last checked against code: 2818eba23
+Status: draft from repo, 27 Nov 2026; re-checked 16 Dec 2026
+Last checked against code: 91db754b1
 
 # Methodologies
 
@@ -140,16 +140,16 @@ In plain words: three separate numbers are never averaged together: the trend re
 
 ### 6.1 Illustrative defaults
 In plain words: the calculator opens on a sample deal so it can compute something; every default is marked as an assumption or a sample, and a "sample input still to review" gate caps the grade until the reader replaces the figures that drive the result.
-`PROPERTY_DEFAULT_DEAL` (`src/js/70-property.js:626`): Kuching, Tabuan, project p1, condominium, strata title, remaining lease 88, 1,050 sq ft, 1 parking; price RM572,000, renovation RM25,000, deposit 10%, loan rate 4.30%, tenure 35 years; rent RM1,850 a month, rent growth 2.5%, vacancy 9%; maintenance RM294, assessment RM800, quit rent RM300, insurance RM450, repair reserve 5%; hold 10 years, appreciation 3.0%, 6 months to sell, agent 2.0%, exit legal 0.5%; comparison return 7.0%; reserve 3 months; seller category citizen; evidence kinds price "user", rent "estimated", maintenance "developer", vacancy and appreciation "assumed". Marginal tax is null (not stated) so figures read as pre-tax. Hold is a whole number from 1 to 30 (`HOLD_YEARS_MAX`, line 697). Basis for each sample value: UNKNOWN - George to confirm [Q13].
+`PROPERTY_DEFAULT_DEAL` (`src/js/70-property.js:626`): Kuching, Tabuan, project p1, condominium, strata title, remaining lease 88, 1,050 sq ft, 1 parking; price RM572,000, renovation RM25,000, deposit 10%, loan rate 4.30%, tenure 35 years; rent RM1,850 a month, rent growth 2.5%, vacancy 9%; maintenance RM294, assessment RM800, quit rent RM300, insurance RM450, repair reserve 5%; hold 10 years, appreciation 3.0%, 6 months to sell, agent 2.0%, exit legal 0.5%; comparison return 7.0%; reserve 3 months; seller category citizen; evidence kinds price "user", rent "estimated", maintenance "developer", vacancy and appreciation "assumed". Marginal tax is null (not stated) so figures read as pre-tax. Hold is a whole number from 1 to 30 (`HOLD_YEARS_MAX`, line 693). Basis for each sample value: UNKNOWN - George to confirm [Q13].
 
 Financing basis (`dealModel`, `src/js/75-property-grade.js:564`): loan = lender value basis x (100 - deposit%) / 100; the basis is the lower of price and the bank valuation when one is entered (rule `lower_of`, replaceable with `valuation_only`), else the price, stated as an assumption; the valuation gap is cash the buyer must find. Entered margin and 70, 80, 90 are shown as scenarios. Stress rows: rate +0, +1, +2, +3 points; vacancy as entered, 15, 25, 40 percent; renovation +0, +25, +50, +100 percent (line 1303).
 
 ### 6.2 Fee rulebook (FEE_TABLE)
 In plain words: every purchase cost line is computed from a cited rule, carries a provenance kind and a checked date, and is never presented as a quotation unless the reader typed one; an estimate is marked wherever it appears and the total says how much rests on unverified lines.
-- Identity: `FEE_TABLE.id = 'my-property-fees'`, `version: '1.5.0'`, `checkedOn: '2026-10-15'` (last check of every line together), jurisdiction Sarawak (`src/js/70-property.js:1894`). `reviewOwner: null`, `reviewOwnership: 'pending'`, `nextReviewDue: '2026-12-15'`: no named reviewer has accepted responsibility (comment above the field). Who will be the reviewer: UNKNOWN - George to confirm [Q1].
-- Provenance kinds (`FEE_PROVENANCE`, line 1888): verified (computed from the rule in an official text read on the checked date), estimated (an approximation so the total runs), quote (a figure the reader entered), unknown (no rule verified; no other jurisdiction's rule is applied silently). A line charged on other lines takes the weakest provenance of itself and its bases (`resolveFee`, line 2359).
+- Identity: `FEE_TABLE.id = 'my-property-fees'`, `version: '1.5.0'`, `checkedOn: '2026-10-15'` (last check of every line together), jurisdiction Sarawak (`src/js/70-property.js:1923`). `reviewOwner: null`, `reviewOwnership: 'pending'`, `nextReviewDue: '2026-12-15'`: no named reviewer has accepted responsibility (comment above the field). Who will be the reviewer: UNKNOWN - George to confirm [Q1].
+- Provenance kinds (`FEE_PROVENANCE`, line 1917): verified (computed from the rule in an official text read on the checked date), estimated (an approximation so the total runs), quote (a figure the reader entered), unknown (no rule verified; no other jurisdiction's rule is applied silently). A line charged on other lines takes the weakest provenance of itself and its bases (`resolveFee`, line 2388).
 - Categories: statutory, professional (published scale), quotation, optional, estimate (`categories`, with notes).
-- Lines and status at this commit (`lines`, from line 1957):
+- Lines and status at this commit (`lines`, from line 1987):
 
 | Line | Category | Provenance | Checked | Basis |
 |---|---|---|---|---|
@@ -166,18 +166,18 @@ In plain words: every purchase cost line is computed from a cited rule, carries 
 | Mortgage protection | optional | estimated | 2026-10-09 | off by default; left out of cash required until included or quoted |
 | Utility deposits | estimate | estimated | 2026-10-08 | |
 
-- Purchase legal fee by route (`FEE_TABLE.routeRules.routes`, `src/js/70-property.js:2251`): subsale is "assumed" (rule 1 full scale on the price); auction and new development are "not-decided" by the Rules, so rule 1 on the price or bid stands until the reader enters a lawyer quote.
-- Class gate (1.2.0): a line whose rule differs by property class and has not been checked for that class has no amount on a commercial property or on land, and reads "Unavailable - not yet checked for commercial property" (`feeGate`, line 2425).
+- Purchase legal fee by route (`FEE_TABLE.routeRules.routes`, `src/js/70-property.js:2280`): subsale is "assumed" (rule 1 full scale on the price); auction and new development are "not-decided" by the Rules, so rule 1 on the price or bid stands until the reader enters a lawyer quote.
+- Class gate (1.2.0): a line whose rule differs by property class and has not been checked for that class has no amount on a commercial property or on land, and reads "Unavailable - not yet checked for commercial property" (`feeGate`, line 2454).
 - Changelog (`changelog`, newest first): 1.5.0 (2026-10-25, amounts change): valuation fee charged on the valuer's value, not the price. 1.4.0 (2026-10-15, no amounts): re-check after Budget 2027 tabled 9 Oct 2026. 1.3.0 (2026-10-13, no amounts): purchase legal fees by purchase route, read in the gazette. 1.2.0 (2026-10-10, amounts): class gate. 1.1.0 (2026-10-09, amounts): mortgage protection becomes an optional line. 1.0.0 (2026-10-08): replaced the unverified 0.1.0 draft with verified stamp duty, Sarawak advocates' scale and service tax. A changelog row marked `amounts: true` must match a row in the corrections log (`model-test.mjs` holds it, per the comment above the changelog).
-- Where shown: `/data-sources` (`feeRulebookCard`, `src/js/70-property.js:2571`).
+- Where shown: `/data-sources` (`feeRulebookCard`, `src/js/70-property.js:2600`).
 
 ### 6.3 Real property gains tax (RPGT_SCHEDULE)
 In plain words: the exit charge depends on who sells and for how many completed years the property was held; the rates are stored in a registry that is marked unverified, so it says out loud that nobody has checked it.
-`RPGT_SCHEDULE` (`src/js/70-property.js:2697`): `status: 'unverified'`, source "Real Property Gains Tax Act 1976, Schedule 5", `sourceUrl`, `effectiveFrom`, `verifiedAt`, `verifiedBy`, `reviewOwner` and `nextReviewDue` all null. Rates by completed years held (1, 2, 3, 4, 5, later), percent: citizen or permanent resident 30, 30, 30, 20, 15, 0; Malaysian company 30, 30, 30, 20, 15, 10; non-citizen 30, 30, 30, 30, 30, 10. Individual relief (Schedule 4): greater of RM10,000 or 10% of the gain, individuals only, unverified. Holding period for a purchase under an SPA runs from the SPA date (Schedule 2 paragraph 15, checked 2026-10-13). Verification date and reviewer of the rates: UNKNOWN - George to confirm [Q2].
+`RPGT_SCHEDULE` (`src/js/70-property.js:2726`): `status: 'unverified'`, source "Real Property Gains Tax Act 1976, Schedule 5", `sourceUrl`, `effectiveFrom`, `verifiedAt`, `verifiedBy`, `reviewOwner` and `nextReviewDue` all null. Rates by completed years held (1, 2, 3, 4, 5, later), percent: citizen or permanent resident 30, 30, 30, 20, 15, 0; Malaysian company 30, 30, 30, 20, 15, 10; non-citizen 30, 30, 30, 30, 30, 10. Individual relief (Schedule 4): greater of RM10,000 or 10% of the gain, individuals only, unverified. Holding period for a purchase under an SPA runs from the SPA date (Schedule 2 paragraph 15, checked 2026-10-13). Verification date and reviewer of the rates: UNKNOWN - George to confirm [Q2].
 
 ### 6.4 The Sarawak checklist and the research grade
 In plain words: the checklist asks questions and names who can answer them; the grade averages six pillars over what could be tested, but hard gates cap the whole grade and are not averaged.
-- Checklist ids (`SARAWAK_CHECKS`, line 1767): title-restricted, lease-remaining, strata-issued, flood, single-employer, transient-demand, parking, supply, comparables, resale-time. Each has an `adverse` answer (the one that raises a risk).
+- Checklist ids (`SARAWAK_CHECKS`, line 1796): title-restricted, lease-remaining, strata-issued, flood, single-employer, transient-demand, parking, supply, comparables, resale-time. Each has an `adverse` answer (the one that raises a risk).
 - Pillars (`GRADE_PILLARS`, `src/js/75-property-grade.js:248`):
 
 | Pillar | Weight | How scored (`propertyGrade`, line 338) |
@@ -199,6 +199,7 @@ In plain words: the checklist asks questions and names who can answer them; the 
 ### 6.5 Auction and new-development models
 - Auction (`auctionModel`, `src/js/75-property-grade.js:1846`; page `src/js/83-property-decision.js` P3): nothing of the sale is assumed; the reader enters the Proclamation's terms (reserve, deposit, days to pay, arrears passed to the buyer, estimates). Six checks (`AUCTION_CHECKS`, `src/js/70-property.js:848`: occupancy, title and encumbrances, outstanding charges, developer status, repair condition, the Proclamation's terms) must be ticked before any figure is final; until then the page says "Not final: N checks open".
 - New development (`newDevModel`, line 2132; page P4): developer premium against a completed comparable the reader names, interest during construction from the reader's drawdown schedule (Sarawak's prescribed stage percentages are offered only as a cited template), monthly position from vacant possession, exit values at VP+3, VP+5 and VP+10 labelled Modelled, never a forecast.
+- Show-unit questions (`ND_CHECKS`, `src/js/70-property.js:871`, added 7 Dec 2026; page `src/js/83-property-decision.js` P4, `ndChecklist`): seven questions to put to the agent or the developer before the new development's figures are relied on: layout and room sizes, what is included, service rooms on or near the unit's floor, what is next to the site, the parking bays, the developer's record, and discount, cashback and the costs. Each says what to find out and from what (the floor plan, the SPA, the site, the developer's completed projects), never from the show unit or the brochure. The reader ticks each once found out (`ndChecks`); the page counts "N of 7 still to find out" and the proposal "N of 7 found out". Nothing in the model reads the ticks: no figure, gate or grade moves. The last question points at inputs the route already takes (rebates and incentives, the lawyer's quote, the drawdown schedule).
 - Price solve: `solveDealPrice` (line 1746) is a goal-seek on `dealModel` to the ringgit for a target the reader sets.
 
 ## 7. Data sources, update frequency and licence position
