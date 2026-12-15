@@ -5269,6 +5269,28 @@ table.dt.cp-sc-table tbody th { min-width: 8rem; }
     .pm-saved .pm-head > .pm-head-acts { display: none; }
   }
 }
+/* The served list is in no container (7 Dec 2026): served inside a size
+   container, a first visit's first frames drew it, in about 1 load in 10
+   here and on CI, with none of its own rules — the heading without its
+   24px, the head row and the sample deal out of their columns — and the
+   script's draw then moved 17 runs of text by up to 212px (coverage-frames,
+   /property/models; the area table's and the tab row's same quirk above).
+   So, while the served page stands, the container's rule is the window's:
+   the card is the window less 79px with no sidebar, less 343px beside the
+   app's sidebar (from 1024px), so under 980px up to 1058px and 1322px. */
+:root[data-served] .pm-saved { container-type: normal; }
+@media (min-width: 900.02px) and (max-width: 1058.98px) {
+  :root[data-served] .pm-saved .pm-list { grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.1fr); }
+  :root[data-served] .pm-saved .pm-row { row-gap: var(--sm); }
+  :root[data-served] .pm-saved .pm-acts-row { grid-column: 1 / -1; justify-content: flex-start; }
+  :root[data-served] .pm-saved .pm-head > .pm-head-acts { display: none; }
+}
+@media (min-width: 1024px) and (max-width: 1322.98px) {
+  :root[data-served][data-chrome="app"] .pm-saved .pm-list { grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.1fr); }
+  :root[data-served][data-chrome="app"] .pm-saved .pm-row { row-gap: var(--sm); }
+  :root[data-served][data-chrome="app"] .pm-saved .pm-acts-row { grid-column: 1 / -1; justify-content: flex-start; }
+  :root[data-served][data-chrome="app"] .pm-saved .pm-head > .pm-head-acts { display: none; }
+}
 /* ---- end property-proposal ---- */
 /* ---- integration-final ---- */
 /* THE SERVED PAGE THAT IS NOT THIS READER'S (2026-10-04). Marked before the
