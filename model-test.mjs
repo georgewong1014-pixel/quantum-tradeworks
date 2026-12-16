@@ -4096,7 +4096,13 @@ try {
            address carries the deal, not which property it is; Back from My
            properties to a calculator address rebuilt the deal from the link
            as an unsaved one, "not saved as a property yet", so its next Save
-           made a second copy of a property already saved. */
+           made a second copy of a property already saved.
+           From an empty history: Chrome keeps 50 entries and, when full, drops
+           first the ones left with no press from a person. Every step here is a
+           script's, so in a tab this suite had filled it dropped V2's own pages
+           as V2 made them, and Back left the document (16 Dec 2026). A reader's
+           presses keep theirs. */
+        await send('Page.resetNavigationHistory', {}, sessionId);
         const r = await evaluate(`(async () => { ${A1}
           /* Started by the reader (userStarted), which no address carries: the
              property comes back as saved, not rebuilt from its address as changed. */
