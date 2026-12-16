@@ -495,6 +495,18 @@ function labRebase(lab) {
   return true;
 }
 
+/* SAVED AGAIN SINCE THIS PAGE READ IT (the operational audit of 31 Oct 2026,
+   #10): a saved column whose figures as stored are no longer the ones it was
+   drawn from — another tab saved them; this tab's own saves are read by the
+   next drawing of the page (labRebase, whose comparison this is). Update
+   scenario then asks before it writes over them (labUpdateScenario), and a
+   column opened in the calculator takes the question with it. */
+function labStale(lab, col) {
+  if (!['base', 'sc', 'pm'].includes(labSourceKind(col))) return false;
+  const now = labSourceInputs(lab, col);
+  return !!now && pmCanon(pmBare(pmCopy(now))) !== pmCanon(col.baseInputs);
+}
+
 /* THE COLUMNS A SUBJECT OPENS ON (the brief's §4.1). A saved property: as
    saved, then what the calculator's own comparison has chosen this visit
    (PM_COMPARE) or its scenarios, from pmColumns; with nothing for B, a copy
@@ -2782,7 +2794,9 @@ function labCommits(P, lab, col) {
   card.append(acts);
   /* The name is asked for where its Save was pressed: here, or under the
      identity line (labIdentity). */
-  if (lab.naming && lab.naming.at !== 'identity') card.append(labNameForm(P, lab, col));
+  if (lab.naming?.kind === 'over' && !(scOf && n && labStale(lab, col))) lab.naming = null;
+  if (lab.naming?.kind === 'over') card.append(labOverForm(P, lab, col));
+  else if (lab.naming && lab.naming.at !== 'identity') card.append(labNameForm(P, lab, col));
   /* ONE LINE IN SIGHT, THE REST ONE TAP AWAY (the 9 Oct audit, #5: the Lab
      "repeatedly explains … saving prerequisites"). What Save does, in a
      line; why a scenario needs a property, what a commit marks as the
@@ -2867,6 +2881,22 @@ function labNaming(P, lab, naming) {
   labDraw(P, labId(P, naming.kind === 'scenario' ? 'scenario-name' : 'property-name'));
   const f = document.getElementById(labId(P, naming.kind === 'scenario' ? 'scenario-name' : 'property-name'));
   if (f) { f.focus(); f.select?.(); }
+}
+/* BEFORE "UPDATE SCENARIO" WRITES OVER ANOTHER TAB'S SAVE (labStale): asked
+   under the buttons, in the name form's place. Cancel writes nothing and
+   keeps the moves. Answered by a drawing that has read the saved figures
+   again (labCommits): there is then nothing unseen to write over. */
+function labOverForm(P, lab, col) {
+  const rec = labColRec(lab, col), said = labId(P, 'over-said');
+  const sc = pmScenario(rec, labScenarioId(col));
+  return el('form', { class: 'lab-name-form', onsubmit: (e) => { e.preventDefault(); labUpdateScenario(P, lab, { over: true }); } }, [
+    el('p', { class: 'lab-name-label pm-name-said', id: said },
+      `The saved figures of the scenario “${sc?.name || col.name}” of “${rec?.name || ''}” changed in another tab after this page read them. Updating replaces them with the figures on this page.`),
+    el('div', { class: 'lab-name-acts' }, [
+      el('button', { type: 'submit', class: 'btn btn-primary btn-sm', id: labId(P, 'over-save'), 'aria-describedby': said }, 'Save over it'),
+      el('button', { type: 'button', class: 'btn btn-quiet btn-sm', id: labId(P, 'over-cancel'), onclick: () => { lab.naming = null; labDraw(P, labId(P, 'update')); } }, 'Cancel'),
+    ]),
+  ]);
 }
 /* THE NAME, ASKED FOR IN THE PAGE — not prompt(), which a phone draws over
    everything and a screen reader announces out of place. */
@@ -2999,12 +3029,24 @@ function labCommitScenario(P, lab, name, { withProperty = null } = {}) {
     : `Saved ${col.key} as the scenario “${sc.name}” of “${rec.name}”${yours}.${labGateWords(next)}`);
   return sc;
 }
-function labUpdateScenario(P, lab) {
+/* The subject's scenario ('sc:<id>'), or another property's ('pm:<id>/<sc>'). */
+const labScenarioId = (col) => (labSourceKind(col) === 'sc' ? col.source.slice(3) : labPmRef(col.source)?.sc || null);
+/* `over`: the reader has answered that another tab's save is written over. */
+function labUpdateScenario(P, lab, { over = false } = {}) {
   const col = labActive(lab);
   const rec = labColRec(lab, col);
-  /* The subject's scenario ('sc:<id>'), or another property's ('pm:<id>/<sc>'). */
-  const scId = labSourceKind(col) === 'sc' ? col.source.slice(3) : labPmRef(col.source)?.sc || null;
+  const scId = labScenarioId(col);
   if (!rec || !scId) return null;
+  if (!over && labStale(lab, col)) {
+    lab.naming = { kind: 'over' };
+    labDraw(P, labId(P, 'over-save'));
+    /* labDraw gives the keyboard without scrolling, and the card is longer
+       than a phone: the question is brought into sight, or the press seems
+       to have done nothing — to the middle, clear of the toast at the foot. */
+    document.getElementById(labId(P, 'over-save'))?.closest('form').scrollIntoView({ block: 'center' });
+    return null;
+  }
+  lab.naming = null;
   const next = labNext(col), yours = labYoursWords(col);
   const out = pmWriteScenario(rec.id, scId, pmDiff(next, pmInputsOf(rec)));
   if (!out) { toast(STORE_REFUSED); return null; }
@@ -3057,7 +3099,16 @@ function labOpenInCalculator(P, lab) {
   const ref = labPmRef(col.source);
   const scId = k === 'sc' ? col.source.slice(3) : k === 'current' ? State.deal?.scenarioId || null : ref?.sc || null;
   const modelId = col.prop ? labColRecId(lab, col) : lab.model || null;
+  /* Figures another tab has saved over since are not saved over in turn
+     without a word: the calculator's Save asks first (PM_ELSEWHERE,
+     71-property-models.js). A copy is of the property as saved, so it is as
+     old as that property's column here; the calculator's own unsaved changes
+     keep the question they had. */
+  const asSaved = (c) => labPropOf(c) === labPropOf(col) && ['base', 'pm'].includes(labSourceKind(c)) && !labScenarioId(c);
+  const stale = k === 'current' ? !!PM_ELSEWHERE && PM_ELSEWHERE.deal === State.deal
+    : k === 'variant' ? lab.cols.some(c => asSaved(c) && labStale(lab, c)) : labStale(lab, col);
   const kept = propertyLoad(next, { modelId: modelId && pmFind(modelId) ? modelId : null, scenarioId: modelId ? scId : null });
+  if (stale && State.deal.modelId) PM_ELSEWHERE = { key: pmKeyOf(State.deal), deal: State.deal, at: pmUpdated(pmFind(State.deal.modelId)) };
   /* With the calculator's own deal as the subject, the column's moves are
      the calculator's now: it starts from the figures it handed over, with
      nothing left to call "not saved", and the deal's column — read again on
