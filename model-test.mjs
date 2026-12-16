@@ -3456,6 +3456,75 @@ try {
     if (p.length) fail('fixwave P6: a stale copy in one tab or document writes over what another saved', p);
     else ok('fixwave P6: an income entered in another tab survives this tab\'s next edit, an erase in another tab stays erased, and a page restored from the cache reads the deal saved since');
   }
+
+  /* P19 — one property open in two tabs (the operational audit of 31 Oct
+           2026, #10). Each Save reads the list afresh, so two properties
+           saved in two tabs kept both; but the same property saved in tab
+           B and then in tab A took A's figures without a word, B's gone.
+           A's Save now asks first, under the button; Cancel writes
+           nothing, "Save over it" writes A's figures; and a save of some
+           other property in B, or A's own save, asks nothing after. */
+  {
+    const FW19 = [...FW_KEYS, 'savedWork', 'dealBeforeLink'];
+    await fwKeep(FW19);
+    const typeA = (expr) => evaluate(`(() => { ${expr}; markTouched(State.deal, 'rent'); saveDeal(); render(); return true; })()`);
+    const id = await evaluate(`(async () => {
+      navigate('/property/calculator' + (State.view === 'property' && new URLSearchParams(location.search).get('view') === 'full' ? '' : '?view=full'));
+      await new Promise(r => setTimeout(r, 400));
+      newPropertyDeal({ show: false });
+      State.deal.price = 500000; State.deal.rent = 2000; markTouched(State.deal, 'price'); markTouched(State.deal, 'rent'); saveDeal();
+      const rec = saveActiveProperty({ name: 'P19 two tabs' }); render();
+      await new Promise(r => setTimeout(r, 300));
+      return rec ? rec.id : null; })()`);
+    const { result: { targetId: tB } } = await send('Target.createTarget', { url: 'about:blank' });
+    const { result: { sessionId: sB } } = await send('Target.attachToTarget', { targetId: tB, flatten: true });
+    const evalB = async (expression) => (await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true }, sB)).result?.result?.value;
+    const stored = (k) => `pmFind(${JSON.stringify(id)})?.payload.deal.${k}`;
+    const form = `(() => { const s = document.getElementById('pm-name-said'); return s ? s.textContent : null; })()`;
+    let r = {};
+    try {
+      await send('Runtime.enable', {}, sB);
+      await send('Page.navigate', { url: `${BASE}/property/calculator?view=full` }, sB);
+      for (const t = Date.now(); Date.now() - t < 30000; await sleep(150))
+        if (await evalB(`typeof propertyPagesSettled === 'function' && propertyPagesSettled()`) === true) break;
+      /* Tab A has the property open and changes its rent; tab B opens it
+         too and saves a new price. */
+      await typeA(`State.deal.rent = 2400`);
+      r.wroteB = await evalB(`(() => { openPropertyModel(${JSON.stringify(id)}, { show: false });
+        State.deal.price = 640000; markTouched(State.deal, 'price'); saveDeal(); return saveActiveProperty() ? pmFind(${JSON.stringify(id)}).payload.deal.price : null; })()`);
+      for (const t = Date.now(); Date.now() - t < 5000; await sleep(100)) if (await evaluate(`!!PM_ELSEWHERE`)) break;
+      /* A's Save: asked, nothing written; Cancel: still nothing. */
+      r.asked = await evaluate(`(() => { pmSaveProperty({ key: 'bar-save', returnId: 'wb-property-save' }); return ${form}; })()`);
+      r.priceAsked = await evaluate(stored('price'));
+      r.focusAsked = await evaluate(`document.activeElement?.id || null`);
+      await evaluate(`(() => { document.getElementById('pm-name-cancel')?.click(); return true; })()`);
+      r.afterCancel = { form: await evaluate(form), price: await evaluate(stored('price')) };
+      /* Asked again, and saved over. */
+      await evaluate(`(() => { pmSaveProperty({ key: 'bar-save', returnId: 'wb-property-save' }); return true; })()`);
+      await evaluate(`(() => { document.getElementById('pm-name-save')?.click(); return true; })()`);
+      r.afterOver = { form: await evaluate(form), price: await evaluate(stored('price')), rent: await evaluate(stored('rent')) };
+      /* Another property saved in B; then A saves an edit: no question. */
+      await evalB(`(() => { newPropertyDeal({ show: false }); State.deal.price = 410000; markTouched(State.deal, 'price'); saveDeal(); return !!saveActiveProperty({ name: 'P19 another' }); })()`);
+      await sleep(600);
+      await typeA(`State.deal.rent = 2500`);
+      r.plain = await evaluate(`(() => { pmSaveProperty({ key: 'bar-save', returnId: 'wb-property-save' }); return ${form}; })()`);
+      r.plainRent = await evaluate(stored('rent'));
+    } finally { await send('Target.closeTarget', { targetId: tB }).catch(() => {}); }
+    await fwPut();
+    const p = [];
+    if (!id) p.push('the property could not be saved in tab A');
+    if (r.wroteB !== 640000) p.push(`tab B could not save a price of 640000 (it read back ${r.wroteB})`);
+    else {
+      if (!/saved in another tab/.test(r.asked || '') || !/P19 two tabs/.test(r.asked || '')) p.push(`tab A's Save after tab B's did not ask first: ${JSON.stringify(r.asked)}`);
+      if (r.priceAsked !== 640000) p.push(`asking wrote tab A's figures already: the stored price is ${r.priceAsked}`);
+      if (r.focusAsked !== 'pm-name-save') p.push(`the question took the keyboard to ${r.focusAsked}, not to its button`);
+      if (r.afterCancel.form !== null || r.afterCancel.price !== 640000) p.push(`Cancel: the question ${r.afterCancel.form === null ? 'closed' : 'stayed open'}, the stored price is ${r.afterCancel.price} (tab B saved 640000)`);
+      if (r.afterOver.form !== null || r.afterOver.price !== 500000 || r.afterOver.rent !== 2400) p.push(`"Save over it": the stored price is ${r.afterOver.price} and rent ${r.afterOver.rent} (tab A holds 500000 and 2400)`);
+      if (r.plain !== null || r.plainRent !== 2500) p.push(`after another property was saved in tab B, tab A's next Save ${r.plain !== null ? 'asked' : 'did not ask'} and stored rent ${r.plainRent} (2500 entered)`);
+    }
+    if (p.length) fail('fixwave P19: one property saved in two tabs — the later Save asks before writing over the other', p);
+    else ok('fixwave P19: one property open in two tabs — after tab B saved 640000, tab A\'s Save asks first ("saved in another tab"), Cancel writes nothing, "Save over it" writes A\'s figures, and a save of another property in B asks nothing after');
+  }
   /* ---- end fixwave: property ---- */
 
   /* ---- audit: quality ---- */
