@@ -6,6 +6,7 @@
  *   node data-check.mjs                   data/us.json
  *   node data-check.mjs path/to/file.json another file of the same shape
  *   node data-check.mjs --verbose         every warning, company by company
+ *   node data-check.mjs --as-of 2026-12-16  the file's age on another day
  *
  * WHY A CHECK OVER THE FILE AND NOT ONLY OVER THE RULES
  *
@@ -29,6 +30,14 @@
  * rather than patched — KNOWN below. A finding not in KNOWN fails the check;
  * a KNOWN finding that no longer occurs fails it too, so the list is removed
  * when a regeneration fixes it rather than left to rot.
+ *
+ * AN OLD FILE IS WARNED ABOUT, NOT FAILED (the 31 Oct 2026 operational audit,
+ * #9). Nothing said the file was ageing: the date was printed as a fact among
+ * the passes. Past 90 days — these companies file quarterly, so by then most
+ * have filed again — the last lines say how old it is and how many cells the
+ * page withholds. A warning never changes the exit code: the file would
+ * otherwise stop every release on a day nothing changed, over something only
+ * the contact address can fix.
  */
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -38,7 +47,11 @@ import { validateCompany, INGEST_VERSION } from './ingest/sec.mjs';
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
 const VERBOSE = args.includes('--verbose');
-const FILE = args.find(a => !a.startsWith('--')) || join(ROOT, 'data', 'us.json');
+const asOfAt = args.indexOf('--as-of');
+const AS_OF = asOfAt >= 0 ? Date.parse(args[asOfAt + 1]) : Date.now();
+if (Number.isNaN(AS_OF)) { console.error(`--as-of needs a date (2026-12-16), not ${args[asOfAt + 1]}`); process.exit(2); }
+const FILE = args.find((a, i) => !a.startsWith('--') && !(asOfAt >= 0 && i === asOfAt + 1)) || join(ROOT, 'data', 'us.json');
+const OLD_AFTER_DAYS = 90;
 
 /* Hard findings in the shipped file, each with why it is there and what
    happens to it on the page. `${ticker}:${rule}`. */
@@ -51,6 +64,8 @@ let failures = 0, passes = 0;
 const fail = (msg, detail) => { failures++; console.error(`FAIL  ${msg}`); if (detail !== undefined) console.error(`      ${typeof detail === 'string' ? detail : JSON.stringify(detail)}`); };
 const ok = (msg) => { passes++; console.log(`ok    ${msg}`); };
 const note = (msg) => console.log(`      ${msg}`);
+const ageing = [];                     /* said last, where a summary is read */
+let withheldCells = 0;
 
 let data;
 try { data = JSON.parse(readFileSync(FILE, 'utf8')); }
@@ -65,6 +80,8 @@ catch (e) { console.error(`FAIL  ${FILE} does not parse: ${e.message}`); process
   if (p.length) { fail('the file header', p); process.exit(1); }
   ok(`${data.results.length} companies, generated ${data.generated.slice(0, 10)}, ${data.failures.length} failure(s) recorded in the file`);
   if (data.failures.length) data.failures.forEach(f => note(`recorded failure: ${f.ticker} — ${f.error}`));
+  const days = Math.floor((AS_OF - Date.parse(data.generated)) / 864e5);
+  if (days > OLD_AFTER_DAYS) ageing.push(`the filings file is ${days} days old (generated ${data.generated.slice(0, 10)}); past ${OLD_AFTER_DAYS} days most companies in it will have filed again`);
   note(`ingest version: ${data.ingestVersion || 'not recorded — the file predates versioning'}; the current ingest is ${INGEST_VERSION}`);
 }
 
@@ -127,8 +144,9 @@ const warned = {};                     /* rule -> [id: detail] */
       const w = withhold(r, fin);
       for (const [line, x] of Object.entries(w)) rows.push({ id: r.id, line, years: x.years, why: x.why });
     }
+    withheldCells = rows.reduce((n, x) => n + x.years.length, 0);
     const byLine = rows.reduce((a, x) => ((a[x.line] = (a[x.line] || 0) + x.years.length), a), {});
-    ok(`the loader withholds ${rows.reduce((n, x) => n + x.years.length, 0)} misassembled cell(s) across ${new Set(rows.map(x => x.id)).size} companies — ${Object.entries(byLine).map(([l, n]) => `${l} ${n}`).join(', ') || 'none'}`);
+    ok(`the loader withholds ${withheldCells} misassembled cell(s) across ${new Set(rows.map(x => x.id)).size} companies — ${Object.entries(byLine).map(([l, n]) => `${l} ${n}`).join(', ') || 'none'}`);
     for (const x of VERBOSE ? rows : rows.slice(0, 8)) note(`${x.id.padEnd(6)} ${x.line.padEnd(5)} FY${x.years.join(', FY')} — ${x.why}`);
     if (!VERBOSE && rows.length > 8) note(`… and ${rows.length - 8} more (--verbose)`);
   }
@@ -283,4 +301,9 @@ const warned = {};                     /* rule -> [id: detail] */
 /* ---- end the everyday-reach file ---- */
 
 console.log(`\n${passes} passed, ${failures} failed`);
+/* After the tally, which checks-record.mjs reads and /status prints as it is. */
+if (ageing.length) {
+  if (withheldCells) ageing.push(`${withheldCells} of its cells are withheld from the page until it is regenerated (node ingest/sec.mjs, with the contact address the SEC asks for in SEC_UA)`);
+  console.log(`WARN  ${ageing.join('\n      ')}`);
+}
 process.exitCode = failures ? 1 : 0;
