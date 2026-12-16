@@ -2937,8 +2937,14 @@ try {
     if (!dockBtn) p.push('no "Review N sample inputs" in the dock');
     else {
       await key('Enter', 13, '\r'); await sleep(200);
-      /* The page scrolls to the list smoothly, for longer the further it goes. */
-      for (let i = 0, y = null; i < 40; i++) { const now = await evaluate('scrollY'); if (now === y) break; y = now; await sleep(150); }
+      /* The page scrolls to the list smoothly, for longer the further it goes
+         — and, on a loaded machine, starts late: two readings the same before
+         it had moved were read as the end of it (16 Dec 2026). Over once the
+         page is still with the focused control in sight; a control that never
+         comes into sight is read where it is at the end of the wait, and fails. */
+      for (let i = 0, y = null; i < 40; i++) {
+        const now = await evaluate(`(() => { const r = document.activeElement.getBoundingClientRect(), dock = document.querySelector('body > .dock')?.getBoundingClientRect().top ?? innerHeight; return { y: scrollY, seen: r.top >= 0 && r.bottom <= dock }; })()`);
+        if (now.y === y && now.seen) break; y = now.y; await sleep(150); }
       const opened = JSON.parse(await evaluate(`JSON.stringify((() => { const a = document.activeElement, det = a?.closest?.('details'), r = a.getBoundingClientRect();
         const dock = document.querySelector('body > .dock')?.getBoundingClientRect().top ?? innerHeight;
         return { at: ${DESC}(a), inList: !!det && det.open && /Review \\d+ sample input/.test(det.querySelector('summary')?.textContent || ''), seen: r.top >= 0 && r.bottom <= dock }; })())`));
