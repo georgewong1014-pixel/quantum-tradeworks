@@ -2937,8 +2937,14 @@ try {
     if (!dockBtn) p.push('no "Review N sample inputs" in the dock');
     else {
       await key('Enter', 13, '\r'); await sleep(200);
-      /* The page scrolls to the list smoothly, for longer the further it goes. */
-      for (let i = 0, y = null; i < 40; i++) { const now = await evaluate('scrollY'); if (now === y) break; y = now; await sleep(150); }
+      /* The page scrolls to the list smoothly, for longer the further it goes
+         — and, on a loaded machine, starts late: two readings the same before
+         it had moved were read as the end of it (16 Dec 2026). Over once the
+         page is still with the focused control in sight; a control that never
+         comes into sight is read where it is at the end of the wait, and fails. */
+      for (let i = 0, y = null; i < 40; i++) {
+        const now = await evaluate(`(() => { const r = document.activeElement.getBoundingClientRect(), dock = document.querySelector('body > .dock')?.getBoundingClientRect().top ?? innerHeight; return { y: scrollY, seen: r.top >= 0 && r.bottom <= dock }; })()`);
+        if (now.y === y && now.seen) break; y = now.y; await sleep(150); }
       const opened = JSON.parse(await evaluate(`JSON.stringify((() => { const a = document.activeElement, det = a?.closest?.('details'), r = a.getBoundingClientRect();
         const dock = document.querySelector('body > .dock')?.getBoundingClientRect().top ?? innerHeight;
         return { at: ${DESC}(a), inList: !!det && det.open && /Review \\d+ sample input/.test(det.querySelector('summary')?.textContent || ''), seen: r.top >= 0 && r.bottom <= dock }; })())`));
@@ -3525,6 +3531,94 @@ try {
     if (p.length) fail('fixwave P19: one property saved in two tabs — the later Save asks before writing over the other', p);
     else ok('fixwave P19: one property open in two tabs — after tab B saved 640000, tab A\'s Save asks first ("saved in another tab"), Cancel writes nothing, "Save over it" writes A\'s figures, and a save of another property in B asks nothing after');
   }
+
+  /* P20 — the same, in the Scenario Lab (the operational audit of 31 Oct
+           2026, #10). A column is drawn from the scenario as saved; tab B
+           saved the scenario again, and tab A's "Update scenario" wrote its
+           own figures over B's. It asks first now, under the buttons; and
+           the column opened in the calculator takes the question with it,
+           so the calculator's Save is not the way round. With nothing saved
+           elsewhere, or another property saved, Update asks nothing. */
+  {
+    await fwKeep([...FW_KEYS, 'savedWork', 'dealBeforeLink']);
+    const made = await evaluate(`(async () => {
+      const w = (ms) => new Promise(r => setTimeout(r, ms));
+      newPropertyDeal({ show: false });
+      State.deal.price = 500000; State.deal.rent = 2000; markTouched(State.deal, 'price'); markTouched(State.deal, 'rent'); saveDeal();
+      const rec = saveActiveProperty({ name: 'P20 lab tabs' });
+      State.deal.rent = 2200; markTouched(State.deal, 'rent'); saveDeal();
+      const sc = saveAsScenario({ name: 'P20 scenario' });
+      navigate('/property/lab?model=' + rec.id); await w(700);
+      const c = LAB[labSubject]?.cols.find(x => x.source === 'sc:' + sc.id);
+      return { id: rec.id, sc: sc.id, col: c ? c.key : null }; })()`);
+    const { result: { targetId: tB } } = await send('Target.createTarget', { url: 'about:blank' });
+    const { result: { sessionId: sB } } = await send('Target.attachToTarget', { targetId: tB, flatten: true });
+    const evalB = async (expression) => (await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true }, sB)).result?.result?.value;
+    const savedIn = `(() => { const rec = pmFind(${JSON.stringify(made.id)}); const i = pmSavedInputs(rec, pmScenario(rec, ${JSON.stringify(made.sc)})); return { price: i.price, rent: i.rent }; })()`;
+    /* The scenario's column moved, as a slider moves it, and Update pressed. */
+    const move = (rent) => evaluate(`(() => { const lab = LAB[labSubject], c = lab.cols.find(x => x.source === ${JSON.stringify('sc:' + made.sc)});
+      lab.active = c.key; labWrite(c, 'rent', ${rent}); labDraw([...LAB_PANELS].find(x => x.address && x.node.isConnected)); return true; })()`);
+    const press = (id) => evaluate(`(() => { const n = document.getElementById(${JSON.stringify(id)}); n?.click(); return !!n; })()`);
+    const said = `document.getElementById('lab-over-said')?.textContent || null`;
+    /* Tab B saves once it can read what tab A saved last: one tab's write
+       reaches another's storage a moment later, not at once. */
+    const saveB = async (price, rent) => {
+      for (const t = Date.now(); Date.now() - t < 5000; await sleep(100)) if ((await evalB(savedIn))?.rent === rent) break;
+      return evalB(`(() => { openPropertyModel(${JSON.stringify(made.id)}, { scenarioId: ${JSON.stringify(made.sc)}, show: false });
+        State.deal.price = ${price}; markTouched(State.deal, 'price'); saveDeal(); return !!saveActiveProperty(); })()`);
+    };
+    const reaches = async (price) => { for (const t = Date.now(); Date.now() - t < 5000; await sleep(100)) if ((await evaluate(savedIn)).price === price) return true; return false; };
+    const r = {};
+    try {
+      await send('Runtime.enable', {}, sB);
+      await send('Page.navigate', { url: `${BASE}/property/calculator?view=full` }, sB);
+      for (const t = Date.now(); Date.now() - t < 30000; await sleep(150))
+        if (await evalB(`typeof propertyPagesSettled === 'function' && propertyPagesSettled()`) === true) break;
+      /* Another property saved in B: nothing to ask. */
+      await evalB(`(() => { newPropertyDeal({ show: false }); State.deal.price = 410000; markTouched(State.deal, 'price'); saveDeal(); return !!saveActiveProperty({ name: 'P20 another' }); })()`);
+      await sleep(600);
+      await move(2300); await press('lab-update');
+      r.plain = { said: await evaluate(said), is: await evaluate(savedIn) };
+      /* The scenario itself saved in B: asked, and Cancel writes nothing. */
+      await move(2400);
+      r.wroteB = await saveB(640000, 2300) && await reaches(640000);
+      /* Pressed at the foot of the window, where the question would open
+         out of sight. */
+      await send('Page.bringToFront', {}, sessionId);
+      await evaluate(`(() => { document.getElementById('lab-update').scrollIntoView({ block: 'end', behavior: 'instant' }); return true; })()`);
+      await press('lab-update');
+      for (const t = Date.now(); Date.now() - t < 5000; await sleep(100)) {
+        r.seen = await evaluate(`(() => { const b = document.getElementById('lab-over-save')?.getBoundingClientRect(); return b ? { top: Math.round(b.top), bottom: Math.round(b.bottom), vh: innerHeight } : null; })()`);
+        if (r.seen && r.seen.top >= 0 && r.seen.bottom <= r.seen.vh) break;
+      }
+      r.asked = { said: await evaluate(said), focus: await evaluate(`document.activeElement?.id || null`), is: await evaluate(savedIn) };
+      await press('lab-over-cancel');
+      r.cancel = { said: await evaluate(said), is: await evaluate(savedIn), moves: await evaluate(`Object.keys(labActive(LAB[labSubject]).moves)`) };
+      await press('lab-update'); await press('lab-over-save');
+      r.over = { said: await evaluate(said), is: await evaluate(savedIn) };
+      /* Opened in the calculator instead: its Save asks. */
+      await move(2500);
+      r.wroteB2 = await saveB(650000, 2400) && await reaches(650000);
+      await press('lab-open'); await sleep(700);
+      r.calc = await evaluate(`(() => { pmSaveProperty({ key: 'bar-save', returnId: 'wb-property-save' }); return { said: document.getElementById('pm-name-said')?.textContent || null, rent: State.deal.rent }; })()`);
+      r.calcIs = await evaluate(savedIn);
+      await press('pm-name-cancel');
+    } finally { await send('Target.closeTarget', { targetId: tB }).catch(() => {}); }
+    await fwPut();
+    const p = [], is = (x, price, rent) => x && x.price === price && x.rent === rent;
+    if (!made.col) p.push(`the Lab did not open the scenario as a column: ${JSON.stringify(made)}`);
+    if (r.plain?.said || !is(r.plain?.is, 500000, 2300)) p.push(`Update after another property was saved in tab B: ${JSON.stringify(r.plain)} (no question, and rent 2300, expected)`);
+    if (!r.wroteB || !r.wroteB2) p.push('tab B could not save the scenario — the check proves nothing');
+    if (!/changed in another tab/.test(r.asked?.said || '') || !/P20 scenario/.test(r.asked?.said || '')) p.push(`Update after tab B saved the scenario did not ask: ${JSON.stringify(r.asked)}`);
+    if (!is(r.asked?.is, 640000, 2300)) p.push(`asking wrote tab A's figures already: ${JSON.stringify(r.asked?.is)}`);
+    if (r.asked?.focus !== 'lab-over-save') p.push(`the question took the keyboard to ${r.asked?.focus}, not to its button`);
+    if (!r.seen || r.seen.top < 0 || r.seen.bottom > r.seen.vh) p.push(`the question opened out of sight: ${JSON.stringify(r.seen)}`);
+    if (r.cancel?.said || !is(r.cancel?.is, 640000, 2300) || !r.cancel.moves.includes('rent')) p.push(`Cancel: ${JSON.stringify(r.cancel)} (closed, 640000 and 2300 kept, and the rent still moved, expected)`);
+    if (r.over?.said || !is(r.over?.is, 500000, 2400)) p.push(`"Save over it": ${JSON.stringify(r.over)} (tab A's 500000 and 2400 expected)`);
+    if (!/saved in another tab/.test(r.calc?.said || '') || r.calc.rent !== 2500 || !is(r.calcIs, 650000, 2400)) p.push(`opened in the calculator, its Save: ${JSON.stringify(r.calc)}, stored ${JSON.stringify(r.calcIs)} (a question, and tab B's 650000 kept, expected)`);
+    if (p.length) fail('fixwave P20: a scenario saved in two tabs — the Lab asks before writing over the other', p);
+    else ok('fixwave P20: a scenario open in the Lab and saved again in another tab — Update scenario asks first, Cancel writes nothing and keeps the move, "Save over it" writes the column\'s figures, the column opened in the calculator is asked about there too, and another property\'s save asks nothing');
+  }
   /* ---- end fixwave: property ---- */
 
   /* ---- audit: quality ---- */
@@ -4008,7 +4102,13 @@ try {
            address carries the deal, not which property it is; Back from My
            properties to a calculator address rebuilt the deal from the link
            as an unsaved one, "not saved as a property yet", so its next Save
-           made a second copy of a property already saved. */
+           made a second copy of a property already saved.
+           From an empty history: Chrome keeps 50 entries and, when full, drops
+           first the ones left with no press from a person. Every step here is a
+           script's, so in a tab this suite had filled it dropped V2's own pages
+           as V2 made them, and Back left the document (16 Dec 2026). A reader's
+           presses keep theirs. */
+        await send('Page.resetNavigationHistory', {}, sessionId);
         const r = await evaluate(`(async () => { ${A1}
           /* Started by the reader (userStarted), which no address carries: the
              property comes back as saved, not rebuilt from its address as changed. */
