@@ -1,6 +1,6 @@
 Internal research method notes. Not financial, investment or property advice.
 Status: draft from repo, 27 Nov 2026; re-checked 16 Dec 2026
-Last checked against code: 91db754b1
+Last checked against code: 3c7bbd0a7
 
 # Products and tools
 
@@ -47,20 +47,20 @@ Routes come from the `ROUTES`, `PRODUCTS` and `PRODUCT_TABS` tables in `src/js/3
 - What it is: up to three columns (A, B, C) of the same calculator model, with five sliders (price, deposit, rate, rent, renovation) plus more inputs, results updating at once with no Calculate button (`src/js/82-property-lab.js` header). Route `/property` (the one Lab address; `/property/lab` redirects to it, `vercel.json`).
 - Inputs: a column's figures (`LAB_INPUT_LIST`, line 82; slider ranges are relative to the starting value, for example price 75% to 125%, rent 50% to 150%, rate minus 3 to plus 3 points) and the property route and class answers.
 - Outputs: six comparison views (Yield, Cash flow, Entry cash, Appreciation, Risk as break-even occupancy, Location: `LAB_METRICS`, line 310) in fixed column order; nothing is ranked or coloured as preferable. Every figure is `dealModel` and `propertyGrade` run on the column's inputs; the Lab's own arithmetic is only the change against a baseline.
-- Steps: set a baseline (from the calculator, a saved property or the defaults); move a slider; compare columns; commit by Save as a scenario, Update the scenario or Open in the calculator. A what-if writes nothing until committed.
+- Steps: set a baseline (from the calculator, a saved property or the defaults); move a slider; compare columns; commit by Save as a scenario, Update the scenario or Open in the calculator. A what-if writes nothing until committed. Update asks first when another tab has saved the scenario since this page read it.
 - Source: `src/js/82-property-lab.js`.
 
 ## 5. Reports and corrections
 
-- Report a data error or Send feedback (footer of every page and `/contact`): opens a form, records a draft in the browser with a case id of the shape `QT-YYYYMMDD-NNN-xxxx`; copy and email are always offered; "Submit this report" appears only when the deployment has a report store; a receipt `QTR-<n>` is shown only after the store confirms it holds the record (`docs/report-submission.md`; `api/report.mjs`; drawer code in `src/js/65-learn.js` near lines 1293 and 1404).
-- What is sent: the text in the box, the page's path (never its query string) and the build name; nothing else (`docs/report-submission.md`, "What the visitor sees").
-- Corrections log: `/corrections` (tab `trust` of `learn`): the visitor's own cases from this browser plus the published log of model and rulebook changes (`State.corrections`, `src/js/65-learn.js:825`).
-- Whether the store is configured on the live site: UNKNOWN - George to confirm [Q10]. `docs/launch-readiness/operator-runbook.md` describes both states.
+- Report a data error or Send feedback (footer of every page and `/contact`): opens a form, records a draft in the browser with a case id of the shape `QT-YYYYMMDD-NNN-xxxx`; the reader then copies it, or opens it in their own email program, and sends it to the published address. Nothing is sent from the page: submitting from it is off by the owner's decision of 18 Nov 2026 (`LAUNCH.reportSubmit`, `src/js/15-derivation.js:460`; `docs/report-submission.md`; drawer code in `src/js/65-learn.js` near lines 1313 and 1431). The submit-and-receipt steps (`api/report.mjs`, receipt `QTR-<n>`) are kept in source and tested on a local server only.
+- What the email carries: the case id in the subject, and in the body only the text as reviewed in the box. That text names the page by its path without the query string, so no deal figure from the address is carried (`docs/report-submission.md`, "What the visitor sees").
+- Corrections log: `/corrections` (tab `trust` of `learn`): the visitor's own cases from this browser plus the published log of model and rulebook changes (`State.corrections`, `src/js/65-learn.js:829`).
+- Whether a report store is configured on the live site: UNKNOWN - George to confirm [Q10]. While submitting is off, the page does not ask. `docs/launch-readiness/operator-runbook.md` describes both states.
 - Print and share of a company report: see section 1.
 
 ## 6. The /status checks
 
-- What it is: `/status` ("Build status"). It shows what is built, what is gated, and a section "Does each tool work?" (`src/js/91-health.js` header) with two kinds of evidence: (a) checks run in the reader's browser when the page opens (the property model on a fixed deal, the scanner engine's self-test, Apple's filed statements through the equities pipeline, and whether the data files are served); (b) the recorded result of complete journeys on the live site, `health/journeys.json`, and the CI record `health/checks.json`.
+- What it is: `/status` ("Build status"). It shows what is built, what is gated, and a section "Does each tool work?" (`src/js/91-health.js` header) with two kinds of evidence: (a) checks run in the reader's browser when the page opens (the property model on a fixed deal, the scanner engine's self-test, Apple's filed statements through the equities pipeline, and whether the data files are served); (b) the recorded result of complete journeys on the live site, `health/journeys.json`, and the CI record `health/checks.json`. New records are written to the `health-records` branch, not `main`; the page reads the latest journeys record from there when it opens and keeps the record it was served with unless the latest is for the same build.
 - Journeys: 29 are recorded in `health/journeys.json` at this commit (ids: equities, screener, compare, property-phone, property, quick, lab, evidence, newdev, commercial, routes, refurb, costs, property-flow, journey-bar, map, scanner, return, records, registers, cases, settings, backup, replay, research-case, corrections, submission, enquiry, ctas). Definitions: `journeys.mjs`.
 - CI suites recorded: model-test, equity-test, register-test, scanner-test, ingest-test, history-store-test, data-check, register-check, served-check-data, served-check, build-check, prerender-check, sweep, coverage-frames, mobile (`health/checks.json`). A suite with no result reads "Not run for <commit>", never Pass (`checks-record.mjs` header).
 - Steps for a reader: open `/status`; read the browser checks; read the recorded journey table with its commit and time; read the CI record for the served commit.
