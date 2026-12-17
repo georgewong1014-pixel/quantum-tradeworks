@@ -878,6 +878,12 @@
     }
   ],
   "trailingSlash": false,
+  "git": {
+    "deploymentEnabled": {
+      "health-records": false
+    }
+  },
+  "ignoreCommand": "node scripts/vercel-ignore.mjs",
   "redirects": [
     {
       "source": "/index.html",
@@ -1563,7 +1569,7 @@
       ]
     },
     {
-      "source": "/assets/app.bf5baa63cffe.js",
+      "source": "/assets/app.4c36eeaa9618.js",
       "headers": [
         {
           "key": "Cache-Control",
@@ -1605,7 +1611,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'sha256-v1uqY8/+cveyygTbnzSAqunOLDkdKGkJ4VXyl8cdP00=' 'sha256-mvVYHai1LccYsjxUMWOCQU2kZBxNiAxcLW8Py4GQnZE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'"
+          "value": "default-src 'self'; script-src 'self' 'sha256-TDbuqpYYN61ljzHeVQ+Wbd+eiUT2H/qtfTMZWxxVLG8=' 'sha256-mvVYHai1LccYsjxUMWOCQU2kZBxNiAxcLW8Py4GQnZE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://raw.githubusercontent.com; worker-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'"
         },
         {
           "key": "X-Content-Type-Options",
@@ -1614,7 +1620,7 @@
       ]
     },
     {
-      "source": "/((?!data/|vendor/|assets/app\\.bf5baa63cffe\\.js$|assets/app\\.64258a9218d2\\.css$).*)",
+      "source": "/((?!data/|vendor/|assets/app\\.4c36eeaa9618\\.js$|assets/app\\.64258a9218d2\\.css$).*)",
       "headers": [
         {
           "key": "Cache-Control",
@@ -1622,7 +1628,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'sha256-v1uqY8/+cveyygTbnzSAqunOLDkdKGkJ4VXyl8cdP00=' 'sha256-mvVYHai1LccYsjxUMWOCQU2kZBxNiAxcLW8Py4GQnZE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'"
+          "value": "default-src 'self'; script-src 'self' 'sha256-TDbuqpYYN61ljzHeVQ+Wbd+eiUT2H/qtfTMZWxxVLG8=' 'sha256-mvVYHai1LccYsjxUMWOCQU2kZBxNiAxcLW8Py4GQnZE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://raw.githubusercontent.com; worker-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'"
         },
         {
           "key": "X-Content-Type-Options",
