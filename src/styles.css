@@ -5971,6 +5971,15 @@ input[type="range"]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 4px colo
 :root .ls-view :is(.page-lede, .body-lg) { font-size: var(--ls-body); line-height: 1.5; }
 :root .ls-view :is(.body, .btn, .input, .select, .input-inline, .select-sm, .field > label, table.dt, table.dt tbody th, .segmented button, .segmented a, details.explain > summary) { font-size: var(--ls-support); }
 :root .ls-view :is(.eyebrow, .caption, .metaline, .chip, .stat-label, .stat-sub, .stat-delta, table.dt thead th, .btn-sm, .status-badge) { font-size: var(--ls-meta); }
+/* A sentence that states a condition of what the reader is looking at reads
+   at the support size, not the metadata size: where saved work is kept
+   (#pm-backup), what Default means (the calculator's and the Lab's notes) and
+   what the result is not (.pc-q-limits). At 12px on a phone they were the
+   smallest text near the figures they qualify (readability review,
+   17 Dec 2026). The chips inside .pc-q-limits stay labels. Each is named
+   with its class pair: the rule above weighs as much as `table.dt thead th`
+   inside its :is(), which outweighs a single class however late it comes. */
+:root .ls-view :is(.caption.pm-backup, .metaline.pc-q-default-note, .metaline.pc-q-limits, .metaline.lab-default-note) { font-size: var(--ls-support); }
 :root .ls-view .h-card { font-size: var(--ls-body); }
 :root .ls-view .h-section { font-size: var(--ls-section); }
 :root .ls-view .stat-value, :root .ls-view .stat-value.sm, :root .ls-view .stat-value.stat-absent { font-size: var(--ls-l2); }
@@ -7784,7 +7793,7 @@ input.au-in[type="text"] { text-align: left; }
   .pc-page > .pm-bar > .pm-bar-hd { grid-column: 1; }
   .pc-page > .pm-bar > .pm-acts { grid-column: 2; grid-row: 1; justify-content: flex-end; }
   .pc-page > .pm-bar .pm-status { font-size: var(--ls-support); line-height: 20px; }
-  .pc-page > .pm-bar > .pm-backup { font-size: var(--ls-meta); line-height: 20px; }
+  .pc-page > .pm-bar > .pm-backup { font-size: var(--ls-support); line-height: 20px; }
   /* The backup sentence is one run of words with its link in it, in the row
      and in the panel alike: as three flex items it stood in three pieces. */
   .pc-page > .pm-bar > .pm-backup { display: block; }
