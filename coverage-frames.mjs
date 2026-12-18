@@ -329,6 +329,22 @@ try {
     const bad = [];
     let held = [], holding = true, sid = null, holdScript = false, scriptHeld = [];
     const APP_SCRIPT = /\/assets\/app\.[0-9a-f]+\.js$/;
+    /* THE RECORDS ON THE health-records BRANCH (17 Dec 2026). /status reads
+       the latest journeys record and CI's results from that branch on
+       GitHub (91-health.js). records: null lets a read through to the real
+       branch, as every check but journeys-served has it; { journeys, checks }
+       answers both reads with those files, as GitHub serves them (text/plain,
+       open to any origin). */
+    let records = null;
+    const RECORD_URL = /^https:\/\/raw\.githubusercontent\.com\/[^/]+\/[^/]+\/health-records\/health\/(journeys|checks)\.json(?:[?#].*)?$/;
+    const recordAsked = new Map();
+    const answer = (requestId) => {
+      const which = records ? RECORD_URL.exec(recordAsked.get(requestId) || '')?.[1] : null;
+      recordAsked.delete(requestId);
+      if (!which) return send('Fetch.continueRequest', { requestId }, sid);
+      return send('Fetch.fulfillRequest', { requestId, responseCode: 200, body: Buffer.from(records[which], 'utf8').toString('base64'),
+        responseHeaders: [{ name: 'Content-Type', value: 'text/plain; charset=utf-8' }, { name: 'Access-Control-Allow-Origin', value: '*' }] }, sid);
+    };
     const onPause = (e) => {
       const m = JSON.parse(e.data);
       if (m.method !== 'Fetch.requestPaused' || m.sessionId !== sid) return;
@@ -337,8 +353,9 @@ try {
         else send('Fetch.continueRequest', { requestId: m.params.requestId }, sid);
         return;
       }
+      if (RECORD_URL.test(m.params.request.url)) recordAsked.set(m.params.requestId, m.params.request.url);
       if (holding) held.push(m.params.requestId);
-      else send('Fetch.continueRequest', { requestId: m.params.requestId }, sid);
+      else answer(m.params.requestId);
     };
     ws.addEventListener('message', onPause);
     const value = async (expression) => (await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true }, sid)).result?.result?.value;
@@ -353,7 +370,8 @@ try {
     const until = async (cond, ms = 15000) => { for (const t0 = Date.now(); Date.now() - t0 < ms;) { if (await value(`!!(${cond})`)) return true; await sleep(60); } return false; };
     const releaseAll = async () => {
       holding = false; holdScript = false;
-      for (const requestId of [...held, ...scriptHeld]) await send('Fetch.continueRequest', { requestId }, sid);
+      for (const requestId of held) await answer(requestId);
+      for (const requestId of scriptHeld) await send('Fetch.continueRequest', { requestId }, sid);
       held = []; scriptHeld = [];
     };
     const releaseScript = async () => { holdScript = false; for (const requestId of scriptHeld) await send('Fetch.continueRequest', { requestId }, sid); scriptHeld = []; };
@@ -1426,6 +1444,33 @@ try {
        the script to the page settled with every request answered; and the
        served page must carry a recorded result to begin with, never the
        placeholder. */
+    /* WHAT THE health-records BRANCH HOLDS IS SET HERE (17 Dec 2026). Since
+       Option A (18 Nov) the script also reads the latest journeys record and
+       CI's results from the health-records branch on GitHub, and draws them
+       in place of the served ones when they are the same run, or a newer run
+       for this build (healthLatestRecord and healthLatestChecks,
+       91-health.js). This check let the page read the real branch: it passed
+       while the branch held another build's run, and failed on every run
+       once the journeys had recorded one for the build under test — main and
+       PR #12 on 3c7bbd0a7, after the first record of 17 Dec. What the branch
+       holds is not the commit's to decide, so its two files are answered
+       here (records, above), three ways, at 1280 and 390:
+       1. the same run as served — the served files themselves: every block
+          stands as served, the same markup where it stood, as before;
+       2. a newer run for another build: the served run stands, the same;
+       3. a newer run for this build, with CI's results for its commit: the
+          page stands as served until the reads return, as in 1, and then
+          shows that run — its commit in the summary and on Property's model
+          line, CI's results said to be for the build serving the page, and
+          the opening card's "Not run yet" gone — and a reader keeps their
+          place. At the top of the page, on the opening card, just below it,
+          and — their section opened, as a "details" link opens it — in the
+          journeys' list, at the Live badges and at CI's line, the first
+          words on the window's upper part that the records do not write
+          (or, where it shows only what they write, the top of the block it
+          is in) stay within 4px. On the card, the line keeps its place,
+          empty, so the words under it do not move; scrolled past, it closes,
+          the reader again where they were. */
     {
       const said = [];
       const W1280 = { ...P.VIEWPORT, deviceScaleFactor: 1, mobile: false }, W390 = { width: 390, height: 844, deviceScaleFactor: 1, mobile: true };
@@ -1437,53 +1482,165 @@ try {
         return { sum: html(s), list: html(l), line: html(lines[0]), lines: lines.length, sumBox: box(s), listBox: box(l), lineBox: box(lines[0]),
           proofs: html(pr), proofsBox: box(pr), model: html(md), modelBox: box(md && md.closest('.status-split-row')),
           kinds: html(kd), kindsBox: box(kd), ci: html(ci), ciBox: box(ci),
+          build: document.getElementById('health-build')?.getAttribute('data-build') ?? null,
+          glance: document.getElementById('health-glance-build')?.textContent.trim() ?? null,
           next: box(document.querySelector('#views h1')), served: document.getElementById('views').hasAttribute('data-served'),
           read: typeof HEALTH !== 'undefined' && !!HEALTH.journeys && !!HEALTH.checks }; })()`;
       const near = (a, b) => (a === null && b === null) || (!!a && !!b && Math.abs(a[0] - b[0]) <= 2 && Math.abs(a[1] - b[1]) <= 2);
+      /* The reader's place: the first run of words on the window's upper
+         part (below a bar that sticks to it, to 60% of its height) that the
+         records do not write — not inside a [data-now] block — or, where the
+         window's top shows only what they write, the outermost such block
+         there, by its order among them. FIND: where it is now. */
+      const SKIP = `'svg, [data-now], [data-inert="field"], [data-inert="choice"], [data-inert="range"], select, textarea, option, .sr-only'`;
+      const PLACE = `(() => { const v = document.getElementById('views'); if (!v) return null;
+        const head = Math.max(0, ...['#pubbar', '#appbar'].map(s => document.querySelector(s)).filter(Boolean).map(n => n.getBoundingClientRect()).filter(r => r.height && r.top <= 1).map(r => r.bottom));
+        const w = document.createTreeWalker(v, NodeFilter.SHOW_TEXT), seen = new Map(); let best = null;
+        for (let n = w.nextNode(); n; n = w.nextNode()) { const t = n.data.replace(/\\s+/g, ' ').trim(); if (t.length < 3 || !n.parentElement || n.parentElement.closest(${SKIP})) continue;
+          const k = seen.get(t) || 0; seen.set(t, k + 1); const r = document.createRange(); r.selectNodeContents(n); const b = r.getBoundingClientRect();
+          if (b.height && b.bottom > head && b.top < innerHeight * 0.6 && getComputedStyle(n.parentElement).visibility === 'visible' && !n.parentElement.closest('details:not([open]) > :not(summary)') && (!best || b.top < best.y)) best = { t, k, y: b.top }; }
+        if (best) return best;
+        const outer = [...v.querySelectorAll('[data-now]')].filter(n => !n.parentElement.closest('[data-now]'));
+        let block = null; for (let at = document.elementFromPoint(innerWidth / 2, head + 8); at && at !== v; at = at.parentElement) if (at.hasAttribute('data-now')) block = at;
+        return block ? { block: outer.indexOf(block), what: block.id || block.className, y: block.getBoundingClientRect().top } : null; })()`;
+      const FIND = (a) => `((a) => { const v = document.getElementById('views'); if (!v) return null;
+        if (a.block != null) { const b = [...v.querySelectorAll('[data-now]')].filter(n => !n.parentElement.closest('[data-now]'))[a.block]; return b ? b.getBoundingClientRect().top : null; }
+        const w = document.createTreeWalker(v, NodeFilter.SHOW_TEXT); let k = 0;
+        for (let n = w.nextNode(); n; n = w.nextNode()) { if (n.data.replace(/\\s+/g, ' ').trim() !== a.t || !n.parentElement || n.parentElement.closest(${SKIP}) || k++ !== a.k) continue;
+          const r = document.createRange(); r.selectNodeContents(n); return r.getBoundingClientRect().top; }
+        return null; })(${JSON.stringify(a)})`;
+      /* Where the reader is put before the records are read: the window's
+         top at a fraction of a block, less a share of the window. The
+         journeys' list, the Live badges and CI's line are in a section
+         closed on arrival (statusFold, 90-area-screen.js), opened as a
+         "details" link to them opens it (statusOpenAround). */
+      const SCROLL = ([sel, frac, less, open]) => `(() => { const n = document.querySelector(${JSON.stringify(sel)}); if (!n) return null;
+        if (${!!open}) for (let d = n.closest('details.status-fold'); d; d = d.parentElement && d.parentElement.closest('details.status-fold')) d.open = true;
+        if (n.closest('details:not([open]) > :not(summary)')) return null;
+        const r = n.getBoundingClientRect(); if (!r.height) return null;
+        window.scrollTo({ top: Math.max(0, Math.round(r.top + scrollY + r.height * ${frac} - innerHeight * ${less})), behavior: 'instant' }); return Math.round(scrollY); })()`;
+      /* The opening card carries the run's summary and, while the records
+         are an earlier build's, its "Not run yet" line, which a newer run
+         for this build takes away: a reader on it sees it go, one below it
+         must not be moved by it. */
+      const PLACES = [['at the top of the page', null], ['on the opening card', ['#status-glance', 0, 0.05, false, true]], ['just below the opening card', ['#status-glance', 1, -0.02]],
+        ['in the journeys\' list, its section opened', ['#health-journeys', 0.4, 0, true]], ['at the Live badges, their section opened', ['#health-proofs', 0, 0.1, true]],
+        ['at CI\'s line, its section opened', ['#health-ci', 0, 0.3, true]]];
+      const SETTLED = `typeof realPending !== 'undefined' && !realPending && !document.getElementById('views').hasAttribute('data-served') && typeof HEALTH !== 'undefined' && !!HEALTH.journeys && !!HEALTH.checks`;
+      const words = (h) => (h || '').replace(/<[^>]*>/g, '');
+      const NAMES = { sum: 'summary', list: 'list of journeys', proofs: 'list of Live badges and their results', model: 'Property model line', kinds: 'four kinds', ci: 'line of CI\'s results', line: 'journey line' };
+      /* One visit: served, drawn with the reads on their way, the reader put
+         in place, the reads answered with files, settled. */
+      const visit = async (metrics, files, to) => {
+        records = files;
+        await send('Emulation.setDeviceMetricsOverride', metrics, sid);
+        await firstVisit({ script: true });
+        await send('Page.navigate', { url: live + '/status' }, sid);
+        if (!await until(SERVED_PAINTED)) return { why: 'the served page was not painted before the script' };
+        await painted();
+        const served = await value(BLOCK);
+        await releaseScript();
+        await until(`typeof State !== 'undefined' && !!State.view && document.readyState === 'complete'`);
+        await painted();
+        const drawn = await value(BLOCK);
+        let place = null, scrolled = 0;
+        if (to) {
+          scrolled = await value(SCROLL(to));
+          if (scrolled == null) return { served, drawn, why: `${to[0]} is not on the page to scroll to` };
+          await painted();
+        }
+        place = await value(PLACE);
+        holding = false;
+        for (const requestId of held) await answer(requestId);
+        held = [];
+        const settledOk = await quiet(SETTLED);
+        await painted();
+        const settled = await value(BLOCK);
+        const now = place ? await value(FIND(place)) : null;
+        /* The opening card's line kept its place while on screen
+           (glancePaint, 91-health.js): scrolled past, it closes, and the
+           reader stays put. Noted in the same task as the scroll, before
+           the page can answer it. */
+        let left = null;
+        if (to && to[4]) {
+          const p2 = await value(`(() => { const g = document.getElementById('health-glance-build'); if (!g) return null; const r = g.getBoundingClientRect();
+            window.scrollTo({ top: Math.round(r.bottom + scrollY + 40), behavior: 'instant' }); return ${PLACE}; })()`);
+          await sleep(500); await painted();
+          left = { place: p2, now: p2 ? await value(FIND(p2)) : null, glance: await value(`(() => { const g = document.getElementById('health-glance-build'); return g ? Math.round(g.getBoundingClientRect().height + parseFloat(getComputedStyle(g).marginTop)) : null; })()`) };
+        }
+        return { served, drawn, settled, settledOk, place, now, scrolled, left };
+      };
       try {
-        /* /status only since 18 Oct 2026: the product pages carry no journey line,
-           and served-check holds that none of the three serves one. */
-        for (const [path, metrics] of [['/status', W1280], ['/status', W390]]) {
-          const at = `${path} at ${metrics.width}`;
-          await send('Emulation.setDeviceMetricsOverride', metrics, sid);
-          await firstVisit({ script: true });
-          await send('Page.navigate', { url: live + path }, sid);
-          if (!await until(SERVED_PAINTED)) { said.push(`${at}: the served page was not painted before the script`); continue; }
-          await painted();
-          const served = await value(BLOCK);
-          if (path === '/status') {
-            if (!/^Last recorded run /.test((served.sum || '').replace(/<[^>]*>/g, ''))) { said.push(`${at}: served with no recorded run in its journeys block: ${JSON.stringify((served.sum || '').slice(0, 90))}`); continue; }
-            if (!/MYT/.test(served.sum || '')) { said.push(`${at}: served without the run's MYT time`); continue; }
-            if (!/<li class="journey-row"/.test(served.list || '')) { said.push(`${at}: served with no journey listed`); continue; }
-            if (!/<span class="proof-result"[^>]*>[^<]*<span class="proof-status"/.test(served.proofs || '')) { said.push(`${at}: served with no Live badge's last result: ${JSON.stringify((served.proofs || '').replace(/<[^>]*>/g, ' ').slice(0, 90))}`); continue; }
-            if (!/^property journey /.test((served.model || '').replace(/<[^>]*>/g, ''))) { said.push(`${at}: served with no property journey on Property's model line: ${JSON.stringify((served.model || '').replace(/<[^>]*>/g, '').slice(0, 90))}`); continue; }
-            /* The four kinds and CI's line beside the in-browser checks (the
-               10 Oct audit), served from the records like the rest. */
-            if (!/<li class="kind-row" id="kind-layout"/.test(served.kinds || '') || !/^Runs in your browser when the page loads — results for this (commit|build) from CI: /.test((served.ci || '').replace(/<[^>]*>/g, ''))) { said.push(`${at}: served without the four kinds or CI's line: ${JSON.stringify((served.ci || '').replace(/<[^>]*>/g, '').slice(0, 90))}`); continue; }
-          } else if (served.lines !== 0) { said.push(`${at}: served with a journey line; it lives on /status only (the owner, 18 Oct 2026)`); continue; }
-          await releaseScript();
-          await until(`typeof State !== 'undefined' && !!State.view && document.readyState === 'complete'`);
-          await painted();
-          const drawn = await value(BLOCK);
-          holding = false;
-          for (const requestId of held) await send('Fetch.continueRequest', { requestId }, sid);
-          held = [];
-          if (!await quiet(`typeof realPending !== 'undefined' && !realPending && !document.getElementById('views').hasAttribute('data-served') && typeof HEALTH !== 'undefined' && !!HEALTH.journeys && !!HEALTH.checks`)) said.push(`${at}: the page never settled with the record read`);
-          await painted();
-          const settled = await value(BLOCK);
-          for (const [when, x] of [['when the script drew it, the record still on its way', drawn], ['once the record was read and the page settled', settled]]) {
-            for (const k of path === '/status' ? ['sum', 'list', 'proofs', 'model', 'kinds', 'ci'] : ['line']) if (x[k] !== served[k]) said.push(`${at}, ${when}: the ${k === 'sum' ? 'summary' : k === 'list' ? 'list of journeys' : k === 'proofs' ? 'list of Live badges and their results' : k === 'model' ? 'Property model line' : k === 'kinds' ? 'four kinds' : k === 'ci' ? 'line of CI\'s results' : 'journey line'} is not what was served: ${JSON.stringify((x[k] || '').replace(/<[^>]*>/g, '').slice(0, 80))}`);
-            for (const k of path === '/status' ? ['sumBox', 'listBox', 'proofsBox', 'modelBox', 'kindsBox', 'ciBox'] : ['lineBox', 'next']) if (!near(x[k], served[k])) said.push(`${at}, ${when}: ${k.replace('Box', '')} moved from ${JSON.stringify(served[k])} to ${JSON.stringify(x[k])} (top, height)`);
+        const get = async (p) => { const r = await fetch(`${BASE}${p}`, { signal: AbortSignal.timeout(30000) }); if (!r.ok) throw new Error(`${p} answered ${r.status}`); return r.text(); };
+        const servedFiles = { journeys: await get('/health/journeys.json'), checks: await get('/health/checks.json') };
+        const build = /\/assets\/(app\.[0-9a-f]{12}\.js)/.exec(await get('/status'))?.[1] || null;
+        const J = JSON.parse(servedFiles.journeys), C = JSON.parse(servedFiles.checks);
+        if (!build) said.push('/status names no app file, so no record can be for its build');
+        if (!J.ranAt) said.push('the served health/journeys.json records no run');
+        /* An hour on, on a commit no record names. */
+        const NEXT = '5ca1ab1e00000000000000000000000000c0ffee';
+        const later = (iso) => new Date((Date.parse(iso || '') || Date.parse(J.ranAt)) + 3600000).toISOString();
+        const newer = (app) => ({ journeys: JSON.stringify({ ...J, ranAt: later(J.ranAt), commit: NEXT, app }),
+          checks: JSON.stringify({ ...C, commit: NEXT, app, ranAt: later(C.ranAt), recordedAt: later(C.recordedAt || C.ranAt) }) });
+        const CASES = build && J.ranAt ? [['the same run as served', servedFiles, false], ['a newer run for another build', newer('app.000000000000.js'), false], ['a newer run for this build', newer(build), true]] : [];
+        for (const [kase, files, replaces] of CASES) {
+          for (const metrics of [W1280, W390]) {
+            for (const [where, to] of replaces ? PLACES : [[null, null]]) {
+              const at = `/status at ${metrics.width}, ${kase}${where ? `, a reader ${where}` : ''}`;
+              const r = await visit(metrics, files, to);
+              if (r.why) { said.push(`${at}: ${r.why}`); continue; }
+              const { served } = r;
+              if (!/^Last recorded run /.test(words(served.sum))) { said.push(`${at}: served with no recorded run in its journeys block: ${JSON.stringify((served.sum || '').slice(0, 90))}`); continue; }
+              if (!/MYT/.test(served.sum || '')) { said.push(`${at}: served without the run's MYT time`); continue; }
+              if (!/<li class="journey-row"/.test(served.list || '')) { said.push(`${at}: served with no journey listed`); continue; }
+              if (!/<span class="proof-result"[^>]*>[^<]*<span class="proof-status"/.test(served.proofs || '')) { said.push(`${at}: served with no Live badge's last result: ${JSON.stringify(words(served.proofs).slice(0, 90))}`); continue; }
+              if (!/^property journey /.test(words(served.model))) { said.push(`${at}: served with no property journey on Property's model line: ${JSON.stringify(words(served.model).slice(0, 90))}`); continue; }
+              /* The four kinds and CI's line beside the in-browser checks (the
+                 10 Oct audit), served from the records like the rest. */
+              if (!/<li class="kind-row" id="kind-layout"/.test(served.kinds || '') || !/^Runs in your browser when the page loads — results for this (commit|build) from CI: /.test(words(served.ci))) { said.push(`${at}: served without the four kinds or CI's line: ${JSON.stringify(words(served.ci).slice(0, 90))}`); continue; }
+              const keys = ['sum', 'list', 'proofs', 'model', 'kinds', 'ci'];
+              const same = (x, when) => {
+                for (const k of keys) if (x[k] !== served[k]) said.push(`${at}, ${when}: the ${NAMES[k]} is not what was served: ${JSON.stringify(words(x[k]).slice(0, 80))}`);
+                for (const k of keys) if (!near(x[`${k}Box`], served[`${k}Box`])) said.push(`${at}, ${when}: ${k} moved from ${JSON.stringify(served[`${k}Box`])} to ${JSON.stringify(x[`${k}Box`])} (top, height)`);
+              };
+              /* The script's first draw, the records still on their way: as
+                 served, whatever they will say. Scrolled, the boxes are
+                 measured from the page's top, so they hold too. */
+              same(r.drawn, 'when the script drew it, the records still on their way');
+              if (!r.settledOk) said.push(`${at}: the page never settled with the records read`);
+              if (!r.settled.read) said.push(`${at}: the page never read the records`);
+              if (!replaces) { same(r.settled, 'once the records were read and the page settled'); continue; }
+              /* A newer run for this build: shown, with its CI results. */
+              const s = r.settled;
+              if (!words(s.sum).includes(`on ${NEXT.slice(0, 7)}`)) said.push(`${at}: the newer run for this build is not shown: the summary reads ${JSON.stringify(words(s.sum).slice(0, 90))}`);
+              if (!words(s.model).includes(NEXT.slice(0, 7))) said.push(`${at}: Property's model line is not the newer run's: ${JSON.stringify(words(s.model).slice(0, 90))}`);
+              if (s.build !== 'same') said.push(`${at}: CI's results are not said to be for the build serving the page (data-build ${JSON.stringify(s.build)}): ${JSON.stringify(words(s.kinds).slice(0, 120))}`);
+              if (s.glance !== '') said.push(`${at}: the opening card still says ${JSON.stringify((s.glance || '').slice(0, 90))}`);
+              if (!r.place) { said.push(`${at}: no words or block at the top of the window to hold`); continue; }
+              const moved = r.now == null ? null : Math.round(r.now - r.place.y);
+              if (VERBOSE) console.log(`     ${at} (scrolled to ${r.scrolled}): held ${r.place.t ? JSON.stringify(r.place.t.slice(0, 40)) : `the top of ${r.place.what}`} at ${Math.round(r.place.y)}px, moved ${moved}px; the four kinds ${JSON.stringify(r.served.kindsBox)} → ${JSON.stringify(s.kindsBox)}, the list ${JSON.stringify(r.served.listBox)} → ${JSON.stringify(s.listBox)}`);
+              if (moved === null || Math.abs(moved) > 4) said.push(`${at} (scrolled to ${r.scrolled}): ${r.place.t ? JSON.stringify(r.place.t.slice(0, 50)) : `the top of ${r.place.what}`} at ${Math.round(r.place.y)}px ${moved === null ? 'left the page' : `moved ${moved > 0 ? '+' : ''}${moved}px`} when the records were read`);
+              if (r.left) {
+                /* The words under the card's line, where they stood while the
+                   reader looked at it; then the line closed once scrolled
+                   past, the reader where they were. */
+                if (Math.abs(s.sumBox[0] - r.drawn.sumBox[0]) > 2) said.push(`${at}: the run's summary under the card's line moved from ${r.drawn.sumBox[0]} to ${s.sumBox[0]} as the line went: the card closed up under the reader`);
+                const m2 = r.left.now == null || !r.left.place ? null : Math.round(r.left.now - r.left.place.y);
+                if (VERBOSE) console.log(`     ${at}, then scrolled past the card: its line ${r.left.glance}px, ${r.left.place?.t ? JSON.stringify(r.left.place.t.slice(0, 40)) : 'nothing'} moved ${m2}px`);
+                if (r.left.glance !== 0) said.push(`${at}: scrolled past the card, its emptied line still takes ${r.left.glance}px`);
+                if (m2 === null || Math.abs(m2) > 4) said.push(`${at}: scrolled past the card, ${r.left.place?.t ? JSON.stringify(r.left.place.t.slice(0, 50)) : 'no words to hold'} ${m2 === null ? 'could not be held' : `moved ${m2 > 0 ? '+' : ''}${m2}px`} as its line closed`);
+              }
+            }
           }
-          if (!settled.read) said.push(`${at}: the page never read the record`);
         }
       } catch (e) {
         said.push(`the checks could not run: ${e.message}`);
       } finally {
+        records = null;
         await releaseAll();
         await send('Emulation.setDeviceMetricsOverride', W1280, sid);
       }
-      const what = 'the recorded journeys stand as served — /status\'s summary, its list, each Live badge\'s last result, Property\'s model line (N2d), the four kinds and CI\'s line beside the in-browser checks (10 Oct audit), and the journey line on /property, /research and /app/scanner — from the first frame, through the script\'s first draw with the records\' reads on their way, to the page settled: the same markup, where it stood, at 1280 and 390';
+      const what = 'the recorded journeys stand as served — /status\'s summary, its list, each Live badge\'s last result, Property\'s model line (N2d), the four kinds and CI\'s line beside the in-browser checks (10 Oct audit) — from the first frame, through the script\'s first draw with the records\' reads on their way, to the page settled: the same markup, where it stood, at 1280 and 390, when health-records holds the same run or a newer run for another build; a newer run for this build is shown with CI\'s results for it, the reader kept in place at the top, on the opening card and below it, and in the opened section\'s list, Live badges and CI line';
       if (said.length) { bad.push('journeys-served'); console.log(`FAIL ${what}`); said.slice(0, 30).forEach(x => console.log(`     ${x}`)); }
       else console.log(`ok   ${what}`);
     }
