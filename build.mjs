@@ -1237,7 +1237,8 @@ export function withServedRecord(r, served) {
        this one only when it is this same run, or a newer run for this build
        (its `app` is the app file the page loads); an earlier run, or another
        build's, leaves the served record standing (George's fix note, 28 Nov
-       2026; healthLatestRecord, 91-health.js). */
+       2026; healthLatestRecord, 91-health.js). CI's results follow the run
+       shown: the branch's for its commit, else these (healthLatestChecks). */
     put(/(<p class="metaline" id="health-journeys-sum"[^>]*>)[^<]*(<\/p>)/, served.sum + journeysMytSpan(served.ranAt), '#health-journeys-sum');
     put(/(<ul id="health-journeys" [^>]*\bdata-now=""[^>]*>)(<\/ul>)/, served.list, 'an empty #health-journeys marked data-now');
     /* Property's "Model:" line (N2d; statusPropertySection, 91-health.js):

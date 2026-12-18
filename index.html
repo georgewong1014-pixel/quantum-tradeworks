@@ -75460,7 +75460,8 @@ const HEALTH_JOURNEYS_FILE = 'health/journeys.json';
    same run, or a run newer than the served one whose `app` names the app
    file this page loads (reportBuild). An earlier run, or one for another
    build — in CI and on a preview, health-records usually still holds
-   production's last record — never replaces what was served. */
+   production's last record — never replaces what was served. CI's results
+   follow the run shown (healthLatestChecks, 17 Dec 2026). */
 const HEALTH_JOURNEYS_URL = `https://raw.githubusercontent.com/georgewong1014-pixel/quantum-tradeworks/health-records/${HEALTH_JOURNEYS_FILE}`;
 const HEALTH_RECORD_UNAVAILABLE = 'latest record unavailable';
 /* The one renderer of the recorded result (journeys.mjs, journeysServed):
@@ -75582,6 +75583,9 @@ const journeyNameOf = (id) => (JOURNEY_NAMES && JOURNEY_NAMES[id]) || id;
    text; a suite with no result for the commit reads "Not run for <commit>",
    never Pass. */
 const HEALTH_CHECKS_FILE = 'health/checks.json';
+/* CI's results on the branch beside the journeys' record (17 Dec 2026):
+   checks-record.yml writes them there, for the commit that record names. */
+const HEALTH_CHECKS_URL = `https://raw.githubusercontent.com/georgewong1014-pixel/quantum-tradeworks/health-records/${HEALTH_CHECKS_FILE}`;
 const checksServed = (function checksServed(checks, journeys, suites, build) {
   const REPO_URL = 'https://github.com/georgewong1014-pixel/quantum-tradeworks';
   const KINDS = [['journeys', 'Journeys', 'journeys.mjs, on the live site'], ['numbers', 'Numbers', 'known-answer and invariant suites, in CI'],
@@ -76016,24 +76020,41 @@ function healthLatestRecord(served, latest, build) {
   if (typeof build === 'string' && L.app === build && (!S || Date.parse(L.ranAt) > Date.parse(S.ranAt))) return latest;
   return served;
 }
+/* The record shown, and the branch's as read (healthLatestChecks asks
+   which of the two is shown). */
 async function healthLoadJourneys() {
   const [served, latest] = await Promise.all([healthFetchJourneys(`${BASE}/${HEALTH_JOURNEYS_FILE}`), healthFetchJourneys(HEALTH_JOURNEYS_URL)]);
-  return healthLatestRecord(served, latest, typeof reportBuild === 'function' ? reportBuild() : null);
+  return { shown: healthLatestRecord(served, latest, typeof reportBuild === 'function' ? reportBuild() : null), latest };
 }
 
 /* CI's results, read as the journeys' are: no-store, absent is none, and
    one that is not a record of CI's results is unreadable — shown as no
-   result, never guessed. */
-async function healthLoadChecks() {
+   result, never guessed. The site's own file must be served as JSON;
+   GitHub serves the branch's as text. */
+async function healthFetchChecks(url, typed) {
   try {
-    const r = await fetch(`${BASE}/${HEALTH_CHECKS_FILE}`, { cache: 'no-store' });
+    const r = await fetch(url, { cache: 'no-store' });
     if (r.status === 404) return { state: 'none' };
-    if (!r.ok || !/json/i.test(r.headers.get('content-type') || '')) return { state: 'unreadable' };
-    const doc = await r.json();
+    if (!r.ok || (typed && !/json/i.test(r.headers.get('content-type') || ''))) return { state: 'unreadable' };
+    const doc = JSON.parse(await r.text());
     return doc && doc.kind === 'quantum-tradeworks-checks' && Array.isArray(doc.suites) ? { state: 'ok', doc } : { state: 'unreadable' };
   } catch {
     return { state: 'unreadable' };
   }
+}
+/* Which CI results the page shows (17 Dec 2026): those recorded with the
+   journeys run it shows. The copy served with the page is the one
+   committed with the build — since Option A an earlier build's, for good —
+   and health-records holds CI's results for the commit its own journeys
+   record names (checks-record.yml writes them for that commit only). So
+   when the page shows the branch's run — the same run as served, or a newer
+   one for this build (healthLatestRecord) — the branch's CI results for
+   that run's commit are shown with it. Otherwise, or when they cannot be
+   read, the served ones stand, as they did: the page said "These results
+   are for an earlier build" under this build's run. */
+function healthLatestChecks(served, latest, shown, latestRun) {
+  if (!shown || shown !== latestRun || shown.state !== 'ok') return served;
+  return latest && latest.state === 'ok' && latest.doc.commit === shown.doc.commit ? latest : served;
 }
 
 /* The shape journeys.mjs writes (its resultProblem holds the same rule, and
@@ -76075,8 +76096,10 @@ function healthReadJourneys() {
   HEALTH.journeysAt = now;
   HEALTH.journeys = null;
   HEALTH.checks = null;
-  healthLoadJourneys().then(r => { HEALTH.journeys = r; healthPaint(); journeyLinesPaint(); proofSlotsPaint(); statusModelPaint(); kindsPaint(); });
-  healthLoadChecks().then(r => { HEALTH.checks = r; kindsPaint(); });
+  const journeys = healthLoadJourneys();
+  const checks = Promise.all([healthFetchChecks(`${BASE}/${HEALTH_CHECKS_FILE}`, true), healthFetchChecks(HEALTH_CHECKS_URL, false)]);
+  journeys.then(({ shown }) => { HEALTH.journeys = shown; healthPaint(); journeyLinesPaint(); proofSlotsPaint(); statusModelPaint(); kindsPaint(); });
+  Promise.all([journeys, checks]).then(([{ shown, latest }, [served, branch]]) => { HEALTH.checks = healthLatestChecks(served, branch, shown, latest); kindsPaint(); });
 }
 
 /* ---- drawing ---- */
@@ -76374,17 +76397,69 @@ const ciNode = () => keptOrDrawn(el('p', { class: 'metaline', id: 'health-ci', '
 /* Above the last run, on the page's opening card (QT-D23-01): empty while the
    results are for the build serving the page; "Not run yet on the version of the site you are using"
    while they are an earlier build's, so that run does not answer for this one. */
-const glanceBuildNode = () => keptOrDrawn(el('p', { class: 'metaline status-build-glance', id: 'health-glance-build', 'data-now': '' }), '#health-glance-build', 'glance');
+/* Drawn again — the filings landing redraw the page — an emptied line still
+   holding its place, or one still saying something on screen, keeps that
+   place in the new page as glancePaint keeps it (below). */
+const glanceBuildNode = () => {
+  const was = document.querySelector('#views #health-glance-build');
+  const n = keptOrDrawn(el('p', { class: 'metaline status-build-glance', id: 'health-glance-build', 'data-now': '' }), '#health-glance-build', 'glance');
+  if (was && !n.innerHTML && typeof IntersectionObserver === 'function') {
+    const r = was.getBoundingClientRect();
+    const held = !!was.style.minHeight, shown = r.height > 0 && r.bottom > 0 && r.top < innerHeight && !!was.textContent.trim();
+    if (held || shown) {
+      n.style.marginTop = held ? was.style.marginTop : getComputedStyle(was).marginTop;
+      n.style.minHeight = held ? was.style.minHeight : `${r.height}px`;
+      requestAnimationFrame(() => glanceHold(n));
+    }
+  }
+  return n;
+};
 function kindsPaint() {
   const out = checksDrawn();
   if (!out) return;
   const place = notePlace();
   try {
-    for (const [sel, part] of [['#health-kinds', 'kinds'], ['#health-ci', 'ci'], ['#health-glance-build', 'glance']]) {
+    for (const [sel, part] of [['#health-kinds', 'kinds'], ['#health-ci', 'ci']]) {
       const n = document.querySelector(`#views ${sel}`);
       if (n && n.innerHTML !== out[part]) n.innerHTML = out[part];
     }
+    const g = document.querySelector('#views #health-glance-build');
+    if (g) glancePaint(g, out.glance);
   } finally { keepPlace(place); }
+}
+/* THE OPENING CARD'S LINE GOES WITHOUT MOVING THE READER (17 Dec 2026).
+   Since Option A the page is served with an earlier build's CI results, so
+   the card's "Not run yet on the version of the site you are using" is
+   served on every visit, and the records read for this build take it away.
+   Taken away on screen, the card closed up under a reader looking at it:
+   the words below moved 53px at 1280, a layout shift of 0.057. So while it
+   is on screen it keeps its place, empty, and closes once it is off screen,
+   the reader's place kept (notePlace). The margin is kept with it: an empty
+   line has none (styles.css). */
+function glancePaint(n, html) {
+  if (n.innerHTML === html) return;
+  const r = n.getBoundingClientRect();
+  const shown = r.height > 0 && r.bottom > 0 && r.top < innerHeight;
+  if (html || !shown || typeof IntersectionObserver !== 'function') {
+    n.style.minHeight = n.style.marginTop = '';
+    n.innerHTML = html;
+    return;
+  }
+  n.style.marginTop = getComputedStyle(n).marginTop;
+  n.style.minHeight = `${r.height}px`;
+  n.innerHTML = html;
+  glanceHold(n);
+}
+/* An emptied line holding its place: given back once it is off screen. */
+function glanceHold(n) {
+  const io = new IntersectionObserver((seen) => {
+    if (!n.isConnected || n.innerHTML) { io.disconnect(); return; }
+    if (seen.some(e => e.isIntersecting)) return;
+    io.disconnect();
+    const place = notePlace();
+    try { n.style.minHeight = n.style.marginTop = ''; } finally { keepPlace(place); }
+  });
+  io.observe(n);
 }
 
 function statusPropertySection() {

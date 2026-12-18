@@ -11406,6 +11406,35 @@ try {
     else ok('/status says whether its CI results are for the build serving it: "…for the build serving this page (' + b + ')", "…for an earlier build (app.…, CI on <commit>); this build’s checks are not recorded yet", and "It is not known which build these results ran on" for a record that names none — a failed suite stays Fail for the same build and an unnamed one; an earlier build\'s is "Not run" for this one, and the opening card says "Not run yet on the version of the site you are using"');
   }
 
+  /* WHICH CI RESULTS /status SHOWS (17 Dec 2026; healthLatestChecks,
+     91-health.js): those recorded with the journeys run it shows. With the
+     branch's run shown, the branch's CI results for that run's commit; with
+     the served run shown, or the branch's results unread, none, or for
+     another commit, the served ones — the page's own function, on plain
+     values. */
+  {
+    const r = await evaluate(`(() => {
+      const A = '9959094aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', B = '3c7bbd0bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
+      const run = (commit) => ({ state: 'ok', doc: { kind: 'quantum-tradeworks-journeys', ranAt: '2026-12-17T01:04:37Z', commit, journeys: [] } });
+      const ci = (commit) => ({ state: 'ok', doc: { kind: 'quantum-tradeworks-checks', commit, suites: [] } });
+      const served = ci(A), branch = ci(B), branchRun = run(B), servedRun = run(A), gone = { state: 'unavailable' };
+      const pick = (s, l, shown, latest) => { const x = healthLatestChecks(s, l, shown, latest); return x === s ? 'served' : x === l ? 'branch' : 'other'; };
+      return {
+        'the branch\\'s run shown': pick(served, branch, branchRun, branchRun),
+        'the branch\\'s CI results for another commit': pick(served, ci('ffffffffffffffffffffffffffffffffffffffff'), branchRun, branchRun),
+        'the branch\\'s CI results unreadable': pick(served, { state: 'unreadable' }, branchRun, branchRun),
+        'no CI results on the branch': pick(served, { state: 'none' }, branchRun, branchRun),
+        'the served run shown': pick(served, branch, servedRun, branchRun),
+        'the branch not read': pick(served, branch, gone, gone),
+      };
+    })()`);
+    const want = { 'the branch\'s run shown': 'branch', 'the branch\'s CI results for another commit': 'served', 'the branch\'s CI results unreadable': 'served',
+      'no CI results on the branch': 'served', 'the served run shown': 'served', 'the branch not read': 'served' };
+    const off = Object.keys(want).filter(k => r?.[k] !== want[k]).map(k => `${k}: ${r?.[k]}, not ${want[k]}`);
+    if (off.length) fail('/status shows the CI results recorded with the journeys run it shows (healthLatestChecks)', off);
+    else ok('/status shows the CI results recorded with the journeys run it shows: the health-records branch\'s for its run\'s commit; the served ones when the served run stands, or the branch\'s are unread, absent or for another commit');
+  }
+
   /* THE CORRECTION-CASE JOURNEY, END TO END (QT-D17-01): report a wrong figure
      from a page, see what is recorded with it (the page, the model version, the
      data date), keep it in this browser, reload and reopen it from /corrections,
