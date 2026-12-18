@@ -1,6 +1,6 @@
 Internal research method notes. Not financial, investment or property advice.
 Status: draft from repo, 27 Nov 2026; re-checked 16 Dec 2026
-Last checked against code: 91db754b1
+Last checked against code: 3c7bbd0a7
 
 # Workflows
 
@@ -41,7 +41,7 @@ flowchart TD
 | A10 | Steps A6 to A9 complete | script in the browser | all of the above | company page tabs; screener pass and fail lists with reasons | `src/js/45-views-research.js`, `src/js/40-views-discover.js` |
 | A11 | The reader presses save | person | a run | a saved run with `buildStamp` (model, data hashes, as-of, illustrative flag); reopened later with "Model moved" or "Data moved" if either changed | browser storage; `src/js/15-derivation.js` |
 | A12 | The reader opens the report route and prints | person | company, optionally `?run=<id>` | a printable page; PDF is the browser's print dialog | `/company/:id/report`, `src/js/47-report.js` |
-| A13 | The reader sees an error | person | text of the report | a draft case `QT-YYYYMMDD-NNN-xxxx` in the browser; with a store configured, a receipt `QTR-<n>` after the store holds it | footer drawer (`src/js/65-learn.js`), `api/report.mjs`, `docs/report-submission.md` |
+| A13 | The reader sees an error | person | text of the report | a draft case `QT-YYYYMMDD-NNN-xxxx` in the browser, which the reader copies or opens in their own email program and sends; nothing is sent from the page | footer drawer (`src/js/65-learn.js`), `docs/report-submission.md` |
 | A14 | A report is triaged | person | the report | a dated row on `/corrections` in the next release, then a fix in source, then A2 or A3 again | `src/js/65-learn.js` corrections log; `docs/launch-readiness/operator-runbook.md` section 3 |
 
 ## (b) Scanner: data, filters and scoring, results, review
@@ -109,9 +109,9 @@ flowchart TD
 | C5 | The reader answers | person | yes, no or not sure for each question | settled, adverse or open per question; on the new-development route, also the show-unit questions ticked once found out, which nothing in the model reads | `SARAWAK_CHECKS` (`src/js/70-property.js:1796`); `ND_CHECKS` (`src/js/70-property.js:871`) |
 | C6 | After C4 and C5 | script in the browser | model and checklist | grade A, B, C, D or U, six pillar scores, coverage, named gates, with who can resolve each | `propertyGrade` (`src/js/75-property-grade.js:338`) |
 | C7 | The reader moves sliders | person edits, script recomputes | up to three columns | the same model on each column; nothing ranked; nothing saved until a commit | `/property`, `src/js/82-property-lab.js` |
-| C8 | Save | person | the deal | a saved property with `buildStamp('property')`, including the fee rulebook version | browser storage; `src/js/15-derivation.js:78` |
+| C8 | Save | person | the deal | a saved property with `buildStamp('property')`, including the fee rulebook version; Save asks first when another tab has saved the same property since it was opened here (`src/js/71-property-models.js`) | browser storage; `src/js/15-derivation.js:78` |
 | C9 | The reader exports | person | a saved property | a printable client proposal or report (browser print); the Lab's export needs a saved property | `/property/models/:property/proposal`, `src/js/72-property-proposal.js` |
 | C10 | A saved property is reopened | script in the browser | the stamp and the current build | "Current", "Fee rulebook moved", "Data moved" or "Fee rulebook and data moved" | `propertyStampDiff` (`src/js/15-derivation.js:149`) |
 | C11 | Budget or gazette change; the rulebook's `nextReviewDue` is 2026-12-15 and its `reviewOwner` is null (reviewer: UNKNOWN - George to confirm [Q1]) | person | the cited official texts | a decision to change a line or not | `FEE_TABLE` (`src/js/70-property.js:1923`) |
-| C12 | After C11 | person | the new rule | a new line value, `version` bumped, `checkedOn` and a `changelog` entry; a changelog row with `amounts: true` needs a matching row in the corrections log | `src/js/70-property.js`, `src/js/65-learn.js`; `model-test.mjs` pins version 1.5.0 (lines 8712 and 8772), so a bump needs that pin updated (see also the comment above `FEE_TABLE.changelog`) |
+| C12 | After C11 | person | the new rule | a new line value, `version` bumped, `checkedOn` and a `changelog` entry; a changelog row with `amounts: true` needs a matching row in the corrections log | `src/js/70-property.js`, `src/js/65-learn.js`; `model-test.mjs` pins version 1.5.0 (lines 8881 and 8941), so a bump needs that pin updated (see also the comment above `FEE_TABLE.changelog`) |
 | C13 | A push to a branch or `main` | script (GitHub Actions on push; Vercel Git integration) | the commit | CI suites, then production serves it; saved properties then read "Fee rulebook moved" | `.github/workflows/checks.yml`, `vercel.json` |

@@ -1,6 +1,6 @@
 Internal research method notes. Not financial, investment or property advice.
 Status: draft from repo, 27 Nov 2026; re-checked 16 Dec 2026
-Last checked against code: 91db754b1
+Last checked against code: 3c7bbd0a7
 
 # Open questions
 

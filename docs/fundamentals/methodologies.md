@@ -1,6 +1,6 @@
 Internal research method notes. Not financial, investment or property advice.
 Status: draft from repo, 27 Nov 2026; re-checked 16 Dec 2026
-Last checked against code: 91db754b1
+Last checked against code: 3c7bbd0a7
 
 # Methodologies
 
@@ -27,7 +27,7 @@ In plain words: nothing is stored as a ratio. Every measure is computed from the
 Examples, each in `src/js/13-metrics.js` (`formula:` strings; lines 96 to 323):
 
 ```text
-ROIC          = EBIT x (1 - tax rate) / (equity + debt - cash)        TAX: US 0.21, MY 0.24 (15-derivation.js:599)
+ROIC          = EBIT x (1 - tax rate) / (equity + debt - cash)        TAX: US 0.21, MY 0.24 (15-derivation.js:608)
 Op. margin    = EBIT / revenue
 FCF           = operating cash flow - capex
 FCF margin    = (operating cash flow - capex) / revenue
@@ -46,10 +46,10 @@ Data completeness is the share of the counted measures that could be computed (`
 In plain words: each input is mapped linearly between a low and a high anchor to 0 to 100 (reversed where lower is better), then the inputs are averaged by weight over the inputs that could be computed; the coverage of weight tested is reported with the score.
 
 ```text
-anchor(v, lo, hi, invert) = clamp((v - lo) / (hi - lo), 0, 1) x 100      (15-derivation.js:1095)
-pillar score = round( sum(score_i x w_i) / sum(w_i of inputs held) )     (scorePillar, line 1351)
+anchor(v, lo, hi, invert) = clamp((v - lo) / (hi - lo), 0, 1) x 100      (15-derivation.js:1104)
+pillar score = round( sum(score_i x w_i) / sum(w_i of inputs held) )     (scorePillar, line 1360)
 ```
-Weights and anchors are in `PILLARS` (line 1251) and `VALUE_PILLAR` (line 1337). General business type:
+Weights and anchors are in `PILLARS` (line 1260) and `VALUE_PILLAR` (line 1346). General business type:
 
 | Pillar | Inputs (weight; low to high anchor) |
 |---|---|
@@ -71,18 +71,18 @@ balance sheet and risk (the Financial Strength score)      15
 catalysts and change                                       10   (no data held: untested)
 macro and sector context                                   10   (no data held: untested)
 composite = round( sum(score x w over tested) / tested weight )
-classified only if data completeness >= 70%   (researchComposite, 15-derivation.js:1172)
+classified only if data completeness >= 70%   (researchComposite, 15-derivation.js:1181)
 ```
-Bands (`COMPOSITE_BANDS`, line 1165): 85 and above "Research criteria strongly met"; 70 "Several criteria met"; 55 "Mixed research case"; below 55 "Research criteria not met". The governance hard gate is always `manual_review` because no governance data is held. Moat is declared "not scored" (`SCORECARD_COVERAGE`, line 1222).
+Bands (`COMPOSITE_BANDS`, line 1174): 85 and above "Research criteria strongly met"; 70 "Several criteria met"; 55 "Mixed research case"; below 55 "Research criteria not met". The governance hard gate is always `manual_review` because no governance data is held. Moat is declared "not scored" (`SCORECARD_COVERAGE`, line 1231).
 
 ### 2.4 Risk flags and risk grade
 In plain words: flags are computed from the statements; each severity has a weight; the grade is the clamped sum. Rules include net debt above 3.5 times EBIT (serious), bank impaired loans above 2.0% (warning), earnings variability above 35 points (warning), revenue drawdown above 20% (warning), share count growing more than 1.5% a year (warning), dividends above 100% of FCF (serious), negative FCF (serious), REIT gearing above 40% (warning), PN17 status (critical, from the illustrative set's own flag).
 
 ```text
-weights: critical 40, serious 22, warning 11, good -10      (riskGrade, 15-derivation.js:1408)
+weights: critical 40, serious 22, warning 11, good -10      (riskGrade, 15-derivation.js:1417)
 raw = clamp(sum of weights, 0, 100); High if raw >= 45; Medium if >= 22; else Low
 ```
-Source for the flags: `riskFlags`, `src/js/15-derivation.js` (above line 1408). Basis for the thresholds: UNKNOWN - George to confirm [Q11].
+Source for the flags: `riskFlags`, `src/js/15-derivation.js` (above line 1417). Basis for the thresholds: UNKNOWN - George to confirm [Q11].
 
 ### 2.5 Valuation model router
 In plain words: the business type picks a model pack; the pack's default assumptions come from the company's own history and are shown as editable inputs; the studio recomputes the range, sensitivity grid and driver ranking on every change; bear and bull cases shift published drivers.
