@@ -1586,7 +1586,7 @@
       ]
     },
     {
-      "source": "/assets/app.64258a9218d2.css",
+      "source": "/assets/app.f39697c25934.css",
       "headers": [
         {
           "key": "Cache-Control",
@@ -1620,7 +1620,7 @@
       ]
     },
     {
-      "source": "/((?!data/|vendor/|assets/app\\.eaee8ed2f590\\.js$|assets/app\\.64258a9218d2\\.css$).*)",
+      "source": "/((?!data/|vendor/|assets/app\\.eaee8ed2f590\\.js$|assets/app\\.f39697c25934\\.css$).*)",
       "headers": [
         {
           "key": "Cache-Control",
