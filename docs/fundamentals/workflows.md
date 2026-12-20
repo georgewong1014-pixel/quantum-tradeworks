@@ -42,7 +42,7 @@ flowchart TD
 | A11 | The reader presses save | person | a run | a saved run with `buildStamp` (model, data hashes, as-of, illustrative flag); reopened later with "Model moved" or "Data moved" if either changed | browser storage; `src/js/15-derivation.js` |
 | A12 | The reader opens the report route and prints | person | company, optionally `?run=<id>` | a printable page; PDF is the browser's print dialog | `/company/:id/report`, `src/js/47-report.js` |
 | A13 | The reader sees an error | person | text of the report | a draft case `QT-YYYYMMDD-NNN-xxxx` in the browser, which the reader copies or opens in their own email program and sends; nothing is sent from the page | footer drawer (`src/js/65-learn.js`), `docs/report-submission.md` |
-| A14 | A report is triaged | person | the report | a dated row on `/corrections` in the next release, then a fix in source, then A2 or A3 again | `src/js/65-learn.js` corrections log; `docs/launch-readiness/operator-runbook.md` section 3 |
+| A14 | A report is triaged | person | the report | a dated row on `/corrections` in the next release, then a fix in source, then A2 or A3 again | `src/js/65-learn.js` corrections log; the operator runbook, section 3 (kept outside this repository since 20 Dec 2026) |
 
 ## (b) Scanner: data, filters and scoring, results, review
 

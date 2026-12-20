@@ -2490,19 +2490,33 @@ export function vercelIgnore(text) {
   }
   return { paths, refused };
 }
+/* THE REPOSITORY'S OWN DOCUMENTS (the owner, 20 Dec 2026): every file under
+   docs/ and ops/, and every .md beside the code. Vercel serves any file it is
+   given, so a plan or a runbook committed here was a public page at its own
+   address. Each must be named in .vercelignore. The licence texts under data/
+   are not among them: they go out with what they license. */
+const DOC_FOLDERS = ['docs', 'ops'], CODE_FOLDERS = ['', 'api', 'health', 'ingest', 'qtti', 'renders', 'scanner', 'scripts', 'src'];
+function ownDocuments() {
+  const list = (rel) => (existsSync(join(ROOT, rel)) ? readdirSync(join(ROOT, rel), { withFileTypes: true }) : []);
+  const walk = (rel) => list(rel).flatMap(d => (d.isDirectory() ? walk(`${rel}/${d.name}`) : [`/${rel}/${d.name}`]));
+  return [...DOC_FOLDERS.flatMap(walk), ...CODE_FOLDERS.flatMap(f => list(f).filter(d => d.isFile() && /\.md$/i.test(d.name)).map(d => `${f ? `/${f}` : ''}/${d.name}`))].sort();
+}
 function servingProblems({ rewrites, plan, vercel }) {
   const out = [];
   /* 3. The site root (plan item 1.2, HOME): / is rewritten to the home page;
      index.html, the app inline, is kept off the host by .vercelignore (a
-     file is served before any rewrite, so it would answer / itself), and
-     nothing else is; /index.html is a 308 to /. */
+     file is served before any rewrite, so it would answer / itself);
+     /index.html is a 308 to /. */
   {
     const ign = vercelIgnore(existsSync(join(ROOT, '.vercelignore')) ? readFileSync(join(ROOT, '.vercelignore'), 'utf8') : '');
     if (!ign.paths.has('/index.html')) out.push(`.vercelignore does not drop /index.html: Vercel serves a file before any rewrite, so / would be index.html, the app inline, and not ${HOME}`);
     /* And the NAPIC extract whole (plan item 1.6, NAPIC_SOURCE): the source
        of the division files, never served itself. */
     if (!ign.paths.has(`/${NAPIC_SOURCE}`)) out.push(`.vercelignore does not drop /${NAPIC_SOURCE}: every NAPIC benchmark would be one download, which its licence note says stays disabled until JPPH confirms redistribution rights`);
-    for (const p of ign.paths) if (p !== '/index.html' && p !== `/${NAPIC_SOURCE}`) out.push(`.vercelignore drops ${p}, and only /index.html and /${NAPIC_SOURCE} are kept off the host`);
+    /* And the repository's own documents, each by name. */
+    const docs = ownDocuments();
+    for (const d of docs) if (!ign.paths.has(d)) out.push(`.vercelignore does not drop ${d}: it would be served to anyone at that address`);
+    for (const p of ign.paths) if (p !== '/index.html' && p !== `/${NAPIC_SOURCE}` && !docs.includes(p)) out.push(`.vercelignore drops ${p}, and only /index.html, /${NAPIC_SOURCE} and the repository's own documents are kept off the host`);
     for (const l of ign.refused) out.push(`.vercelignore says "${l}", which neither this check nor serve.mjs reads — only literal paths from the root`);
     const root = rewrites.filter(r => r.source === '/');
     if (root.length !== 1 || root[0].destination !== `/${HOME}`) out.push(`vercel.json rewrites / to ${root.map(r => r.destination).join(', ') || 'nothing'}, not /${HOME}`);

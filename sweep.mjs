@@ -3013,7 +3013,7 @@ for (const route of ROUTES) {
    price"; it holds "Free now" and "Not on sale"; and the comparison still has
    its rows ("Editable valuation assumptions" among them) and the per-report
    table its three reports. Fails before the change: the cards carried
-   RM0, RM29 and "from RM19", the table a "Proposed price" column. */
+   three prices, the table a "Proposed price" column. */
 {
   const p = [];
   const ev = async (expression) => (await send('Runtime.evaluate', { returnByValue: true, awaitPromise: true, expression }, sessionId)).result?.result?.value;

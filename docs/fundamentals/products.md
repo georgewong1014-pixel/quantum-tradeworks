@@ -55,7 +55,7 @@ Routes come from the `ROUTES`, `PRODUCTS` and `PRODUCT_TABS` tables in `src/js/3
 - Report a data error or Send feedback (footer of every page and `/contact`): opens a form, records a draft in the browser with a case id of the shape `QT-YYYYMMDD-NNN-xxxx`; the reader then copies it, or opens it in their own email program, and sends it to the published address. Nothing is sent from the page: submitting from it is off by the owner's decision of 18 Nov 2026 (`LAUNCH.reportSubmit`, `src/js/15-derivation.js:460`; `docs/report-submission.md`; drawer code in `src/js/65-learn.js` near lines 1313 and 1431). The submit-and-receipt steps (`api/report.mjs`, receipt `QTR-<n>`) are kept in source and tested on a local server only.
 - What the email carries: the case id in the subject, and in the body only the text as reviewed in the box. That text names the page by its path without the query string, so no deal figure from the address is carried (`docs/report-submission.md`, "What the visitor sees").
 - Corrections log: `/corrections` (tab `trust` of `learn`): the visitor's own cases from this browser plus the published log of model and rulebook changes (`State.corrections`, `src/js/65-learn.js:829`).
-- Whether a report store is configured on the live site: UNKNOWN - George to confirm [Q10]. While submitting is off, the page does not ask. `docs/launch-readiness/operator-runbook.md` describes both states.
+- Whether a report store is configured on the live site: UNKNOWN - George to confirm [Q10]. While submitting is off, the page does not ask. The operator runbook, kept outside this repository since 20 Dec 2026, describes both states.
 - Print and share of a company report: see section 1.
 
 ## 6. The /status checks

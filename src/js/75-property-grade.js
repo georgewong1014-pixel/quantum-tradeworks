@@ -5335,7 +5335,7 @@ VIEWS.property = () => {
        the price and rental range for this project" would be selling a section
        that cannot be produced.
        Nor may it read as a sale: nothing is on sale (the launch audit, 29
-       Sep 2026). It read "Full investor report — RM49 … Bought per report"
+       Sep 2026). It read "Full investor report", a price and "Bought per report"
        over a button "Unlock this report", in the card whose own line says
        "nothing can be bought" — a price, a purchase and its denial side by
        side. It now says what the pricing page says — a proposed price, not
@@ -5349,10 +5349,9 @@ VIEWS.property = () => {
        to the same things). */
     /* A PLAIN CARD, NO PLAN, NO PRICE (the owner, 27 Oct 2026). Nothing is on
        sale, and a working tool names no plan, shows no price and sends no one
-       to /pricing: it was "Full investor report — proposed at RM49" with a plan
+       to /pricing: it was a full investor report at a proposed price, with a plan
        chip and "See plans". The report works in this browser now, so the card
-       says what it holds and offers to show it; the proposed price stays on
-       /pricing, marked not on sale. */
+       says what it holds and offers to show it. */
     const offer = el('div', { class: 'card ls-section' });
     offer.append(el('div', { class: 'row row-wrap', style: 'gap:8px;margin-bottom:6px' }, el('h3', { class: 'h-card' }, 'Investor report')));
     offer.append(el('p', { class: 'body', style: 'font-size:var(--ls-support);margin-bottom:var(--sm)' },
