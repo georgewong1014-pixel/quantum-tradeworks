@@ -493,6 +493,20 @@ const HOME_PAGE = read(HOME);
     'the NAPIC extract is served beyond one division a file', 'data');
 }
 
+/* 6c. THE REPOSITORY'S OWN DOCUMENTS ARE NOT SERVED (the owner, 20 Dec 2026).
+      Plans, checklists and runbooks under docs/ answered 200 to anyone with
+      the address. Each one .vercelignore names is a 404 (build.mjs --check
+      holds that it names them all); /index.html and the NAPIC extract, its
+      two other entries, have their own checks above. Locally serve.mjs
+      applies the file as Vercel does; --url shows that Vercel does. */
+{
+  const p = [];
+  const own = read('.vercelignore').split('\n').map(l => l.trim()).filter(l => /^\/(docs|ops)\/|\.md$/i.test(l) && !l.startsWith('#'));
+  for (const r of (await getAll(own)).values()) if (r.status !== 404) p.push(`${r.path}: ${described(r)}, not 404`);
+  if (own.length < 10) p.push(`.vercelignore names ${own.length} of the repository's documents`);
+  judge(p, `the repository's own documents are not served: ${own.length} addresses, each a 404`, 'a document of the repository is served');
+}
+
 /* 7. The sitemap names only canonical addresses, each served its own page. */
 {
   const locs = [...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1].trim());

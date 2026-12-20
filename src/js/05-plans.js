@@ -7,7 +7,7 @@
    ========================================================================== */
 const PLANS = {
   free: {
-    id:'free', name:'Free', tagline:'Acquisition and trust', priceMo:0, priceYr:0,
+    id:'free', name:'Free', tagline:'Acquisition and trust', paid:false,
     blurb:'A complete small success: research a handful of companies properly, track one list and one portfolio, and model a property by hand.',
     limits:{ reportsPerMonth:5, watchlists:1, watchlistStocks:25, portfolios:1, holdings:10,
              compare:2, screenerFields:8, percentileMode:false, savedScreens:1,
@@ -15,8 +15,7 @@ const PLANS = {
              propertyCalculator:true, propertyReports:0, crossAsset:false, priceDelayMin:15 },
   },
   pro: {
-    id:'pro', name:'Equities Research', tagline:'The recurring research subscription', priceMo:29, priceYr:299,
-    founding:199, foundingSeats:500, foundingName:'Founding Research',
+    id:'pro', name:'Equities Research', tagline:'The recurring research subscription', paid:true,
     /* "Unlimited company research" was true about the report limit and false
        about everything a reader would take from it. Unlimited access to a
        universe of this size is a statement about a cap, not about breadth, and
@@ -33,14 +32,14 @@ const PLANS = {
     /* Not launched. Kept in the registry so the entitlement map stays complete
        and a later launch is a flag change rather than a rebuild, but never
        offered — a tier a user cannot obtain must not appear purchasable. The
-       plans page shows it marked not on sale, at a proposed price, and its
+       plans page shows it marked not on sale, and its
        button previews the entitlements in this browser as every card's
        button does (VIEWS.plans, 90-area-screen.js) — since the launch audit
        no plan is on sale, so every paid tier is a proposal and a preview.
        Whether that preview should be reachable at all is an open product
        decision. */
     id:'all', name:'All-Access', launched:false,
-    tagline:'Cross-asset — not launched. Introduce only after both products show demand', priceMo:79, priceYr:699,
+    tagline:'Cross-asset — not launched. Introduce only after both products show demand', paid:true,
     blurb:'Everything in Equities Research, plus the property portfolio, two standard property reports a month, and the consolidated net-worth view.',
     limits:{ reportsPerMonth:Infinity, watchlists:20, watchlistStocks:100, portfolios:20, holdings:100,
              compare:5, screenerFields:Infinity, percentileMode:true, savedScreens:50,
@@ -48,15 +47,11 @@ const PLANS = {
              propertyCalculator:true, propertyReports:2, crossAsset:true, priceDelayMin:0 },
   },
 };
-const PROPERTY_REPORT_PRICE = { basic:19, full:49, verified:89 };
 
-/* These figures are kept for a launch and rendered nowhere public until a plan is on sale (the owner, 27 Oct 2026).
-   PLANS and PROPERTY_REPORT_PRICE are the pricing surface: the plans page
-   and every offer read them. A second table, PRICING, held the same prices
-   as sales lines — "Limited to 500 members. Renews at RM299 a year." — and
-   nothing read it; with no plan on sale (launch audit, 29 Sep 2026) a
-   renewal line waiting to be surfaced was a purchase claim in waiting, so it
-   is gone rather than kept in step. */
+/* PLANS HOLDS NO PRICE (the owner, 20 Dec 2026). `paid` says which side of
+   the boundary a plan is on and is all the plans page reads. This file is
+   public, as source and in the shipped script, so a figure goes in it when a
+   plan can be bought and not before (equity-test, the All-Access check). */
 
 const State = {
   view: 'home',

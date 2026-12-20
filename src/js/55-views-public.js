@@ -2182,14 +2182,13 @@ VIEWS.about = () => trustPage('About',
       ['No operating company has been registered for this product yet, so there is no company number, no registered address and no regulated status to state. This page will carry them once there are.',
        operatorLine() || tp('The operating entity and its registered address are not published yet.')], true],
     ['The people responsible',
-      'No responsible persons are published beyond the creator named above. Naming a team before there is a registered entity behind it would be a claim without anything standing behind it.', true],
+      'No responsible persons are published beyond the creator named above.', true],
     /* It said the product "does not carry on any regulated activity". That
-       is the conclusion a Malaysian securities-law opinion would give, and
-       the launch audit's first blocker is that no such opinion exists yet —
-       the page asserted the answer to the question still open. What is true
-       is what the product is built to do and that the opinion is pending. */
+       is the conclusion a Malaysian securities-law opinion would give, and the
+       page asserted it without one. What is true is what the product is built
+       to do and that no opinion has confirmed it, so both stay said. */
     ['Regulatory position',
-      'This product is not licensed by the Securities Commission Malaysia. It is built to publish research and calculators and to give no personal recommendation. Whether that keeps it outside the activities the Capital Markets and Services Act 2007 regulates has not yet been confirmed by a legal opinion, and one is required before a public launch.'],
+      'This product is not licensed by the Securities Commission Malaysia. It is built to publish research and calculators and to give no personal recommendation. Whether that keeps it outside the activities the Capital Markets and Services Act 2007 regulates has not been confirmed by a legal opinion.'],
     ['Conflicts of interest',
       /* The related-brand disclosure (the owner's decision of 24 Nov 2026,
          wording approved 27 Nov): examples from the founder's other

@@ -1321,7 +1321,7 @@ VIEWS.status = () => {
   foot.append(cardHead('Why a gate is named rather than hidden',
     'A capability that quietly vanishes is indistinguishable from one that never worked.'));
   foot.append(el('p', { class: 'body', style: 'font-size:13px' },
-    'Three things here are blocked by something no amount of engineering resolves: the Malaysian financial statements need a data licence, the paid tiers need a registered operating entity, and advice mode needs Securities Commission authorisation. Naming them is more useful than a progress bar, because it tells a reader which of these is a matter of time and which is a matter of decision.'));
+    'Malaysian financial statements, paid plans and personal advice are not available.'));
   wrap.append(foot);
 
   wrap.append(statusFold('status-record', 'Check record', 'Journey steps, the suites run on each commit, and the checks your browser runs when the page opens', [health]));
@@ -1539,9 +1539,9 @@ function scopeCard() {
 }
 
 /* PRICING AS THREE CONCEPT CARDS AND ONE CLOSED "COMPARE DETAILS" (N8, the
-   5 Oct audit; the owner's decision D21 — presentation only: every price,
-   plan, limit and line is the registry's as it was, PLANS and
-   PROPERTY_REPORT_PRICE, 05-plans.js). The page was 1,002 visible words:
+   5 Oct audit; the owner's decision D21 — presentation only: every plan,
+   limit and line is the registry's as it was, PLANS, 05-plans.js). The page
+   was 1,002 visible words:
    three cards of fourteen rows each and a button apiece, the coverage line
    twice, the per-report table and two cards of policy. Now, before the
    cards and unchanged: the heading, "Nothing on this page can be bought."
@@ -1549,18 +1549,15 @@ function scopeCard() {
    a name, a price, "Not on sale" or "Nothing to buy" and one line, with no
    button and no link in any of them — and one <details>, closed, that
    holds the comparison (one table in place of three lists), All-Access
-   marked not launched, the per-report table with its RM89 line as it
-   reads today, the coverage and price-data lines once each, and the
+   marked not launched, the per-report table, the coverage and price-data lines once each, and the
    preview controls. Pricing stays in the header. */
 
 /* NO PRICE IS SHOWN HERE ANY MORE (the owner, 27 Oct 2026). Prices appear
    only for a product that can actually be bought through a priced purchase
    flow, and nothing can be. So this page shows the boundary alone — what is
    free now and what each paid plan would add — with no figure and no wording
-   that reads as a purchase. PLANS.priceMo / priceYr / founding and
-   PROPERTY_REPORT_PRICE stay in 05-plans.js for a launch and are rendered
-   nowhere public; the line above about the RM89 and the prices is the
-   history of what this page was. The nav says "Plans" for the same reason;
+   that reads as a purchase. Nor does the code hold one (20 Dec 2026,
+   05-plans.js). The nav says "Plans" for the same reason;
    the path is still /pricing. */
 let plansCompareOpen = false;
 const PLAN_CARDS = [
@@ -1624,7 +1621,7 @@ VIEWS.plans = () => {
   body.append(el('p', { class: 'caption' }, 'Equity research is proposed as a subscription because it is used every week. Property research is episodic — most people buy a home every several years, not every month — so it is proposed as a fee per report.'));
   const PL = Object.values(PLANS);
   const head = (pl) => {
-    const paid = !!pl.priceMo;
+    const paid = pl.paid;
     return el('th', { scope: 'col' }, [el('span', { class: 'plan-col-name' }, pl.name),
       paid ? el('span', { class: 'plan-col-price' }, 'Not on sale') : null]);
   };
@@ -1662,7 +1659,7 @@ VIEWS.plans = () => {
   body.append(el('p', { class: 'metaline' }, 'Price data is not available on any plan — no market-data licence is in place. The last row says what each plan would carry once one is.'));
   body.append(el('p', { class: 'metaline' }, `All-Access has not launched and cannot be bought: ${PLANS.all.blurb}`));
 
-  /* The per-report table, with no price column (the owner, 27 Oct 2026; it was the per-report prices, the RM89 line, D11(d)). Headed
+  /* The per-report table, with no price column (the owner, 27 Oct 2026; it was the per-report prices, D11(d)). Headed
      by what the cards above call them, "Property reports" — "Property Deal
      Check" named a product nowhere else sold (the Day-10 pre-audit, CL-09). */
   body.append(el('h3', { class: 'h-card plan-sub' }, 'Property reports — what each would include'));
@@ -1683,7 +1680,7 @@ VIEWS.plans = () => {
   body.append(el('h3', { class: 'h-card plan-sub' }, 'Preview a plan in this browser'));
   body.append(el('p', { class: 'caption' }, 'A preview turns a plan’s features on in this browser only, so both sides of the free-to-paid boundary can be inspected. The choice is kept in this browser and changes nothing anywhere else.'));
   body.append(el('div', { class: 'plan-previews' }, PL.map(pl => {
-    const paid = !!pl.priceMo;
+    const paid = pl.paid;
     return State.plan === pl.id
       ? el('p', { class: 'plan-cta plan-current' }, [el('span', { 'aria-hidden': 'true', html: icon('check', 15) }), paid ? `Previewing ${pl.name} in this browser` : `${pl.name}: current plan`])
       : el('button', { type: 'button', class: 'plan-cta btn btn-ghost', onclick: () => setPlan(pl.id) },

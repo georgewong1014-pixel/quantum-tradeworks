@@ -639,7 +639,7 @@ function importEverything(doc) {
    ========================================================================== */
 const PLANS = {
   free: {
-    id:'free', name:'Free', tagline:'Acquisition and trust', priceMo:0, priceYr:0,
+    id:'free', name:'Free', tagline:'Acquisition and trust', paid:false,
     blurb:'A complete small success: research a handful of companies properly, track one list and one portfolio, and model a property by hand.',
     limits:{ reportsPerMonth:5, watchlists:1, watchlistStocks:25, portfolios:1, holdings:10,
              compare:2, screenerFields:8, percentileMode:false, savedScreens:1,
@@ -647,8 +647,7 @@ const PLANS = {
              propertyCalculator:true, propertyReports:0, crossAsset:false, priceDelayMin:15 },
   },
   pro: {
-    id:'pro', name:'Equities Research', tagline:'The recurring research subscription', priceMo:29, priceYr:299,
-    founding:199, foundingSeats:500, foundingName:'Founding Research',
+    id:'pro', name:'Equities Research', tagline:'The recurring research subscription', paid:true,
     /* "Unlimited company research" was true about the report limit and false
        about everything a reader would take from it. Unlimited access to a
        universe of this size is a statement about a cap, not about breadth, and
@@ -665,14 +664,14 @@ const PLANS = {
     /* Not launched. Kept in the registry so the entitlement map stays complete
        and a later launch is a flag change rather than a rebuild, but never
        offered — a tier a user cannot obtain must not appear purchasable. The
-       plans page shows it marked not on sale, at a proposed price, and its
+       plans page shows it marked not on sale, and its
        button previews the entitlements in this browser as every card's
        button does (VIEWS.plans, 90-area-screen.js) — since the launch audit
        no plan is on sale, so every paid tier is a proposal and a preview.
        Whether that preview should be reachable at all is an open product
        decision. */
     id:'all', name:'All-Access', launched:false,
-    tagline:'Cross-asset — not launched. Introduce only after both products show demand', priceMo:79, priceYr:699,
+    tagline:'Cross-asset — not launched. Introduce only after both products show demand', paid:true,
     blurb:'Everything in Equities Research, plus the property portfolio, two standard property reports a month, and the consolidated net-worth view.',
     limits:{ reportsPerMonth:Infinity, watchlists:20, watchlistStocks:100, portfolios:20, holdings:100,
              compare:5, screenerFields:Infinity, percentileMode:true, savedScreens:50,
@@ -680,15 +679,11 @@ const PLANS = {
              propertyCalculator:true, propertyReports:2, crossAsset:true, priceDelayMin:0 },
   },
 };
-const PROPERTY_REPORT_PRICE = { basic:19, full:49, verified:89 };
 
-/* These figures are kept for a launch and rendered nowhere public until a plan is on sale (the owner, 27 Oct 2026).
-   PLANS and PROPERTY_REPORT_PRICE are the pricing surface: the plans page
-   and every offer read them. A second table, PRICING, held the same prices
-   as sales lines — "Limited to 500 members. Renews at RM299 a year." — and
-   nothing read it; with no plan on sale (launch audit, 29 Sep 2026) a
-   renewal line waiting to be surfaced was a purchase claim in waiting, so it
-   is gone rather than kept in step. */
+/* PLANS HOLDS NO PRICE (the owner, 20 Dec 2026). `paid` says which side of
+   the boundary a plan is on and is all the plans page reads. This file is
+   public, as source and in the shipped script, so a figure goes in it when a
+   plan can be bought and not before (equity-test, the All-Access check). */
 
 const State = {
   view: 'home',
@@ -30288,14 +30283,13 @@ VIEWS.about = () => trustPage('About',
       ['No operating company has been registered for this product yet, so there is no company number, no registered address and no regulated status to state. This page will carry them once there are.',
        operatorLine() || tp('The operating entity and its registered address are not published yet.')], true],
     ['The people responsible',
-      'No responsible persons are published beyond the creator named above. Naming a team before there is a registered entity behind it would be a claim without anything standing behind it.', true],
+      'No responsible persons are published beyond the creator named above.', true],
     /* It said the product "does not carry on any regulated activity". That
-       is the conclusion a Malaysian securities-law opinion would give, and
-       the launch audit's first blocker is that no such opinion exists yet —
-       the page asserted the answer to the question still open. What is true
-       is what the product is built to do and that the opinion is pending. */
+       is the conclusion a Malaysian securities-law opinion would give, and the
+       page asserted it without one. What is true is what the product is built
+       to do and that no opinion has confirmed it, so both stay said. */
     ['Regulatory position',
-      'This product is not licensed by the Securities Commission Malaysia. It is built to publish research and calculators and to give no personal recommendation. Whether that keeps it outside the activities the Capital Markets and Services Act 2007 regulates has not yet been confirmed by a legal opinion, and one is required before a public launch.'],
+      'This product is not licensed by the Securities Commission Malaysia. It is built to publish research and calculators and to give no personal recommendation. Whether that keeps it outside the activities the Capital Markets and Services Act 2007 regulates has not been confirmed by a legal opinion.'],
     ['Conflicts of interest',
       /* The related-brand disclosure (the owner's decision of 24 Nov 2026,
          wording approved 27 Nov): examples from the founder's other
@@ -48031,7 +48025,7 @@ VIEWS.property = () => {
        the price and rental range for this project" would be selling a section
        that cannot be produced.
        Nor may it read as a sale: nothing is on sale (the launch audit, 29
-       Sep 2026). It read "Full investor report — RM49 … Bought per report"
+       Sep 2026). It read "Full investor report", a price and "Bought per report"
        over a button "Unlock this report", in the card whose own line says
        "nothing can be bought" — a price, a purchase and its denial side by
        side. It now says what the pricing page says — a proposed price, not
@@ -48045,10 +48039,9 @@ VIEWS.property = () => {
        to the same things). */
     /* A PLAIN CARD, NO PLAN, NO PRICE (the owner, 27 Oct 2026). Nothing is on
        sale, and a working tool names no plan, shows no price and sends no one
-       to /pricing: it was "Full investor report — proposed at RM49" with a plan
+       to /pricing: it was a full investor report at a proposed price, with a plan
        chip and "See plans". The report works in this browser now, so the card
-       says what it holds and offers to show it; the proposed price stays on
-       /pricing, marked not on sale. */
+       says what it holds and offers to show it. */
     const offer = el('div', { class: 'card ls-section' });
     offer.append(el('div', { class: 'row row-wrap', style: 'gap:8px;margin-bottom:6px' }, el('h3', { class: 'h-card' }, 'Investor report')));
     offer.append(el('p', { class: 'body', style: 'font-size:var(--ls-support);margin-bottom:var(--sm)' },
@@ -66761,7 +66754,7 @@ VIEWS.status = () => {
   foot.append(cardHead('Why a gate is named rather than hidden',
     'A capability that quietly vanishes is indistinguishable from one that never worked.'));
   foot.append(el('p', { class: 'body', style: 'font-size:13px' },
-    'Three things here are blocked by something no amount of engineering resolves: the Malaysian financial statements need a data licence, the paid tiers need a registered operating entity, and advice mode needs Securities Commission authorisation. Naming them is more useful than a progress bar, because it tells a reader which of these is a matter of time and which is a matter of decision.'));
+    'Malaysian financial statements, paid plans and personal advice are not available.'));
   wrap.append(foot);
 
   wrap.append(statusFold('status-record', 'Check record', 'Journey steps, the suites run on each commit, and the checks your browser runs when the page opens', [health]));
@@ -66979,9 +66972,9 @@ function scopeCard() {
 }
 
 /* PRICING AS THREE CONCEPT CARDS AND ONE CLOSED "COMPARE DETAILS" (N8, the
-   5 Oct audit; the owner's decision D21 — presentation only: every price,
-   plan, limit and line is the registry's as it was, PLANS and
-   PROPERTY_REPORT_PRICE, 05-plans.js). The page was 1,002 visible words:
+   5 Oct audit; the owner's decision D21 — presentation only: every plan,
+   limit and line is the registry's as it was, PLANS, 05-plans.js). The page
+   was 1,002 visible words:
    three cards of fourteen rows each and a button apiece, the coverage line
    twice, the per-report table and two cards of policy. Now, before the
    cards and unchanged: the heading, "Nothing on this page can be bought."
@@ -66989,18 +66982,15 @@ function scopeCard() {
    a name, a price, "Not on sale" or "Nothing to buy" and one line, with no
    button and no link in any of them — and one <details>, closed, that
    holds the comparison (one table in place of three lists), All-Access
-   marked not launched, the per-report table with its RM89 line as it
-   reads today, the coverage and price-data lines once each, and the
+   marked not launched, the per-report table, the coverage and price-data lines once each, and the
    preview controls. Pricing stays in the header. */
 
 /* NO PRICE IS SHOWN HERE ANY MORE (the owner, 27 Oct 2026). Prices appear
    only for a product that can actually be bought through a priced purchase
    flow, and nothing can be. So this page shows the boundary alone — what is
    free now and what each paid plan would add — with no figure and no wording
-   that reads as a purchase. PLANS.priceMo / priceYr / founding and
-   PROPERTY_REPORT_PRICE stay in 05-plans.js for a launch and are rendered
-   nowhere public; the line above about the RM89 and the prices is the
-   history of what this page was. The nav says "Plans" for the same reason;
+   that reads as a purchase. Nor does the code hold one (20 Dec 2026,
+   05-plans.js). The nav says "Plans" for the same reason;
    the path is still /pricing. */
 let plansCompareOpen = false;
 const PLAN_CARDS = [
@@ -67064,7 +67054,7 @@ VIEWS.plans = () => {
   body.append(el('p', { class: 'caption' }, 'Equity research is proposed as a subscription because it is used every week. Property research is episodic — most people buy a home every several years, not every month — so it is proposed as a fee per report.'));
   const PL = Object.values(PLANS);
   const head = (pl) => {
-    const paid = !!pl.priceMo;
+    const paid = pl.paid;
     return el('th', { scope: 'col' }, [el('span', { class: 'plan-col-name' }, pl.name),
       paid ? el('span', { class: 'plan-col-price' }, 'Not on sale') : null]);
   };
@@ -67102,7 +67092,7 @@ VIEWS.plans = () => {
   body.append(el('p', { class: 'metaline' }, 'Price data is not available on any plan — no market-data licence is in place. The last row says what each plan would carry once one is.'));
   body.append(el('p', { class: 'metaline' }, `All-Access has not launched and cannot be bought: ${PLANS.all.blurb}`));
 
-  /* The per-report table, with no price column (the owner, 27 Oct 2026; it was the per-report prices, the RM89 line, D11(d)). Headed
+  /* The per-report table, with no price column (the owner, 27 Oct 2026; it was the per-report prices, D11(d)). Headed
      by what the cards above call them, "Property reports" — "Property Deal
      Check" named a product nowhere else sold (the Day-10 pre-audit, CL-09). */
   body.append(el('h3', { class: 'h-card plan-sub' }, 'Property reports — what each would include'));
@@ -67123,7 +67113,7 @@ VIEWS.plans = () => {
   body.append(el('h3', { class: 'h-card plan-sub' }, 'Preview a plan in this browser'));
   body.append(el('p', { class: 'caption' }, 'A preview turns a plan’s features on in this browser only, so both sides of the free-to-paid boundary can be inspected. The choice is kept in this browser and changes nothing anywhere else.'));
   body.append(el('div', { class: 'plan-previews' }, PL.map(pl => {
-    const paid = !!pl.priceMo;
+    const paid = pl.paid;
     return State.plan === pl.id
       ? el('p', { class: 'plan-cta plan-current' }, [el('span', { 'aria-hidden': 'true', html: icon('check', 15) }), paid ? `Previewing ${pl.name} in this browser` : `${pl.name}: current plan`])
       : el('button', { type: 'button', class: 'plan-cta btn btn-ghost', onclick: () => setPlan(pl.id) },

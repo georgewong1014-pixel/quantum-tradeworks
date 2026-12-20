@@ -62,8 +62,8 @@
         "cellStops": 0,
         "emptyDetails": 0
       },
-      "digest": "81d38c0631c40785",
-      "changed": "2026-11-27"
+      "digest": "b4c8651c1a766745",
+      "changed": "2026-12-20"
     },
     "pages/admin/scanner.html": {
       "path": "/admin/scanner",
@@ -5274,8 +5274,8 @@
         "cellStops": 0,
         "emptyDetails": 0
       },
-      "digest": "ccfc905f2b044639",
-      "changed": "2026-11-22"
+      "digest": "fba7959b2f448f4b",
+      "changed": "2026-12-20"
     },
     "pages/terms.html": {
       "path": "/terms",

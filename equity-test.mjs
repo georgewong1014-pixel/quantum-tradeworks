@@ -7579,7 +7579,7 @@ try {
   /* ---- bugfix4: misc ---- */
   /* A TIER THAT IS NOT ON SALE DOES NOT LOOK LIKE ONE THAT IS. All-Access
      carries launched:false, and PLANS says a tier nobody can obtain must not
-     appear purchasable — yet /pricing gave it "Phase 2", RM79 a month and a
+     appear purchasable — yet /pricing gave it "Phase 2", a monthly price and a
      primary "Switch to All-Access", the toast after it said "Switched to
      All-Access", and the portfolio's cross-asset offer read "All-Access adds
      the property portfolio to this view" above "See plans". The button still
@@ -7597,7 +7597,9 @@ try {
       const c = card(), b = allBtn();
       const col = [...(c?.querySelectorAll('thead th') || [])].find(th => th.textContent.includes(PLANS.all.name));
       /* All-Access is no column of the comparison (Day-10 CL-32); the line below the table says it has not launched. */
-      const out = { launched: PLANS.all.launched, chips: (col && /not launched/.test(col.textContent)) || /All-Access has not launched and cannot be bought/.test(c?.innerText || '') ? ['Not on sale'] : [],
+      const out = { launched: PLANS.all.launched,
+        priced: [...Object.values(PLANS).flatMap(pl => Object.keys(pl).filter(k => /price|founding|fee|cost/i.test(k)).map(k => pl.id + '.' + k)), ...(typeof PROPERTY_REPORT_PRICE === 'undefined' ? [] : ['PROPERTY_REPORT_PRICE'])],
+        sides: Object.values(PLANS).map(pl => pl.id + ':' + pl.paid).join(' '), chips: (col && /not launched/.test(col.textContent)) || /All-Access has not launched and cannot be bought/.test(c?.innerText || '') ? ['Not on sale'] : [],
         text: c?.innerText.replace(/\\n+/g, ' / ') || '', btn: b?.textContent.trim(), primary: !!b?.classList.contains('btn-primary') };
       b.focus(); b.click(); await w(150);
       out.plan = State.plan; out.toast = document.getElementById('toast')?.textContent || '';
@@ -7616,6 +7618,8 @@ try {
     await evaluate(`State.plan = 'pro'; store.write('plan', 'pro'); true`);
     const p = [];
     if (r.launched !== false) p.push('PLANS.all is launched now — this check describes a tier that is not');
+    if (!Array.isArray(r.priced) || r.priced.length) p.push(`nothing is on sale, and the shipped script holds a price: ${r.priced?.join(', ')} (the owner, 20 Dec 2026)`);
+    if (r.sides !== 'free:false pro:true all:true') p.push(`which plans are paid: ${r.sides}`);
     if (/^Switch to/.test(r.btn || '') || r.primary || !/Preview/.test(r.btn || '')) p.push(`button "${r.btn}"${r.primary ? ' (primary)' : ''}`);
     if (!r.chips.includes('Not on sale') || r.chips.includes('Phase 2')) p.push(`chips ${JSON.stringify(r.chips)}`);
     if (!/proposed/i.test(r.text) || !/cannot be bought/.test(r.text)) p.push('the details do not say the plans are proposed and cannot be bought');
@@ -7623,7 +7627,7 @@ try {
     if (r.after !== 'Previewing All-Access in this browser') p.push(`after the press the button reads "${r.after}"`);
     if (/All-Access|\bplans?\b|cannot be bought/i.test(r.offer) || !/Not available in this beta/.test(r.offer)) p.push(`portfolio offer: ${r.offer.slice(0, 160)}`);
     if (p.length) fail('misc: the unlaunched All-Access tier is offered as a plan that can be switched to or bought', p);
-    else ok('misc: All-Access reads "Not on sale", the plans as proposed, its button as a preview in this browser, and the portfolio offer as a tier that has not launched');
+    else ok('misc: All-Access reads "Not on sale", the plans as proposed, its button as a preview in this browser, and the portfolio offer as a tier that has not launched; the plans registry holds no price');
   }
   /* ---- end bugfix4: misc ---- */
 
@@ -11722,7 +11726,7 @@ try {
   /* ---- audit: verify ---- */
   /* THE PROPERTY REPORT'S OFFER IS NOT A SALE EITHER. With the content
      owner's plan prompt merged, the calculator's full-report offer read
-     "Full investor report — RM49 … Bought per report" over a button "Unlock
+     "Full investor report", a price and "Bought per report" over a button "Unlock
      this report (prototype — no payment)", in the card whose own line now
      says "Plans are not on sale yet — nothing can be bought" — a price, a
      purchase and its denial side by side, on a site where nothing is on

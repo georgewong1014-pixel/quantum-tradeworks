@@ -21,3 +21,29 @@
 # one division a file with only what the area screen shows, and the page asks
 # for the one it needs.
 /data/napic-h1-2025.json
+
+# The repository's own documents (the owner, 20 Dec 2026): plans, checklists,
+# runbooks and notes for whoever works on the site. The tools read some of
+# them here (register-check, checks-record, model-test); a visitor has no use
+# for any of them. build.mjs --check fails when one under docs/ or ops/, or a
+# .md beside the code, is missing from this list, so a new one cannot be
+# served by being forgotten.
+/README.md
+/docs/enquiry-store.sql
+/docs/enquiry-submission.md
+/docs/fundamentals/README.md
+/docs/fundamentals/automation-status.md
+/docs/fundamentals/methodologies.md
+/docs/fundamentals/open-questions.md
+/docs/fundamentals/products.md
+/docs/fundamentals/workflows.md
+/docs/phase2-plan.md
+/docs/phase2-qa.md
+/docs/phase3-plan.md
+/docs/phase3-qa.md
+/docs/platform-plan.md
+/docs/property-els-summary.md
+/docs/release-gate.md
+/docs/report-submission.md
+/docs/route-map.md
+/ingest/README.md
