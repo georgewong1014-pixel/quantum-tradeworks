@@ -193,15 +193,17 @@ const MIME = {
 };
 
 /* .vercelignore: the files the deployment leaves out (plan item 1.2 — the
-   root's index.html, the app inline — and the source and renders under
-   src/ and prerender/). A file Vercel never received is not there to serve,
-   so here it is a miss at every address: as itself, as a folder's
-   index.html (/ itself), and as a rewrite's destination. Read as build.mjs
-   reads it (vercelIgnore): comments, blank lines, literal paths from the
-   root, and those two folders; anything else is said, once per version of
-   the file, and not applied. Re-read when it changes, like vercel.json. */
+   root's index.html, the app inline — the source and renders under src/
+   and prerender/, and the tools, harnesses and ingest). A file Vercel
+   never received is not there to serve, so here it is a miss at every
+   address: as itself, as a folder's index.html (/ itself), and as a
+   rewrite's destination. Read as build.mjs reads it (vercelIgnore):
+   comments, blank lines, literal paths from the root, and those folders;
+   anything else is said, once per version of the file, and not applied.
+   Re-read when it changes, like vercel.json. health/ and data/ stay
+   served: /status and the pages fetch them. */
 const IGNORE_FILE = join(ROOT, '.vercelignore');
-const IGNORED_FOLDERS = ['/src/', '/prerender/'];
+const IGNORED_FOLDERS = ['/src/', '/prerender/', '/scanner/', '/scripts/', '/qtti/', '/ingest/', '/.github/'];
 let ignoreMtime = -1, ignored = { paths: new Set(), folders: new Set() };
 function ignoredFiles() {
   let m = 0;

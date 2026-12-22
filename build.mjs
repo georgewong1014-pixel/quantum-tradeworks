@@ -2476,12 +2476,30 @@ export function noindexByHeader(vercel) {
   return (path) => rules.some(re => re.test(path));
 }
 /* .vercelignore as this site writes it: comments, blank lines, literal
-   paths from the root ("/index.html"), and the two build-input folders
-   "/src/" and "/prerender/". Anything else a .gitignore may say (a pattern,
-   another folder, a "!") is refused by name, here and in serve.mjs, which
-   reads it the same way, so the file cannot mean one thing locally and
-   another on Vercel. */
-export const IGNORED_FOLDERS = ['/src/', '/prerender/'];
+   paths from the root ("/index.html"), and the folders named below.
+   Anything else a .gitignore may say (a pattern, another folder, a "!")
+   is refused by name, here and in serve.mjs, which reads it the same way,
+   so the file cannot mean one thing locally and another on Vercel.
+   health/ and data/ are not among the folders: /status reads the two
+   health records, and the pages read the files under data/. */
+export const IGNORED_FOLDERS = ['/src/', '/prerender/', '/scanner/', '/scripts/', '/qtti/', '/ingest/', '/.github/'];
+/* Files a visitor never loads, kept off the host beside the documents.
+   Root *.mjs scripts are listed from the checkout, so a new one cannot be
+   served by being forgotten. health/ and data/examples/ are not here. */
+export const HOST_HIDDEN_FILES = [
+  '/claims-reviewed.json', '/watchlist-symbols.example.txt', '/.gitattributes',
+  '/data/prices.example.csv',
+];
+export function rootScripts() {
+  return readdirSync(ROOT).filter(n => n.endsWith('.mjs')).map(n => `/${n}`).sort();
+}
+/* Addresses the live site fetches. .vercelignore must leave every one of
+   them on the host. */
+export const HOST_KEPT_FILES = [
+  '/health/journeys.json', '/health/checks.json',
+  '/data/examples/cost-schedule-v1.json', '/data/examples/cost-schedule-v1.csv',
+  '/data/us.json', '/data/instruments.json', '/data/sarawak-geo.json', '/data/sarawak-reach.json',
+];
 export function vercelIgnore(text) {
   const paths = new Set(), folders = new Set(), refused = [];
   for (const raw of String(text).split(/\r?\n/)) {
@@ -2525,12 +2543,17 @@ function servingProblems({ rewrites, plan, vercel }) {
     /* And the repository's own documents, each by name. */
     const docs = ownDocuments();
     for (const d of docs) if (!ign.paths.has(d)) out.push(`.vercelignore does not drop ${d}: it would be served to anyone at that address`);
-    /* The source and the renders stay in the repository for the tools and
-       for CI; the host serves the committed pages, so neither folder is a
-       public address. */
+    /* The source, the renders, and the tools stay in the repository for
+       CI; the host serves the committed pages, so none of those folders
+       is a public address. */
     for (const folder of IGNORED_FOLDERS) if (!ign.folders.has(folder)) out.push(`.vercelignore does not drop ${folder}: every file under it would be served at its own address`);
-    for (const p of ign.paths) if (p !== '/index.html' && p !== `/${NAPIC_SOURCE}` && !docs.includes(p)) out.push(`.vercelignore drops ${p}, and only /index.html, /${NAPIC_SOURCE} and the repository's own documents are kept off the host`);
-    for (const l of ign.refused) out.push(`.vercelignore says "${l}", which neither this check nor serve.mjs reads — only literal paths from the root, and /src/ and /prerender/`);
+    const scripts = rootScripts();
+    for (const s of scripts) if (!ign.paths.has(s)) out.push(`.vercelignore does not drop ${s}: a visitor has no use for a tool or a harness at that address`);
+    for (const f of HOST_HIDDEN_FILES) if (!ign.paths.has(f)) out.push(`.vercelignore does not drop ${f}: it is not a file the live site fetches`);
+    for (const f of HOST_KEPT_FILES) if (vercelIgnored(f, ign)) out.push(`.vercelignore drops ${f}, which the live site fetches`);
+    const hidden = new Set(['/index.html', `/${NAPIC_SOURCE}`, ...docs, ...scripts, ...HOST_HIDDEN_FILES]);
+    for (const p of ign.paths) if (!hidden.has(p)) out.push(`.vercelignore drops ${p}, and only /index.html, /${NAPIC_SOURCE}, the repository's own documents, the root scripts and the named development files are kept off the host`);
+    for (const l of ign.refused) out.push(`.vercelignore says "${l}", which neither this check nor serve.mjs reads — only literal paths from the root, and ${IGNORED_FOLDERS.join(', ')}`);
     const root = rewrites.filter(r => r.source === '/');
     if (root.length !== 1 || root[0].destination !== `/${HOME}`) out.push(`vercel.json rewrites / to ${root.map(r => r.destination).join(', ') || 'nothing'}, not /${HOME}`);
     const cfg = JSON.parse(vercel);

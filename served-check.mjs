@@ -525,6 +525,43 @@ const HOME_PAGE = read(HOME);
   judge(p, `src/ and prerender/ are not served: ${hidden.length} addresses, each a 404`, 'a source file or a render is served');
 }
 
+/* 6e. THE TOOLS, HARNESSES AND INGEST ARE NOT SERVED (the owner, 22 Dec
+      2026, after PR #18). Live QA found /src/ and /prerender/ 404, and
+      still found /build.mjs, /scanner/scan.mjs, /claims-reviewed.json and
+      the rest of the repository at their own addresses. .vercelignore now
+      drops those files and folders. /status still reads
+      /health/journeys.json and /health/checks.json, and the property
+      tools still read /data/examples/, so those stay 200. Locally
+      serve.mjs applies the file as Vercel does; --url shows that Vercel
+      does. */
+{
+  const p = [];
+  const hidden = [
+    '/build.mjs', '/serve.mjs', '/served-check.mjs', '/journeys.mjs', '/equity-test.mjs',
+    '/syntax.mjs', '/wording-check.mjs', '/claims-review.mjs',
+    '/claims-reviewed.json', '/watchlist-symbols.example.txt', '/.gitattributes',
+    '/data/prices.example.csv',
+    '/scanner', '/scanner/scan.mjs', '/scripts', '/scripts/vercel-ignore.mjs',
+    '/qtti', '/qtti/extract.mjs', '/ingest', '/ingest/daily.mjs',
+    '/.github', '/.github/workflows/checks.yml',
+  ];
+  for (const r of (await getAll(hidden)).values()) if (r.status !== 404) p.push(`${r.path}: ${described(r)}, not 404`);
+  const kept = [
+    '/', '/about', '/status', '/pricing', '/contact', '/privacy', '/terms', '/sitemap.xml',
+    '/pages/about.html', '/pages/status.html',
+    '/health/journeys.json', '/health/checks.json',
+    '/data/us.json', '/data/instruments.json', '/data/sarawak-geo.json', '/data/sarawak-reach.json',
+    '/data/examples/cost-schedule-v1.json', '/data/examples/cost-schedule-v1.csv',
+    '/data/napic-h1-2025/kuching.json', '/data/map/style-light.json',
+    `/${APP.script.file}`, `/${APP.styles.file}`,
+  ];
+  for (const r of (await getAll(kept)).values()) if (r.status !== 200) p.push(`${r.path}: ${described(r)}, not 200 — the live site fetches this`);
+  const about = await get('/about');
+  if (!(about.body || '').includes('has not yet been confirmed by a legal opinion')) p.push('/about no longer carries "has not yet been confirmed by a legal opinion"');
+  judge(p, `the tools, harnesses and ingest are not served (${hidden.length} addresses, each a 404); the public routes, health records and runtime data stay 200, and /about keeps its wording`,
+    'a tool is served, or a file the live site fetches is missing');
+}
+
 /* 7. The sitemap names only canonical addresses, each served its own page. */
 {
   const locs = [...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1].trim());
