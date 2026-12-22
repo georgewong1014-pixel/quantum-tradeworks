@@ -2475,20 +2475,29 @@ export function noindexByHeader(vercel) {
     .map(g => new RegExp(`^${g.source}$`));
   return (path) => rules.some(re => re.test(path));
 }
-/* .vercelignore as this site writes it: comments, blank lines and literal
-   paths from the root ("/index.html"). Anything else a .gitignore may say
-   (a pattern, a folder, a "!") is refused by name, here and in serve.mjs,
-   which reads it the same way, so the file cannot mean one thing locally and
+/* .vercelignore as this site writes it: comments, blank lines, literal
+   paths from the root ("/index.html"), and the two build-input folders
+   "/src/" and "/prerender/". Anything else a .gitignore may say (a pattern,
+   another folder, a "!") is refused by name, here and in serve.mjs, which
+   reads it the same way, so the file cannot mean one thing locally and
    another on Vercel. */
+export const IGNORED_FOLDERS = ['/src/', '/prerender/'];
 export function vercelIgnore(text) {
-  const paths = new Set(), refused = [];
+  const paths = new Set(), folders = new Set(), refused = [];
   for (const raw of String(text).split(/\r?\n/)) {
     const line = raw.trim();
     if (!line || line.startsWith('#')) continue;
-    if (/^\/[A-Za-z0-9._-]+(\/[A-Za-z0-9._-]+)*$/.test(line) && !/(^|\/)\.\.?(\/|$)/.test(line)) paths.add(line);
+    if (IGNORED_FOLDERS.includes(line)) folders.add(line);
+    else if (/^\/[A-Za-z0-9._-]+(\/[A-Za-z0-9._-]+)*$/.test(line) && !/(^|\/)\.\.?(\/|$)/.test(line)) paths.add(line);
     else refused.push(line);
   }
-  return { paths, refused };
+  return { paths, folders, refused };
+}
+export function vercelIgnored(rel, ign) {
+  const path = rel.startsWith('/') ? rel : `/${rel}`;
+  if (ign.paths.has(path)) return true;
+  for (const folder of ign.folders) if (path === folder.slice(0, -1) || path.startsWith(folder)) return true;
+  return false;
 }
 /* THE REPOSITORY'S OWN DOCUMENTS (the owner, 20 Dec 2026): every file under
    docs/ and ops/, and every .md beside the code. Vercel serves any file it is
@@ -2516,8 +2525,12 @@ function servingProblems({ rewrites, plan, vercel }) {
     /* And the repository's own documents, each by name. */
     const docs = ownDocuments();
     for (const d of docs) if (!ign.paths.has(d)) out.push(`.vercelignore does not drop ${d}: it would be served to anyone at that address`);
+    /* The source and the renders stay in the repository for the tools and
+       for CI; the host serves the committed pages, so neither folder is a
+       public address. */
+    for (const folder of IGNORED_FOLDERS) if (!ign.folders.has(folder)) out.push(`.vercelignore does not drop ${folder}: every file under it would be served at its own address`);
     for (const p of ign.paths) if (p !== '/index.html' && p !== `/${NAPIC_SOURCE}` && !docs.includes(p)) out.push(`.vercelignore drops ${p}, and only /index.html, /${NAPIC_SOURCE} and the repository's own documents are kept off the host`);
-    for (const l of ign.refused) out.push(`.vercelignore says "${l}", which neither this check nor serve.mjs reads — only literal paths from the root`);
+    for (const l of ign.refused) out.push(`.vercelignore says "${l}", which neither this check nor serve.mjs reads — only literal paths from the root, and /src/ and /prerender/`);
     const root = rewrites.filter(r => r.source === '/');
     if (root.length !== 1 || root[0].destination !== `/${HOME}`) out.push(`vercel.json rewrites / to ${root.map(r => r.destination).join(', ') || 'nothing'}, not /${HOME}`);
     const cfg = JSON.parse(vercel);

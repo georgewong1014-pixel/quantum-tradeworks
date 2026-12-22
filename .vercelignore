@@ -9,9 +9,22 @@
 # be reached. /index.html is also a 308 to / (vercel.json redirects, which
 # come before the file system).
 #
-# Only literal paths from the root: build.mjs (vercelIgnore) and serve.mjs
-# read this file the same way and refuse anything else.
+# Literal paths from the root, and the two build-input folders below.
+# build.mjs (vercelIgnore) and serve.mjs read this file the same way and
+# refuse anything else.
 /index.html
+
+# The source and the committed renders (the owner, 22 Dec 2026). src/ is
+# what build.mjs assembles the site from; prerender/ is each page's content
+# as prerender.mjs drew it, which build.mjs puts into that page. Both stay
+# in the repository: GitHub CI runs those tools from this checkout, and the
+# host still serves the committed pages with no build step. A visitor has
+# no use for either folder. Vercel serves a file at its own address, so
+# /src/js/55-views-public.js and /prerender/about.html answered 200.
+# vercel.json cannot hide a file that is there: a rewrite is reached only
+# when no file answers. These two lines keep the folders off the host.
+/src/
+/prerender/
 
 # The NAPIC extract whole (plan item 1.6, the owner's D7, 6 Oct 2026). Every
 # benchmark napic-ingest.mjs took, twelve divisions in one 1MB file, and its

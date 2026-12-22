@@ -442,7 +442,9 @@ const HOME_PAGE = read(HOME);
   /* The files the deployment holds: tracked (and new, not ignored) files
      less what .vercelignore leaves out; a copy with no git (git archive) is
      those files already. */
-  const ignoredByHost = new Set(read('.vercelignore').split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('#')));
+  const ignoredLines = read('.vercelignore').split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('#'));
+  const ignoredByHost = new Set(ignoredLines);
+  const ignoredOnHost = (f) => ignoredByHost.has(`/${f}`) || ignoredLines.some(l => l.endsWith('/') && (`/${f}` === l.slice(0, -1) || `/${f}`.startsWith(l)));
   let deployed;
   try {
     deployed = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] })
@@ -455,7 +457,7 @@ const HOME_PAGE = read(HOME);
     });
     deployed = walk('');
   }
-  deployed = [...new Set(deployed)].filter(f => !ignoredByHost.has(`/${f}`) && existsSync(join(ROOT, f)));
+  deployed = [...new Set(deployed)].filter(f => !ignoredOnHost(f) && existsSync(join(ROOT, f)));
   const TEXT = /\.(json|m?js|html|css|txt|xml|csv|md|yml|ps1)$/i;
   const asked = deployed.filter(f => TEXT.test(f)).map(f => `/${f.split('/').map(encodeURIComponent).join('/')}`);
   const got = await getAll(asked);
@@ -505,6 +507,22 @@ const HOME_PAGE = read(HOME);
   for (const r of (await getAll(own)).values()) if (r.status !== 404) p.push(`${r.path}: ${described(r)}, not 404`);
   if (own.length < 10) p.push(`.vercelignore names ${own.length} of the repository's documents`);
   judge(p, `the repository's own documents are not served: ${own.length} addresses, each a 404`, 'a document of the repository is served');
+}
+
+/* 6d. THE SOURCE AND THE RENDERS ARE NOT SERVED (the owner, 22 Dec 2026).
+      /src/js/55-views-public.js and /prerender/about.html answered 200:
+      Vercel serves a file at its own address, and neither .vercelignore nor
+      vercel.json kept those folders off the host. A rewrite cannot hide a
+      file that is there. .vercelignore drops /src/ and /prerender/; the
+      pages themselves stay, because build.mjs puts each render into its
+      page. Held here as served: those addresses, the folders themselves,
+      and a stylesheet under src/, are 404. Locally serve.mjs applies the
+      file as Vercel does; --url shows that Vercel does. */
+{
+  const p = [];
+  const hidden = ['/src', '/src/js/55-views-public.js', '/src/styles.css', '/src/index.template.html', '/prerender', '/prerender/about.html', '/prerender/pricing.html'];
+  for (const r of (await getAll(hidden)).values()) if (r.status !== 404) p.push(`${r.path}: ${described(r)}, not 404`);
+  judge(p, `src/ and prerender/ are not served: ${hidden.length} addresses, each a 404`, 'a source file or a render is served');
 }
 
 /* 7. The sitemap names only canonical addresses, each served its own page. */
@@ -1033,18 +1051,20 @@ const HOME_PAGE = read(HOME);
   }
   /* The renders' own files are not pages for an index (2026-10-04): served
      at /prerender/…, each was a page's content as a document of its own, no
-     head, no canonical, no disclosure. */
+     head, no canonical, no disclosure. .vercelignore keeps the folder off
+     the host (22 Dec 2026), so the address is a 404; robots.txt still
+     disallows it. */
   {
     const r = await get('/prerender/pricing.html');
     const robots = (await get('/robots.txt')).body;
-    if (r.status === 200 && !/noindex/i.test(r.headers.get('x-robots-tag') || '')) p.push(`/prerender/pricing.html: served ${described(r)} with no X-Robots-Tag: noindex`);
+    if (r.status !== 404) p.push(`/prerender/pricing.html: served ${described(r)}, not 404`);
     if (!/^Disallow:\s*\/prerender\/\s*$/m.test(robots)) p.push('robots.txt does not disallow /prerender/');
   }
   /* The search's keys are not served. */
   const SEARCH_WORDS = /The down arrow moves into the results|<span class="kbd">Enter<\/span> open/;
   /* As text: index.html's inline script, which writes them, may name them. */
   for (const [path, r] of [...got, ...others]) if (SEARCH_WORDS.test(r.body.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, ''))) p.push(`${path}: carries the search box's keys as text`);
-  judge(p, `(quick-wins fix 5, 30 Oct 2026) the ${headerPages} pages that wear the public header read Products, Saved work, How it works, Help, Help holds its seven links and each footer still links /pricing, /status, /about, /privacy, /terms and /contact; ${carrying} static routes are served their page's own render in #views exactly (each with its own h1 — one per canonical address — its tab row and its chrome), My Workspace's among them, and ${empty} none; the renders' own files are noindex and disallowed; every page's header, sidebar and footer lists are NAV_MARKUP's links — every product with a path and every resource a link, Business Intelligence text — marked as the page's render marked them; no page carries the search box's keys`,
+  judge(p, `(quick-wins fix 5, 30 Oct 2026) the ${headerPages} pages that wear the public header read Products, Saved work, How it works, Help, Help holds its seven links and each footer still links /pricing, /status, /about, /privacy, /terms and /contact; ${carrying} static routes are served their page's own render in #views exactly (each with its own h1 — one per canonical address — its tab row and its chrome), My Workspace's among them, and ${empty} none; the renders' own files are 404 and disallowed; every page's header, sidebar and footer lists are NAV_MARKUP's links — every product with a path and every resource a link, Business Intelligence text — marked as the page's render marked them; no page carries the search box's keys`,
     'a page is not served its own content or its navigation');
 }
 /* ---- end prerender ---- */

@@ -58,9 +58,11 @@ tens of kB) that loads the script and stylesheet once from
 `assets/app.<hash>.js` and `.css`. `index.html`, one self-contained HTML file
 with the app inline, stays in the repository for the tools that read the
 engine out of it; `.vercelignore` keeps it off the host, and `/index.html`
-redirects to `/`. After editing anything under `src/`, run
-`node build.mjs` and commit the result; CI fails if any of them drifts from
-its source.
+redirects to `/`. The same file keeps `src/` and `prerender/` off the host:
+they stay in the repository for the build and for CI, and a request for
+`/src/js/55-views-public.js` or `/prerender/about.html` is a 404. After
+editing anything under `src/`, run `node build.mjs` and commit the result;
+CI fails if any of them drifts from its source.
 
 ```bash
 node serve.mjs            # http://localhost:8123
@@ -195,7 +197,7 @@ yet*.
 
 ```
 .
-├── src/              # the source: js/*.js in load order, styles.css, index and vercel templates
+├── src/              # the source: js/*.js in load order, styles.css, index and vercel templates — not deployed (.vercelignore)
 ├── build.mjs         # assembles index.html, 404.html, pages/, assets/ and vercel.json (with the CSP hash) from src/
 ├── index.html        # the entire application, script and styles inline — generated, committed; read by the tools, not deployed (.vercelignore)
 ├── assets/           # index.html's inline script and stylesheet, once each, as app.<sha-256 prefix>.js/.css — generated, committed
