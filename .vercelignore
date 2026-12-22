@@ -9,7 +9,7 @@
 # be reached. /index.html is also a 308 to / (vercel.json redirects, which
 # come before the file system).
 #
-# Literal paths from the root, and the two build-input folders below.
+# Literal paths from the root, and the folders named below.
 # build.mjs (vercelIgnore) and serve.mjs read this file the same way and
 # refuse anything else.
 /index.html
@@ -60,3 +60,52 @@
 /docs/report-submission.md
 /docs/route-map.md
 /ingest/README.md
+
+# The tools, harnesses and ingest (the owner, 22 Dec 2026, after PR #18).
+# Live QA found /src/ and /prerender/ 404, and still found the rest of the
+# repository at its own address: /build.mjs, /serve.mjs, /scanner/scan.mjs,
+# /ingest/daily.mjs, /claims-reviewed.json, /.gitattributes. Those files stay
+# in the checkout for CI and for a person working on the site. A visitor
+# never loads them. /status reads /health/journeys.json and
+# /health/checks.json, and the property tools read
+# /data/examples/cost-schedule-v1.json and .csv, so health/ and data/ stay
+# on the host, less the NAPIC extract whole and the unused price example.
+# vercel.json's ignoreCommand still runs scripts/vercel-ignore.mjs from the
+# git checkout: .vercelignore keeps a file off the deployed host, and the
+# ignore step runs before that.
+/build.mjs
+/checks-record.mjs
+/claims-review.mjs
+/coverage-frames.mjs
+/data-check.mjs
+/deploy-check.mjs
+/enquiry-api-test.mjs
+/equity-test.mjs
+/history-store-test.mjs
+/ingest-test.mjs
+/journeys.mjs
+/map-assets.mjs
+/mobile.mjs
+/model-test.mjs
+/napic-ingest.mjs
+/prerender.mjs
+/register-check.mjs
+/register-test.mjs
+/renders.mjs
+/report-api-test.mjs
+/scanner-test.mjs
+/screenshot.mjs
+/served-check.mjs
+/serve.mjs
+/sweep.mjs
+/syntax.mjs
+/wording-check.mjs
+/claims-reviewed.json
+/watchlist-symbols.example.txt
+/.gitattributes
+/data/prices.example.csv
+/scanner/
+/scripts/
+/qtti/
+/ingest/
+/.github/

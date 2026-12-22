@@ -60,9 +60,13 @@ with the app inline, stays in the repository for the tools that read the
 engine out of it; `.vercelignore` keeps it off the host, and `/index.html`
 redirects to `/`. The same file keeps `src/` and `prerender/` off the host:
 they stay in the repository for the build and for CI, and a request for
-`/src/js/55-views-public.js` or `/prerender/about.html` is a 404. After
-editing anything under `src/`, run `node build.mjs` and commit the result;
-CI fails if any of them drifts from its source.
+`/src/js/55-views-public.js` or `/prerender/about.html` is a 404. It also
+keeps the root scripts, the harnesses, `scanner/`, `scripts/`, `qtti/`,
+`ingest/` and `.github/` off the host. `/health/journeys.json`,
+`/health/checks.json` and the files under `data/` stay served: `/status`
+and the pages fetch them. After editing anything under `src/`, run
+`node build.mjs` and commit the result; CI fails if any of them drifts
+from its source.
 
 ```bash
 node serve.mjs            # http://localhost:8123
