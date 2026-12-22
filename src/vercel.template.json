@@ -118,11 +118,12 @@
     {
       "$comment": [
         "The renders build.mjs puts into each page (prerender/, prerender.mjs) are",
-        "files of the repository, so the host serves them too, each at its own",
-        "address: a page's content as a document of its own, with no head, no",
-        "canonical and no disclosure, beside the page that carries it. Not for an",
-        "index (robots.txt disallows them as well). Its own header, so this rule",
-        "and the pages' rule below never set the same one."
+        "files of the repository. .vercelignore keeps the folder off the host, so",
+        "each address under /prerender/ is a 404. Were a host to deploy them",
+        "anyway, each would be a page's content as a document of its own, with",
+        "no head, no canonical and no disclosure, beside the page that carries",
+        "it. Not for an index (robots.txt disallows them as well). Its own",
+        "header, so this rule and the pages' rule below never set the same one."
       ],
       "source": "/prerender/(.*)",
       "headers": [

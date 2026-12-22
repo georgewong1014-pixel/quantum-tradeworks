@@ -193,34 +193,43 @@ const MIME = {
 };
 
 /* .vercelignore: the files the deployment leaves out (plan item 1.2 — the
-   root's index.html, the app inline). A file Vercel never received is not
-   there to serve, so here it is a miss at every address: as itself, as a
-   folder's index.html (/ itself), and as a rewrite's destination. Read as
-   build.mjs reads it (vercelIgnore): comments, blank lines and literal paths
-   from the root; anything else is said, once per version of the file, and
-   not applied. Re-read when it changes, like vercel.json. */
+   root's index.html, the app inline — and the source and renders under
+   src/ and prerender/). A file Vercel never received is not there to serve,
+   so here it is a miss at every address: as itself, as a folder's
+   index.html (/ itself), and as a rewrite's destination. Read as build.mjs
+   reads it (vercelIgnore): comments, blank lines, literal paths from the
+   root, and those two folders; anything else is said, once per version of
+   the file, and not applied. Re-read when it changes, like vercel.json. */
 const IGNORE_FILE = join(ROOT, '.vercelignore');
-let ignoreMtime = -1, ignored = new Set();
+const IGNORED_FOLDERS = ['/src/', '/prerender/'];
+let ignoreMtime = -1, ignored = { paths: new Set(), folders: new Set() };
 function ignoredFiles() {
   let m = 0;
   try { m = statSync(IGNORE_FILE).mtimeMs; } catch { m = 0; }
   if (m !== ignoreMtime) {
     ignoreMtime = m;
-    ignored = new Set();
+    ignored = { paths: new Set(), folders: new Set() };
     let text = '';
     try { text = m ? readFileSync(IGNORE_FILE, 'utf8') : ''; } catch { text = ''; }
     const refused = [];
     for (const raw of text.split(/\r?\n/)) {
       const line = raw.trim();
       if (!line || line.startsWith('#')) continue;
-      if (/^\/[A-Za-z0-9._-]+(\/[A-Za-z0-9._-]+)*$/.test(line) && !/(^|\/)\.\.?(\/|$)/.test(line)) ignored.add(line);
+      if (IGNORED_FOLDERS.includes(line)) ignored.folders.add(line);
+      else if (/^\/[A-Za-z0-9._-]+(\/[A-Za-z0-9._-]+)*$/.test(line) && !/(^|\/)\.\.?(\/|$)/.test(line)) ignored.paths.add(line);
       else refused.push(line);
     }
     if (refused.length) console.error(`serve.mjs does not implement .vercelignore's ${refused.map(l => JSON.stringify(l)).join(', ')} — what it serves differs from Vercel`);
   }
   return ignored;
 }
-const isIgnored = (file) => ignoredFiles().has('/' + file.slice(ROOT.length + 1).split(sep).join('/'));
+const isIgnored = (file) => {
+  const rel = '/' + file.slice(ROOT.length + 1).split(sep).join('/');
+  const ign = ignoredFiles();
+  if (ign.paths.has(rel)) return true;
+  for (const folder of ign.folders) if (rel === folder.slice(0, -1) || rel.startsWith(folder)) return true;
+  return false;
+};
 
 /* The file at an address, as a static host has it: a file is itself, a folder
    is its index.html. Nothing else — no /about for about.html, which Vercel
