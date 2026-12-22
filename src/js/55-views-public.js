@@ -2188,7 +2188,7 @@ VIEWS.about = () => trustPage('About',
        page asserted it without one. What is true is what the product is built
        to do and that no opinion has confirmed it, so both stay said. */
     ['Regulatory position',
-      'This product is not licensed by the Securities Commission Malaysia. It is built to publish research and calculators and to give no personal recommendation. Whether that keeps it outside the activities the Capital Markets and Services Act 2007 regulates has not been confirmed by a legal opinion.'],
+      'This product is not licensed by the Securities Commission Malaysia. It is built to publish research and calculators and to give no personal recommendation. Whether that keeps it outside the activities the Capital Markets and Services Act 2007 regulates has not yet been confirmed by a legal opinion.'],
     ['Conflicts of interest',
       /* The related-brand disclosure (the owner's decision of 24 Nov 2026,
          wording approved 27 Nov): examples from the founder's other
