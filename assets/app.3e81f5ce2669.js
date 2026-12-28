@@ -46371,21 +46371,54 @@ function pcElsPanel(d) {
   requirements.addEventListener('input', () => {
     pcElsReq = requirements.value;
     brief.value = elsBrief(d, pcElsReq).text;
-    status.textContent = '';
+    resetReview();
   });
 
-  const copy = async () => {
+  // One approval covers one exact brief. A recalculation builds a new panel.
+  const consent = el('input', { type: 'checkbox', id: 'els-copy-consent', autocomplete: 'off',
+    'aria-describedby': 'els-status', style: 'width:20px;height:20px;flex-shrink:0' });
+  const review = el('label', { for: consent.id,
+    style: 'display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;line-height:1.5' },
+    consent, 'I reviewed this brief and agree to copy it once on this device.');
+  const copyButton = el('button', { type: 'button', class: 'btn btn-ghost btn-sm', id: 'els-copy' }, 'Copy my property brief');
+  let approved = null, copying = false, revision = 0;
+  function resetReview() {
+    revision++;
+    approved = null;
+    consent.checked = false;
+    copyButton.disabled = true;
+    const entered = elsBrief(d, pcElsReq).renovationEntered;
+    consent.disabled = copying || !entered;
+    status.textContent = entered ? '' : 'Enter your own renovation and furnishing allowance under Purchase before copying.';
+  }
+  resetReview();
+  det.addEventListener('toggle', () => { if (!det.open) resetReview(); });
+  consent.addEventListener('change', () => {
+    const value = elsBrief(d, pcElsReq);
+    if (!det.open || copying || !consent.checked || !value.renovationEntered ||
+        value.text !== brief.value || requirements.value !== pcElsReq) return resetReview();
+    approved = value.text;
+    copyButton.disabled = false;
+    status.textContent = 'Ready for one copy. Nothing will be sent.';
+  });
+  copyButton.addEventListener('click', async () => {
+    const value = elsBrief(d, pcElsReq);
+    if (!det.open || copying || !approved || !consent.checked || !value.renovationEntered ||
+        value.text !== approved || approved !== brief.value || requirements.value !== pcElsReq) return resetReview();
+    const text = approved;
+    copying = true;
+    resetReview();
+    const request = revision;
     try {
-      if (!navigator.clipboard) throw new Error('no clipboard');
-      await navigator.clipboard.writeText(brief.value);
-      status.textContent = 'Brief copied. Nothing has been sent to ELS. You decide whether to share it.';
+      await navigator.clipboard.writeText(text);
+      if (revision === request) status.textContent = 'Brief copied. Nothing has been sent to ELS. You decide whether to share it.';
     } catch {
-      /* Refused (an insecure page, a policy, a browser that asks first): the
-         brief is selected where the reader can see it, and how to copy it said. */
-      brief.focus(); brief.select();
-      status.textContent = 'Your browser did not allow copying. The brief is selected: press Ctrl+C (Command+C on a Mac) to copy it.';
+      if (revision === request) status.textContent = 'Copy unavailable. Check clipboard permission and review the brief again.';
+    } finally {
+      copying = false;
+      consent.disabled = !elsBrief(d, pcElsReq).renovationEntered;
     }
-  };
+  });
 
   det.append(el('div', { class: 'pc-els-body' }, [
     /* The owner's Day 20 wording (QT-D19-02, 2 Nov 2026): the lede, then who is
@@ -46400,8 +46433,9 @@ function pcElsPanel(d) {
       el('label', { for: 'els-brief' }, 'Your brief'),
       brief]),
     el('p', { class: 'pc-els-before', id: 'els-before' }, 'Open ELS and paste the brief into the enquiry yourself. Opening ELS does not send this brief or confirm that anyone received it.'),
+    review,
     el('div', { class: 'pc-els-acts' }, [
-      el('button', { type: 'button', class: 'btn btn-ghost btn-sm', id: 'els-copy', onclick: copy }, 'Copy my property brief'),
+      copyButton,
       el('a', { class: 'btn btn-ghost btn-sm', id: 'els-link', href: ELS_URL, target: '_blank', rel: 'noopener noreferrer',
         html: `${ELS_LINK_WORDS} ${icon('ext', 10)}` }),
       status]),

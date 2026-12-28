@@ -1663,17 +1663,29 @@ const JOURNEYS = [
       /* (QT-D19-02, the Day 22 brief) The step's name says where the link
          goes and that the roles are stated, so /status shows what it checked. */
       await step(j, tab, 'The optional ELS panel: open it, the roles stated, copy the brief, the clipboard matches the panel, the link opens the ELS enquiry page (els.alumax.pro/contact) and the deal is unchanged', BUDGET.action * 3, async () => {
-        const deal = await tab.eval('JSON.stringify(State.deal)');
+        let deal = await tab.eval('JSON.stringify(State.deal)');
         await tab.click(`document.getElementById('els-plan-sum')`, 'Need design or renovation planning?');
         await tab.expect(`document.getElementById('els-plan')?.open && !!document.getElementById('els-brief')?.checkVisibility()`, 'pressing "Need design or renovation planning?" did not open the panel');
         await tab.eval(`(() => { const r = document.getElementById('els-requirements'); r.value = 'A new kitchen and two bathrooms'; r.dispatchEvent(new Event('input', { bubbles: true })); return true; })()`);
-        const shown = await tab.eval(`document.getElementById('els-brief').value`);
+        let shown = await tab.eval(`document.getElementById('els-brief').value`);
         if (!shown.includes('Your requirements: A new kitchen and two bathrooms')) throw new StepError(`the brief does not carry the requirements typed: ${JSON.stringify(shown.slice(0, 200))}`);
         if (!shown.includes("Renovation allowance: Not set: the calculator's sample figure is not a budget")) throw new StepError(`the sample's renovation is not "Not set": ${JSON.stringify(shown.slice(0, 300))}`);
         const leak = shown.match(/RM|\d{3}|600|3,?000|2,?600/);
         if (leak) throw new StepError(`the brief carries a figure (${leak[0]}) though only an entered renovation may: ${JSON.stringify(shown.slice(0, 300))}`);
+        await tab.expect("document.getElementById('els-copy').disabled && document.getElementById('els-copy-consent').disabled", 'the sample could be copied');
+        if (await tab.eval('JSON.stringify(State.deal)') !== deal) throw new StepError('reviewing the brief changed the deal');
+        await set('/^Renovation and furnishing/', '27500', 'Your renovation allowance');
+        await tab.expect("!document.getElementById('els-copy-consent').disabled", 'the entered allowance did not enable review');
+        deal = await tab.eval('JSON.stringify(State.deal)');
+        await tab.click("document.getElementById('els-copy-consent')", 'Approve one copy');
+        await tab.eval("(() => { const r = document.getElementById('els-requirements'); r.value += ' with storage'; r.dispatchEvent(new Event('input', { bubbles: true })); })()");
+        await tab.expect("document.getElementById('els-copy').disabled && !document.getElementById('els-copy-consent').checked", 'editing did not clear approval');
+        shown = await tab.eval("document.getElementById('els-brief').value");
+        if (!shown.includes('with storage') || !shown.includes('27,500')) throw new StepError('the revised brief is stale');
+        await tab.click("document.getElementById('els-copy-consent')", 'Approve the revised brief');
         await tab.grantClipboard();
         await tab.click(`document.getElementById('els-copy')`, 'Copy my property brief');
+        await tab.expect("document.getElementById('els-copy').disabled && !document.getElementById('els-copy-consent').checked", 'approval was reusable');
         /* The owner's Day 19 wording (QT-D19-02, 1 Nov 2026). */
         await tab.expect(`document.getElementById('els-status')?.textContent === 'Brief copied. Nothing has been sent to ELS. You decide whether to share it.'`, async () => `Copy my property brief said “${await tab.eval(`document.getElementById('els-status')?.textContent || ''`)}”, not “Brief copied. Nothing has been sent to ELS. You decide whether to share it.”`, 4000);
         const clip = await tab.eval(`navigator.clipboard.readText()`);
