@@ -4411,6 +4411,27 @@ html:has(.pc-index) { scroll-padding-top: calc(var(--topbar-live, var(--topbar-h
 /* Day 18: the one primary, "Enter your property figures", under the introduction; a 44px target at every width. */
 .page-hd.lab-page-hd { row-gap: 12px; }
 .lab-enter { min-height: 44px; }
+/* "Enter my figures" (the customer-journey review of 30 Dec 2026; pcEnterLink,
+   75-property-grade.js): the calculator's one primary while its price is the
+   sample's and a secondary after, inside the head's text under the lede,
+   never beside it, so the lede keeps its one line from 1024px. A 44px target
+   at every width; on a phone the row's whole width, 4px under the lede as the
+   Lab's head row is, so the first result stands as high as it can. With no
+   script the served box is words and the button is not offered; on paper it
+   does nothing and is not printed, as the bar and the view switch are not. */
+.pc-enter-row { margin: var(--sm) 0 0; }
+.pc-enter { min-height: 44px; }
+.pc-enter:focus-visible { outline: 2px solid var(--brand-hi); outline-offset: 2px; }
+@media (max-width: 639.98px) {
+  .pc-enter-row { margin-top: 4px; }
+  .pc-enter { display: flex; width: 100%; justify-content: center; }
+}
+@media (scripting: none) {
+  #views .pc-enter-row { display: none !important; }
+}
+@media print {
+  .pc-enter-row { display: none !important; }
+}
 /* The first screen's four actions (7 Nov 2026): the one primary and three
    secondaries in a row; two by two on a phone, each a 44px target. */
 .lab-start { clear: both; margin: 0 0 var(--sm); }

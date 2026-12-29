@@ -2899,7 +2899,10 @@ function propertyBarActions() {
       if (!pcViewIsFull()) pcSwitchView(true);
       goToPropertySection('scenarios', { focus: '#pm-sc-title' });
     } },
-    { id: 'ls-act-save', label: 'Save this', icon: 'bookmark', primary: true, disabled: !can,
+    /* The bar's one filled action, except while "Enter my figures" is the
+       page's primary (pcEnterOn): the sample's figures are not the reader's
+       yet, as the Scenario Lab's bar Save is not filled. */
+    { id: 'ls-act-save', label: 'Save this', icon: 'bookmark', primary: !(quick && pcEnterOn), disabled: !can,
       aria: !can ? 'Saved in this browser' : st.kind === 'model' && st.sc ? 'Save this scenario' : 'Save this property',
       said: 'Saved in this browser — change a figure to save it again.', onclick: () => pmSaveProperty({ key: 'bar-save', returnId: 'ls-act-save', focus: ['#ls-act-save', '#pm-status'] }) },
   ];
@@ -3757,6 +3760,41 @@ function pcQuickElsLink() {
   return el('p', { class: 'pc-q-els' }, el('a', { class: 'pc-q-els-link', id: 'pc-q-els', href: href(ELS_PLAN_PATH),
     onclick: (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return; e.preventDefault(); pcOpenElsPanel(); } }, ELS_ACTION_WORDS));
 }
+/* "ENTER MY FIGURES" (the customer-journey review of 30 Dec 2026: one
+   headline, one short explanation, one primary button). On a phone the Quick
+   model sets the sample's answer first and its boxes after it, so a first
+   visit's purchase price box stood 1,537px down at 390px, under four results
+   about a deal that is not the reader's. Under the lede, in the Quick model,
+   and not while the tab's "Continue, or start a new property?" is waiting
+   for an answer (that question is not jumped past). While the price is still
+   the sample's it is the page's one primary, and the work bar's Save or
+   Compare scenarios and the phone bar's Save are secondaries beside it
+   (pcEnterOn: propertyModelBar, propertyBarActions), as the Scenario Lab's
+   head did on Day 18; once a price is typed it stays where it is as a
+   secondary, so nothing above the box the reader is typing in changes height
+   (a box on a desk's first screen, at the page's top, could not be scrolled
+   back by stayPut), and the bar's action is the primary again. A real link
+   to the box: with no script it is not offered (styles.css), as the served
+   page's box is words; a modified click opens the box's own address, where
+   the arrival puts the keyboard in it (propertyArrivalSection,
+   71-property-models.js). A plain click does the arrival's own four steps
+   here, at once and inside the tap, so a phone raises its keyboard and a
+   second press works as the first did. */
+const PC_ENTER_WORDS = 'Enter my figures';
+let pcEnterOn = false;
+function pcEnterLink(primary) {
+  return el('div', { class: 'pc-enter-row' }, el('a', { class: `btn ${primary ? 'btn-primary' : 'btn-ghost'} pc-enter`, id: 'pc-enter', href: '#d-price',
+    onclick: (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
+      const field = document.getElementById('d-price');
+      if (!field) return;
+      e.preventDefault();
+      pcShowFor(field);
+      (field.closest('.assumption') || field).scrollIntoView({ block: 'center', behavior: 'instant' });
+      field.focus({ preventScroll: true });
+      field.select?.();
+    } }, PC_ENTER_WORDS));
+}
 VIEWS.property = () => {
   /* A part of the full model the address names opens the full model
      (QT-003), before the section or the box is looked for. */
@@ -3784,8 +3822,22 @@ VIEWS.property = () => {
   /* The one head every product page wears (pageHead, 36-layouts.js). Its
      second line — what the model covers — is a drawer under it (N3, D18):
      the top of the page is the deal and its answer, the method a tap away. */
+  /* Continue the deal this tab opened on, or start a new property: asked
+     here, before the head, so the head knows whether "Enter my figures"
+     stands under its lede; drawn below, above the inputs. */
+  const resume = propertyResumeChoice(d, arrival);
+  const full = pcViewIsFull();
+  const enterRow = !full && !resume;
+  /* And not while a name is asked for: that form's Save is the one to press
+     (pmNameForm, 71-property-models.js), as on the Lab (labDraw). */
+  pcEnterOn = enterRow && inputIsSeeded(d, 'price') && !PM_NAME;
   /* The lede says the outcome (the owner's Day 20 wording, QT-D20-01, 2 Nov 2026, held to the head's one line; was "What owning this property would do to your cash, from the figures you enter."). */
-  wrap.append(pageHead({ title: 'Turn a property into a financial model', lede: 'See the cash needed, the monthly cost and how assumptions change the result.' }));
+  const head = pageHead({ title: 'Turn a property into a financial model', lede: 'See the cash needed, the monthly cost and how assumptions change the result.' });
+  /* Inside the head's text, under the lede: beside it the lede would lose its
+     one line, and a block of its own after the head would fall out of the
+     head's rows on a wide screen (styles.css, .pc-page from 1366px). */
+  if (enterRow) head.querySelector('.page-hd-text').append(pcEnterLink(pcEnterOn));
+  wrap.append(head);
   wrap.append(el('details', { class: 'pc-more pc-more-page' }, [
     el('summary', { class: 'pc-more-sum' }, 'What this calculator models'),
     /* No comparison with other tools (none was surveyed) and no "true"
@@ -3822,14 +3874,12 @@ VIEWS.property = () => {
      illustrative default again; and work kept nowhere else is kept aside
      before it is replaced. The report paywall's buttons at the page's end
      were once its only filled ones, 15,000px down. */
-  wrap.append(propertyModelBar(d));
+  wrap.append(propertyModelBar(d, { quiet: pcEnterOn }));
   /* Continue the deal this tab opened on, or start a new property: once,
      above the inputs, where a returning reader arrives (propertyResumeChoice,
-     71-property-models.js). */
-  const resume = propertyResumeChoice(d, arrival);
+     71-property-models.js; asked above, before the head). */
   if (resume) wrap.append(resume);
   /* QUICK MODEL | FULL MODEL, at the top of the inputs (QT-003). */
-  const full = pcViewIsFull();
   wrap.append(pcViewSwitch(full));
   if (!full) {
     wrap.classList.add('pc-page-quick');

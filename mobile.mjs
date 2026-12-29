@@ -5665,6 +5665,71 @@ for (const w of [360, 390]) {
         [r.page, 'illustrative defaults', 'the sample label'], [r.page, 'not advice', 'the limitations line'], [r.cards.find(c => c.key === 'safe')?.text || '', 'estimated lines', 'the cash required\'s estimated lines']];
       for (const [hay, want, what] of need) if (!hay.includes(want)) fails.push(`${at}: ${what} ("${want}") is not in sight`);
       if (!r.other || r.other.open) fails.push(`${at}: the other running costs ${r.other ? 'stand open' : 'are not drawn'}`);
+      /* "ENTER MY FIGURES" (the customer-journey review of 30 Dec 2026;
+         pcEnterLink, 75-property-grade.js). On a first visit: the page's one
+         primary in sight (the Lab's selector, the bar's filled action with
+         it), in the head under the lede, a 44px link to #d-price. Pressed,
+         twice (a second press works as the first): the keyboard in the
+         purchase price box, the box whole between the top bar and the action
+         bar. At 390 in the page's font, a price typed: the button still in
+         its place as a secondary, the box where it was, Save the primary
+         again. At 1440 in the page's font, the sample saved with its price
+         untouched: while the name is asked for, that form's Save the one
+         primary; saved, "Enter my figures" the one primary and Compare
+         scenarios a secondary. Fails on 8fa698e38: no button, the price box
+         1,537px down at 390. */
+      {
+        const PEEK = `(() => {
+          const shown = (n) => !!n && n.getClientRects().length > 0 && getComputedStyle(n).visibility !== 'hidden';
+          const dock = document.querySelector('body > .dock'), tb = document.querySelector('.topbar');
+          const a = document.getElementById('pc-enter'), ab = a && shown(a) ? a.getBoundingClientRect() : null;
+          const n = document.getElementById('d-price'), b = n ? n.getBoundingClientRect() : null;
+          return { prim: [...document.querySelectorAll('#views .btn-primary, body > .dock .btn-primary, body > .dock .ls-act-primary')].filter(shown).map(x => x.textContent.trim()),
+            bar: (() => { const s = document.getElementById('wb-property-save'); return s ? { words: s.textContent.trim(), primary: s.classList.contains('btn-primary') } : null; })(),
+            a: a ? { tag: a.tagName, href: a.getAttribute('href'), words: a.textContent.trim(), primary: a.classList.contains('btn-primary'), underLede: !!a.closest('.page-hd .page-hd-text') && !!a.closest('.page-hd-text').querySelector('.page-lede') && (a.closest('.page-hd-text').querySelector('.page-lede').getBoundingClientRect().bottom <= (ab ? ab.top + 1 : -1)),
+              w: ab ? Math.round(ab.width) : 0, h: ab ? Math.round(ab.height) : 0, t: ab ? Math.round(ab.top) : null, b: ab ? Math.round(ab.bottom) : null } : null,
+            focus: document.activeElement?.id || null, box: b ? [Math.round(b.top), Math.round(b.bottom)] : null, value: n?.value ?? null,
+            ceil: tb && shown(tb) && ['sticky', 'fixed'].includes(getComputedStyle(tb).position) ? Math.round(tb.getBoundingClientRect().bottom) : 0,
+            floor: dock && shown(dock) && getComputedStyle(dock).position === 'fixed' ? Math.round(dock.getBoundingClientRect().top) : innerHeight };
+        })()`;
+        const e0 = await ev(PEEK);
+        if (JSON.stringify(e0.prim) !== JSON.stringify(['Enter my figures'])) fails.push(`${at}: the primaries in sight on a first visit are ${JSON.stringify(e0.prim)}, not the one "Enter my figures"`);
+        if (!e0.a || e0.a.tag !== 'A' || e0.a.href !== '#d-price' || e0.a.words !== 'Enter my figures') fails.push(`${at}: "Enter my figures" is ${e0.a ? `${e0.a.tag} "${e0.a.words}" to ${e0.a.href}` : 'not drawn'}, not a link to #d-price`);
+        else {
+          if (!e0.a.underLede) fails.push(`${at}: "Enter my figures" does not stand in the head under the lede`);
+          if (e0.a.w < 43.5 || e0.a.h < 43.5 || e0.a.t == null || e0.a.t < e0.ceil || e0.a.b > e0.floor) fails.push(`${at}: "Enter my figures" is ${e0.a.w}×${e0.a.h} at ${e0.a.t}–${e0.a.b}px, not a whole 44px target on the first screen (${e0.ceil}–${e0.floor}px)`);
+          for (const press of [1, 2]) {
+            if (press === 2) await ev(`(() => { document.activeElement?.blur?.(); scrollTo({ top: 0, behavior: 'instant' }); return true; })()`);
+            const e1 = await ev(`(async () => { document.getElementById('pc-enter').click(); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); await new Promise(r => setTimeout(r, 150)); return ${PEEK}; })()`);
+            if (e1.focus !== 'd-price' || !e1.box || e1.box[0] < e1.ceil || e1.box[1] > e1.floor) fails.push(`${at}: press ${press} of "Enter my figures" leaves the keyboard on #${e1.focus} and the price box at ${e1.box ? e1.box.join('–') : 'nowhere'}px, not whole between ${e1.ceil} and ${e1.floor}px`);
+          }
+          if (w === 390 && !font) {
+            const before = (await ev(PEEK)).box;
+            await send('Input.insertText', { text: '612000' }, sessionId);
+            let e2 = null;
+            for (let i = 0; i < 20; i++) { await sleep(200); e2 = await ev(PEEK); if (e2.a && !e2.a.primary) break; }
+            if (e2.value !== '612000' || e2.focus !== 'd-price') fails.push(`${at}: typed 612000 into the price box, which reads "${e2.value}" with the keyboard on #${e2.focus}`);
+            if (!e2.a || e2.a.primary || !e2.a.underLede) fails.push(`${at}: once a price is typed "Enter my figures" is ${e2.a ? (e2.a.primary ? 'still the primary' : 'not under the lede') : 'gone'}, not a secondary in its place`);
+            if (e2.prim[0] !== 'Save this property') fails.push(`${at}: once a price is typed the primaries in sight are ${JSON.stringify(e2.prim)}, not "Save this property" first`);
+            if (before && e2.box && Math.abs(e2.box[0] - before[0]) > 2) fails.push(`${at}: the price box moved from ${before[0]}px to ${e2.box[0]}px on screen as the price was typed`);
+            said.push(`${at} "Enter my figures" at ${e0.a.t}–${e0.a.b}px, the price box at ${before ? before.join('–') : '?'}px pressed`);
+          }
+          if (w === 1440 && !font) {
+            await ev(`(() => { scrollTo({ top: 0, behavior: 'instant' }); document.getElementById('wb-property-save').click(); return true; })()`);
+            let s1 = null;
+            for (let i = 0; i < 20; i++) { await sleep(150); s1 = await ev(`(() => ({ form: !!document.getElementById('pm-name-save'), peek: ${PEEK} }))()`); if (s1.form) break; }
+            if (!s1.form) fails.push(`${at}: Save this property opened no name form`);
+            else {
+              if (JSON.stringify(s1.peek.prim) !== JSON.stringify(['Save'])) fails.push(`${at}: while the name is asked for the primaries in sight are ${JSON.stringify(s1.peek.prim)}, not the form's one "Save"`);
+              await ev(`(() => { document.getElementById('pm-name-save').click(); return true; })()`);
+              let s2 = null;
+              for (let i = 0; i < 20; i++) { await sleep(150); s2 = await ev(PEEK); if (s2.bar && s2.bar.words === 'Compare scenarios') break; }
+              if (!s2.bar || s2.bar.words !== 'Compare scenarios' || s2.bar.primary) fails.push(`${at}: the sample saved, the work bar's action is ${s2.bar ? `"${s2.bar.words}"${s2.bar.primary ? ', a primary' : ''}` : 'not drawn'}, not a secondary "Compare scenarios"`);
+              if (JSON.stringify(s2.prim) !== JSON.stringify(['Enter my figures'])) fails.push(`${at}: the sample saved with its price untouched, the primaries in sight are ${JSON.stringify(s2.prim)}, not the one "Enter my figures"`);
+            }
+          }
+        }
+      }
       if (w >= 640) continue;
       /* A phone: the results first, then the boxes; 44px targets; the bar. */
       if (r.bar.length !== 3 || !/^Analyse/.test(r.bar[0]) || !/^Compare/.test(r.bar[1]) || !/^Save/.test(r.bar[2])) fails.push(`${at}: the action bar reads ${JSON.stringify(r.bar)}`);
