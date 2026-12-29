@@ -48107,8 +48107,9 @@ function propertyResumeChoice(d = State.deal, arrival = null) {
   return box;
 }
 
-/* quiet: "Enter my figures" is the page's one primary for the time (pcEnterOn,
-   75-property-grade.js), and the bar's action — Save, or Compare scenarios
+/* quiet: while the price is the sample's (pcSaveQuiet, 75-property-grade.js)
+   "Enter my figures", or this bar's name form's Save while it is open, is
+   the page's one primary, and the bar's action — Save, or Compare scenarios
    for a property saved with the sample's price — is a secondary. */
 function propertyModelBar(d = State.deal, { quiet = false } = {}) {
   const st = propertyStatus(d);
@@ -53744,10 +53745,11 @@ function propertyBarActions() {
       if (!pcViewIsFull()) pcSwitchView(true);
       goToPropertySection('scenarios', { focus: '#pm-sc-title' });
     } },
-    /* The bar's one filled action, except while "Enter my figures" is the
-       page's primary (pcEnterOn): the sample's figures are not the reader's
-       yet, as the Scenario Lab's bar Save is not filled. */
-    { id: 'ls-act-save', label: 'Save this', icon: 'bookmark', primary: !(quick && pcEnterOn), disabled: !can,
+    /* The bar's one filled action, except while the price is the sample's
+       (pcSaveQuiet): "Enter my figures" or the name form's Save leads, and
+       the sample's figures are not the reader's yet, as the Scenario Lab's
+       bar Save is not filled. */
+    { id: 'ls-act-save', label: 'Save this', icon: 'bookmark', primary: !(quick && pcSaveQuiet), disabled: !can,
       aria: !can ? 'Saved in this browser' : st.kind === 'model' && st.sc ? 'Save this scenario' : 'Save this property',
       said: 'Saved in this browser — change a figure to save it again.', onclick: () => pmSaveProperty({ key: 'bar-save', returnId: 'ls-act-save', focus: ['#ls-act-save', '#pm-status'] }) },
   ];
@@ -54612,10 +54614,11 @@ function pcQuickElsLink() {
    about a deal that is not the reader's. Under the lede, in the Quick model,
    and not while the tab's "Continue, or start a new property?" is waiting
    for an answer (that question is not jumped past). While the price is still
-   the sample's it is the page's one primary, and the work bar's Save or
-   Compare scenarios and the phone bar's Save are secondaries beside it
-   (pcEnterOn: propertyModelBar, propertyBarActions), as the Scenario Lab's
-   head did on Day 18; once a price is typed it stays where it is as a
+   the sample's the work bar's Save or Compare scenarios and the phone bar's
+   Save are secondaries (pcSaveQuiet: propertyModelBar, propertyBarActions),
+   as the Scenario Lab's head did on Day 18, and it is the page's one primary
+   (pcEnterOn) except while the bar's own name form is open, whose Save is
+   then the one; once a price is typed it stays where it is as a
    secondary, so nothing above the box the reader is typing in changes height
    (a box on a desk's first screen, at the page's top, could not be scrolled
    back by stayPut), and the bar's action is the primary again. A real link
@@ -54626,7 +54629,15 @@ function pcQuickElsLink() {
    here, at once and inside the tap, so a phone raises its keyboard and a
    second press works as the first did. */
 const PC_ENTER_WORDS = 'Enter my figures';
-let pcEnterOn = false;
+let pcEnterOn = false, pcSaveQuiet = false;
+/* The work bar's name form, open on this page: only its keys and its page,
+   as pmNameForm draws it (71-property-models.js), so a form left open
+   elsewhere (My properties' Rename, the full model's scenarios) changes
+   nothing here. */
+function pcBarNaming() {
+  const n = PM_NAME;
+  return !!n && n.page === pageOnScreen() && (n.key === 'bar-save' || n.key === 'bar-scenario');
+}
 function pcEnterLink(primary) {
   return el('div', { class: 'pc-enter-row' }, el('a', { class: `btn ${primary ? 'btn-primary' : 'btn-ghost'} pc-enter`, id: 'pc-enter', href: '#d-price',
     onclick: (e) => {
@@ -54673,9 +54684,12 @@ VIEWS.property = () => {
   const resume = propertyResumeChoice(d, arrival);
   const full = pcViewIsFull();
   const enterRow = !full && !resume;
-  /* And not while a name is asked for: that form's Save is the one to press
-     (pmNameForm, 71-property-models.js), as on the Lab (labDraw). */
-  pcEnterOn = enterRow && inputIsSeeded(d, 'price') && !PM_NAME;
+  /* The bar's and the phone bar's Save step down while the price is the
+     sample's, the name form open or not; and the link is the primary except
+     while the bar's name form is open: that form's Save is the one to press,
+     as on the Lab (labDraw). */
+  pcSaveQuiet = enterRow && inputIsSeeded(d, 'price');
+  pcEnterOn = pcSaveQuiet && !pcBarNaming();
   /* The lede says the outcome (the owner's Day 20 wording, QT-D20-01, 2 Nov 2026, held to the head's one line; was "What owning this property would do to your cash, from the figures you enter."). */
   const head = pageHead({ title: 'Turn a property into a financial model', lede: 'See the cash needed, the monthly cost and how assumptions change the result.' });
   /* Inside the head's text, under the lede: beside it the lede would lose its
@@ -54719,7 +54733,7 @@ VIEWS.property = () => {
      illustrative default again; and work kept nowhere else is kept aside
      before it is replaced. The report paywall's buttons at the page's end
      were once its only filled ones, 15,000px down. */
-  wrap.append(propertyModelBar(d, { quiet: pcEnterOn }));
+  wrap.append(propertyModelBar(d, { quiet: pcSaveQuiet }));
   /* Continue the deal this tab opened on, or start a new property: once,
      above the inputs, where a returning reader arrives (propertyResumeChoice,
      71-property-models.js; asked above, before the head). */

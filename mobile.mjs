@@ -5673,11 +5673,15 @@ for (const w of [360, 390]) {
          purchase price box, the box whole between the top bar and the action
          bar. At 390 in the page's font, a price typed: the button still in
          its place as a secondary, the box where it was, Save the primary
-         again. At 1440 in the page's font, the sample saved with its price
-         untouched: while the name is asked for, that form's Save the one
-         primary; saved, "Enter my figures" the one primary and Compare
-         scenarios a secondary. Fails on 8fa698e38: no button, the price box
-         1,537px down at 390. */
+         again. At 360 in the page's font, the action bar's Save this
+         pressed: while the name is asked for, that form's Save the one
+         primary (the action bar's and the work bar's Save secondaries);
+         cancelled, "Enter my figures" again. At 1440 in the page's font, the
+         sample saved with its price untouched: while the name is asked for,
+         that form's Save the one primary; saved, "Enter my figures" the one
+         primary and Compare scenarios a secondary; a name form left open
+         under another key changes nothing. Fails on 8fa698e38: no button,
+         the price box 1,537px down at 390. */
       {
         const PEEK = `(() => {
           const shown = (n) => !!n && n.getClientRects().length > 0 && getComputedStyle(n).visibility !== 'hidden';
@@ -5714,6 +5718,19 @@ for (const w of [360, 390]) {
             if (before && e2.box && Math.abs(e2.box[0] - before[0]) > 2) fails.push(`${at}: the price box moved from ${before[0]}px to ${e2.box[0]}px on screen as the price was typed`);
             said.push(`${at} "Enter my figures" at ${e0.a.t}–${e0.a.b}px, the price box at ${before ? before.join('–') : '?'}px pressed`);
           }
+          if (w === 360 && !font) {
+            await ev(`(() => { document.getElementById('ls-act-save').click(); return true; })()`);
+            let n1 = null;
+            for (let i = 0; i < 20; i++) { await sleep(150); n1 = await ev(`(() => ({ form: !!document.getElementById('pm-name-save'), peek: ${PEEK} }))()`); if (n1.form) break; }
+            if (!n1.form) fails.push(`${at}: the action bar's Save this opened no name form`);
+            else {
+              if (JSON.stringify(n1.peek.prim) !== JSON.stringify(['Save'])) fails.push(`${at}: while the name is asked for from the action bar the primaries in sight are ${JSON.stringify(n1.peek.prim)}, not the form's one "Save"`);
+              await ev(`(() => { document.getElementById('pm-name-cancel').click(); return true; })()`);
+              let n2 = null;
+              for (let i = 0; i < 20; i++) { await sleep(150); n2 = await ev(`(() => ({ form: !!document.getElementById('pm-name-save'), peek: ${PEEK} }))()`); if (!n2.form) break; }
+              if (n2.form || JSON.stringify(n2.peek.prim) !== JSON.stringify(['Enter my figures'])) fails.push(`${at}: the name form cancelled, ${n2.form ? 'it is still open' : `the primaries in sight are ${JSON.stringify(n2.peek.prim)}, not the one "Enter my figures"`}`);
+            }
+          }
           if (w === 1440 && !font) {
             await ev(`(() => { scrollTo({ top: 0, behavior: 'instant' }); document.getElementById('wb-property-save').click(); return true; })()`);
             let s1 = null;
@@ -5726,6 +5743,12 @@ for (const w of [360, 390]) {
               for (let i = 0; i < 20; i++) { await sleep(150); s2 = await ev(PEEK); if (s2.bar && s2.bar.words === 'Compare scenarios') break; }
               if (!s2.bar || s2.bar.words !== 'Compare scenarios' || s2.bar.primary) fails.push(`${at}: the sample saved, the work bar's action is ${s2.bar ? `"${s2.bar.words}"${s2.bar.primary ? ', a primary' : ''}` : 'not drawn'}, not a secondary "Compare scenarios"`);
               if (JSON.stringify(s2.prim) !== JSON.stringify(['Enter my figures'])) fails.push(`${at}: the sample saved with its price untouched, the primaries in sight are ${JSON.stringify(s2.prim)}, not the one "Enter my figures"`);
+              /* A name form left open under another key — the full model's
+                 "Save this property first", left by pressing Quick model —
+                 is not this bar's: it changes nothing here. */
+              const s3 = await ev(`(async () => { PM_NAME = { key: 'sc-first', label: 'Name', value: '', submit: 'Save', page: pageOnScreen() }; render();
+                await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); const p = ${PEEK}; PM_NAME = null; render(); return p; })()`);
+              if (JSON.stringify(s3.prim) !== JSON.stringify(['Enter my figures'])) fails.push(`${at}: with another page part's name form left open the primaries in sight are ${JSON.stringify(s3.prim)}, not the one "Enter my figures"`);
             }
           }
         }

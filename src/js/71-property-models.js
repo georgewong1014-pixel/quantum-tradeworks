@@ -819,8 +819,9 @@ function propertyResumeChoice(d = State.deal, arrival = null) {
   return box;
 }
 
-/* quiet: "Enter my figures" is the page's one primary for the time (pcEnterOn,
-   75-property-grade.js), and the bar's action — Save, or Compare scenarios
+/* quiet: while the price is the sample's (pcSaveQuiet, 75-property-grade.js)
+   "Enter my figures", or this bar's name form's Save while it is open, is
+   the page's one primary, and the bar's action — Save, or Compare scenarios
    for a property saved with the sample's price — is a secondary. */
 function propertyModelBar(d = State.deal, { quiet = false } = {}) {
   const st = propertyStatus(d);
