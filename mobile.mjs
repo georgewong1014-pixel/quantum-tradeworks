@@ -5749,6 +5749,22 @@ for (const w of [360, 390]) {
               const s3 = await ev(`(async () => { PM_NAME = { key: 'sc-first', label: 'Name', value: '', submit: 'Save', page: pageOnScreen() }; render();
                 await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); const p = ${PEEK}; PM_NAME = null; render(); return p; })()`);
               if (JSON.stringify(s3.prim) !== JSON.stringify(['Enter my figures'])) fails.push(`${at}: with another page part's name form left open the primaries in sight are ${JSON.stringify(s3.prim)}, not the one "Enter my figures"`);
+              /* Full model pressed at the page's top, Start here hidden: the
+                 head draws the same above the switch in both views, so the
+                 switch stays where it was pressed (stayPut cannot scroll above
+                 the top); in the full model the link a secondary, the bar's
+                 action the primary. Fails on 1742d9a0e: the switch 56px up. */
+              const v0 = await ev(`(async () => { store.write('startHere', { ...startHereHidden(), property: new Date().toISOString() }); render(); scrollTo({ top: 0, behavior: 'instant' });
+                await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); const s = document.getElementById('pc-view-full'); return s ? Math.round(s.getBoundingClientRect().top) : null; })()`);
+              await ev(`(() => { document.getElementById('pc-view-full').click(); return true; })()`);
+              let v1 = null;
+              for (let i = 0; i < 20; i++) { await sleep(150); v1 = await ev(`(() => { const s = document.getElementById('pc-view-full'); return { full: document.querySelectorAll('.pc-page .pc-sec').length > 0, top: s ? Math.round(s.getBoundingClientRect().top) : null, y: Math.round(scrollY), peek: ${PEEK} }; })()`); if (v1.full) break; }
+              if (!v1.full) fails.push(`${at}: Full model pressed, the full model was not drawn`);
+              else {
+                if (v0 == null || v1.top == null || Math.abs(v1.top - v0) > 2) fails.push(`${at}: Full model pressed at the page's top with Start here hidden, the switch moved from ${v0}px to ${v1.top}px on screen (scrolled ${v1.y}px)`);
+                if (!v1.peek.a || v1.peek.a.primary || !v1.peek.a.underLede) fails.push(`${at}: in the full model "Enter my figures" is ${v1.peek.a ? (v1.peek.a.primary ? 'a primary' : 'not under the lede') : 'not drawn'}, not a secondary under the lede`);
+                if (!v1.peek.bar || !v1.peek.bar.primary) fails.push(`${at}: in the full model the work bar's action is ${v1.peek.bar ? `"${v1.peek.bar.words}", not a primary` : 'not drawn'}`);
+              }
             }
           }
         }

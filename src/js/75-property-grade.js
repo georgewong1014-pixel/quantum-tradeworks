@@ -3765,9 +3765,13 @@ function pcQuickElsLink() {
    headline, one short explanation, one primary button). On a phone the Quick
    model sets the sample's answer first and its boxes after it, so a first
    visit's purchase price box stood 1,537px down at 390px, under four results
-   about a deal that is not the reader's. Under the lede, in the Quick model,
-   and not while the tab's "Continue, or start a new property?" is waiting
-   for an answer (that question is not jumped past). While the price is still
+   about a deal that is not the reader's. Under the lede, and not while the
+   tab's "Continue, or start a new property?" is waiting for an answer (that
+   question is not jumped past). In both views, so pressing Quick model or
+   Full model changes nothing above the switch that the head draws (a switch
+   pressed at a desk's page top, Start here hidden, could not be scrolled
+   back by stayPut); in the full model always a secondary, its bar's Save
+   the primary as before. In the Quick model, while the price is still
    the sample's the work bar's Save or Compare scenarios and the phone bar's
    Save are secondaries (pcSaveQuiet: propertyModelBar, propertyBarActions),
    as the Scenario Lab's head did on Day 18, and it is the page's one primary
@@ -3837,12 +3841,12 @@ VIEWS.property = () => {
      stands under its lede; drawn below, above the inputs. */
   const resume = propertyResumeChoice(d, arrival);
   const full = pcViewIsFull();
-  const enterRow = !full && !resume;
-  /* The bar's and the phone bar's Save step down while the price is the
-     sample's, the name form open or not; and the link is the primary except
-     while the bar's name form is open: that form's Save is the one to press,
-     as on the Lab (labDraw). */
-  pcSaveQuiet = enterRow && inputIsSeeded(d, 'price');
+  const enterRow = !resume;
+  /* In the Quick model, the bar's and the phone bar's Save step down while
+     the price is the sample's, the name form open or not; and the link is the
+     primary except while the bar's name form is open: that form's Save is
+     the one to press, as on the Lab (labDraw). */
+  pcSaveQuiet = !full && enterRow && inputIsSeeded(d, 'price');
   pcEnterOn = pcSaveQuiet && !pcBarNaming();
   /* The lede says the outcome (the owner's Day 20 wording, QT-D20-01, 2 Nov 2026, held to the head's one line; was "What owning this property would do to your cash, from the figures you enter."). */
   const head = pageHead({ title: 'Turn a property into a financial model', lede: 'See the cash needed, the monthly cost and how assumptions change the result.' });
