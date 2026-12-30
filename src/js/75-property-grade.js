@@ -2901,10 +2901,11 @@ function propertyBarActions() {
     } },
     /* Never the filled one, as the Scenario Lab's phone bar Save is not
        (labBarActions): the page's own primary — "Enter my figures", the work
-       bar's Save, an open name form's Save or "Continue this property"
-       (pcPrimaries) — is the one. Filled here too, a phone showed two or
-       three: this and the work bar's Save, for the same save (30 Dec 2026,
-       the PR #22 review; measured on 7fa25bce4 in 12 of 14 states at 390). */
+       bar's Save or Compare scenarios, an open name form's Save, or "Continue
+       this property" / "this deal" (pcPrimaries) — is the one. Filled here
+       too, a phone showed two or three: this and the work bar's Save, for
+       the same save (30 Dec 2026, the PR #22 review; measured on 7fa25bce4
+       in 12 of 14 states at 390). */
     { id: 'ls-act-save', label: 'Save this', icon: 'bookmark', disabled: !can,
       aria: !can ? 'Saved in this browser' : st.kind === 'model' && st.sc ? 'Save this scenario' : 'Save this property',
       said: 'Saved in this browser — change a figure to save it again.', onclick: () => pmSaveProperty({ key: 'bar-save', returnId: 'ls-act-save', focus: ['#ls-act-save', '#pm-status'] }) },
@@ -3793,11 +3794,12 @@ let pcSaveQuiet = false;
    review: two at 1440 in 6 of 14 states, two or three at 390 in 12, measured
    on 7fa25bce4). A question the page is waiting on is the one to answer: an
    open name form's Save (the work bar's, a scenario's, the proposal's; the
-   "saved in another tab" Save over it) or "Continue this property". While
-   one is in sight, "Enter my figures" and the work bar's Save or Compare
-   scenarios are secondaries, as the Scenario Lab's head is while its name
-   form is open (labDraw). Otherwise the link leads while the price is the
-   sample's (pcSaveQuiet) and the bar's action after. Read from what is
+   "saved in another tab" Save over it) or "Continue this property" ("this
+   deal" when it is not saved). While one is in sight, "Enter my figures"
+   and the work bar's Save or Compare scenarios are secondaries, as the
+   Scenario Lab's head is while its name form is open (labDraw). Otherwise
+   the link leads while the price is the sample's (pcSaveQuiet) and the
+   bar's action after. Read from what is
    drawn, not from PM_NAME, so a form left open elsewhere — My properties'
    Rename, or a scenario's in the full model when the Quick model is on —
    changes nothing. In sight: on a phone the full model shows one section at
@@ -3807,9 +3809,14 @@ let pcSaveQuiet = false;
 function pcPrimaries(root = document.querySelector('#views .pc-page')) {
   if (!root) return;
   const form = root.querySelector('#pm-name-save'), sec = form?.closest('.pc-sec');
-  const asking = !!root.querySelector('#pm-resume-continue')
-    || (!!form && (!sec || !lsPhone() || sec.classList.contains('is-on')));
+  const naming = !!form && (!sec || !lsPhone() || sec.classList.contains('is-on'));
+  const resume = root.querySelector('#pm-resume-continue');
+  const asking = naming || !!resume;
   const lead = (n, on) => { if (!n) return; n.classList.toggle('btn-primary', on); n.classList.toggle('btn-ghost', !on); };
+  /* Both at once — the work bar's Save pressed while "Continue this
+     property" (or "this deal") waits: the form, opened after the question
+     was asked, is the one to answer. */
+  lead(resume, !naming);
   lead(root.querySelector('#pc-enter'), pcSaveQuiet && !asking);
   lead(root.querySelector('#wb-property-save'), !pcSaveQuiet && !asking);
 }

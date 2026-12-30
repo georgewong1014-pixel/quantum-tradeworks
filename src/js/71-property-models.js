@@ -822,8 +822,8 @@ function propertyResumeChoice(d = State.deal, arrival = null) {
 /* quiet: while the price is the sample's (pcSaveQuiet, 75-property-grade.js)
    "Enter my figures" is the page's one primary, and the bar's action — Save,
    or Compare scenarios for a property saved with the sample's price — is a
-   secondary. A name form or "Continue this property" in sight outranks
-   both, settled once the page is drawn (pcPrimaries). */
+   secondary. A name form or "Continue this property" ("this deal") in sight
+   outranks both, settled once the page is drawn (pcPrimaries). */
 function propertyModelBar(d = State.deal, { quiet = false } = {}) {
   const st = propertyStatus(d);
   const bar = el('section', { class: 'card pm-bar ls-bar', 'aria-label': 'The property on the calculator' });

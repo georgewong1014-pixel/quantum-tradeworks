@@ -5685,7 +5685,9 @@ for (const w of [360, 390]) {
          (30 Dec 2026, pcPrimaries; the action bar's Save never one, as the
          Lab's): at 390 in the page's font, with the price typed, the work
          bar's Save alone; the name asked for from the action bar, the form's
-         Save alone; the page opened again, "Continue this deal" alone; the
+         Save alone and the work bar's Save not moved (its own row, filled or
+         not); the page opened again, "Continue this deal" alone, and with
+         the name asked for over it the form's Save alone; the
          full model, the work bar's Save alone; its Scenarios chosen and "Save
          this property first" pressed, the form's Save alone, and with
          Acquisition chosen (the form out of sight, no redraw) the work bar's
@@ -5732,16 +5734,22 @@ for (const w of [360, 390]) {
               let v = null;
               for (let i = 0; i < 25; i++) {
                 await sleep(150);
-                v = await ev(`(() => ({ form: !!document.getElementById('pm-name-save'), resume: !!document.getElementById('pm-resume'), full: document.querySelectorAll('.pc-page .pc-sec').length > 0, peek: ${PEEK} }))()`);
+                v = await ev(`(() => ({ form: !!document.getElementById('pm-name-save'), resume: !!document.getElementById('pm-resume'), full: document.querySelectorAll('.pc-page .pc-sec').length > 0,
+                  row: (() => { const s = document.getElementById('wb-property-save'), a = s?.closest('.pm-acts'); if (!s || !a) return null; const b = s.getBoundingClientRect(); return [Math.round(b.top + scrollY), Math.round(b.width), Math.round(a.getBoundingClientRect().height)]; })(),
+                  peek: ${PEEK} }))()`);
                 if (cond(v)) break;
               }
               return v;
             };
             const one = (v, want, what) => { if (JSON.stringify(v.peek.prim) !== JSON.stringify([want])) fails.push(`${at}: ${what}, the primaries in sight are ${JSON.stringify(v.peek.prim)}, not the one "${want}"`); };
+            const o0 = await waitPeek(() => true);
             await ev(`(() => { document.getElementById('ls-act-save').click(); return true; })()`);
             const o1 = await waitPeek(v => v.form);
             if (!o1.form) fails.push(`${at}: with a price typed, the action bar's Save this opened no name form`);
-            else one(o1, 'Save', 'with a price typed and the name asked for');
+            else {
+              one(o1, 'Save', 'with a price typed and the name asked for');
+              if (!o0.row || !o1.row || o0.row.some((x, i) => Math.abs(x - o1.row[i]) > 1)) fails.push(`${at}: with a price typed, the name form opening moved the work bar's Save (its top, its width, the buttons' height: ${JSON.stringify(o0.row)} → ${JSON.stringify(o1.row)})`);
+            }
             await ev(`(() => { document.getElementById('pm-name-cancel')?.click(); return true; })()`);
             one(await waitPeek(v => !v.form), 'Save this property', 'with a price typed and the name form cancelled');
             await load('/property/calculator');
@@ -5749,6 +5757,12 @@ for (const w of [360, 390]) {
             if (!o3.resume) fails.push(`${at}: the page opened again on a deal not saved, without "Continue, or start a new property?"`);
             else {
               one(o3, 'Continue this deal', 'with "Continue, or start a new property?" waiting');
+              await ev(`(() => { document.getElementById('ls-act-save').click(); return true; })()`);
+              const r1 = await waitPeek(v => v.form);
+              if (!r1.form) fails.push(`${at}: with "Continue, or start a new property?" waiting, the action bar's Save this opened no name form`);
+              else one(r1, 'Save', 'with "Continue, or start a new property?" waiting and the name asked for');
+              await ev(`(() => { document.getElementById('pm-name-cancel')?.click(); return true; })()`);
+              one(await waitPeek(v => !v.form), 'Continue this deal', 'with that name form cancelled and the question still waiting');
               await ev(`(() => { document.getElementById('pm-resume-continue').click(); return true; })()`);
               await waitPeek(v => !v.resume);
               await ev(`(() => { document.getElementById('pc-view-full').click(); return true; })()`);

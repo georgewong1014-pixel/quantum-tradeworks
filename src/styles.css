@@ -4128,9 +4128,10 @@ table.dt thead th .cmp-yearend { display: inline-block; margin-top: 2px; font-we
 .pm-links { display: inline-flex; flex-wrap: wrap; gap: 4px; margin-left: auto; }
 @media (max-width: 560px) {
   .pm-bar { padding: var(--md); }
-  /* The bar's action on a row of its own, filled or not (pcPrimaries): keyed
-     on its class, it left the row as a name form opened after a price was
-     typed, and the buttons and the form under them moved up a row. */
+  /* The bar's action on a row of its own, filled or not: pcPrimaries steps it
+     down while a name form is open, and keyed on its class it would leave
+     the row as the form opened after a price was typed, the buttons and the
+     form under them moving up a row. */
   .pm-acts > #wb-property-save { flex: 1 1 100%; }
   .pm-acts .select { flex: 1 1 100%; }
   .pm-links { margin-left: 0; }

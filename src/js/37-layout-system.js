@@ -146,7 +146,8 @@ function lsOpenEvidence(details) {
    site's navigation: no new tab bar (the owner's decision). At most three,
    each a 44px target, the conversion last; filled (primary) only on a page
    with no primary of its own — neither the calculator's nor the Scenario
-   Lab's is, their page's own primary being the one (pcPrimaries). Drawn
+   Lab's is, their page's own primary being the one (the calculator's
+   pcPrimaries, the Lab's labDraw). Drawn
    into the page's dock (decisionDock, 30-charts.js), which is fixed to the
    bottom, respects the safe area, publishes its height (--dock-h) so the
    page's end is reserved above it, and goes inert behind an open drawer;
