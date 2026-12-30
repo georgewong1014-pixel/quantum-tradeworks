@@ -2271,7 +2271,26 @@ const HOME_PAGE = read(HOME);
     const n = top.split(k).length - 1;
     if (n !== 1) p.push(`/property/calculator: "${k}" is visible ${n} times, not once`);
   }
-  judge(p, `/property opens the Scenario Lab: ${said.words} visible words in <main> before the first form control (≤290), ${said.prose} of them in ${said.proseBlocks} blocks of eight or more (≤228); before it the identity line ("${said.identity}"), then the tiles ${(said.tiles || []).join(', ')}, with "They are not a property valuation or investment recommendation" in sight and the old line under the sample's name ${said.assume}; /property/calculator is served in the Quick model — no methodology, pillar table or blocker served outside a closed drawer, the worst in sight ("${said.worst}…"), the cash required and the monthly position said once (the full model, drawn: model-test qt-quick-full)`,
+  /* "ENTER MY FIGURES" (the customer-journey review of 30 Dec 2026;
+     pcEnterLink, 75-property-grade.js): a first visit's calculator is served
+     with one primary, a real link to the purchase price box standing in the
+     head under the lede, and Save a secondary beside the sample's name. Fails
+     on 8fa698e38, which serves Save as the one primary and no link to the box. */
+  {
+    const cls = (t, c) => ` ${attr(t.raw, 'class') || ''} `.includes(` ${c} `);
+    const prim = C.tags.filter(t => cls(t, 'btn-primary'));
+    const enter = C.tags.find(t => attr(t.raw, 'id') === 'pc-enter');
+    const lede = C.tags.find(t => cls(t, 'page-lede'));
+    const headEnd = C.tags.find(t => cls(t, 'pc-more-page'));
+    const save = C.tags.find(t => attr(t.raw, 'id') === 'wb-property-save');
+    if (prim.length !== 1 || prim[0] !== enter) p.push(`/property/calculator: serves the primary buttons ${JSON.stringify(prim.map(t => C.textOf(t.at, true)))}, not the one "Enter my figures"`);
+    if (!enter || enter.tag !== 'a' || attr(enter.raw, 'href') !== '#d-price' || C.textOf(enter.at) !== 'Enter my figures' || !enter.visible) p.push(`/property/calculator: "Enter my figures" is ${enter ? `${enter.tag} "${C.textOf(enter.at, true)}" to ${attr(enter.raw, 'href')}${enter.visible ? '' : ', hidden'}` : 'not served'}, not a visible link to #d-price`);
+    else if (!lede || !headEnd || enter.at < lede.at || enter.at > headEnd.at) p.push('/property/calculator: "Enter my figures" is not served in the head, under the lede and before "What this calculator models"');
+    if (!save || cls(save, 'btn-primary')) p.push(`/property/calculator: Save is ${save ? 'served as a primary beside "Enter my figures"' : 'not served'}, not a secondary`);
+    if (!C.tags.some(t => attr(t.raw, 'id') === 'd-price')) p.push('/property/calculator: serves no #d-price for "Enter my figures" to go to');
+    said.enter = !!enter;
+  }
+  judge(p, `/property opens the Scenario Lab: ${said.words} visible words in <main> before the first form control (≤290), ${said.prose} of them in ${said.proseBlocks} blocks of eight or more (≤228); before it the identity line ("${said.identity}"), then the tiles ${(said.tiles || []).join(', ')}, with "They are not a property valuation or investment recommendation" in sight and the old line under the sample's name ${said.assume}; /property/calculator is served in the Quick model — no methodology, pillar table or blocker served outside a closed drawer, the worst in sight ("${said.worst}…"), the cash required and the monthly position said once, "Enter my figures" the one primary under the lede, a link to #d-price, Save a secondary (the full model, drawn: model-test qt-quick-full)`,
     '/property is not the Scenario Lab with its identity line and four tiles first, or the calculator\'s top is not compacted (N3, D18)');
 
   /* ---- p1-questions ---- */

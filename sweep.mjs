@@ -992,7 +992,8 @@ for (const route of ROUTES) {
     p.push(`company page, on a list: primary actions ${JSON.stringify(co2)}`);
   await load(BASE + '/property/calculator');
   const calc = await ev(PRIMARIES);
-  if (calc.length !== 1) p.push(`the calculator's primary actions: ${JSON.stringify(calc)}`);
+  /* "Enter my figures" while the price is the sample's (the customer-journey review of 30 Dec 2026; pcEnterLink). */
+  if (calc.length !== 1 || calc[0].t !== 'Enter my figures' || calc[0].href !== '#d-price') p.push(`the calculator's primary actions: ${JSON.stringify(calc)} (want one "Enter my figures" to #d-price)`);
   /* On the production-like host (live.localhost): on the owner's machine the
      worker's own files are the reader's work, so /app there is never a first
      visit, whatever this browser's storage holds. */

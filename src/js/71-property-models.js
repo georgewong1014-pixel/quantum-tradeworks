@@ -819,7 +819,11 @@ function propertyResumeChoice(d = State.deal, arrival = null) {
   return box;
 }
 
-function propertyModelBar(d = State.deal) {
+/* quiet: while the price is the sample's (pcSaveQuiet, 75-property-grade.js)
+   "Enter my figures", or this bar's name form's Save while it is open, is
+   the page's one primary, and the bar's action — Save, or Compare scenarios
+   for a property saved with the sample's price — is a secondary. */
+function propertyModelBar(d = State.deal, { quiet = false } = {}) {
   const st = propertyStatus(d);
   const bar = el('section', { class: 'card pm-bar ls-bar', 'aria-label': 'The property on the calculator' });
   const status = el('p', { class: 'pm-status', id: 'pm-status', tabindex: '-1' });
@@ -843,7 +847,7 @@ function propertyModelBar(d = State.deal) {
      and leaves the property as saved (saveActiveProperty), under a button
      that read "Save this property". */
   const primary = st.kind !== 'model' || st.dirty
-    ? el('button', { class: 'btn btn-primary', id: 'wb-property-save', onclick: () => pmSaveProperty({ key: 'bar-save', returnId: 'wb-property-save' }) },
+    ? el('button', { class: quiet ? 'btn btn-ghost' : 'btn btn-primary', id: 'wb-property-save', onclick: () => pmSaveProperty({ key: 'bar-save', returnId: 'wb-property-save' }) },
       st.kind === 'model' && st.sc ? 'Save this scenario' : 'Save this property')
     /* The scenarios are a section of the full model. In the Quick model that
        section is not on the page, so the press did nothing at all: the one
@@ -854,7 +858,7 @@ function propertyModelBar(d = State.deal) {
        as they are drawn, so the arrival is at once and is taken again two
        frames later: a single smooth scroll stopped a screen short, with the
        scenarios at the foot of the window behind the summary bar. */
-    : el('button', { class: 'btn btn-primary', id: 'wb-property-save', onclick: () => {
+    : el('button', { class: quiet ? 'btn btn-ghost' : 'btn btn-primary', id: 'wb-property-save', onclick: () => {
       const opened = !pcViewIsFull();
       if (opened) pcSwitchView(true);
       goToPropertySection('scenarios', { focus: '#pm-sc-title', instant: opened });
