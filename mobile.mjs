@@ -5681,11 +5681,22 @@ for (const w of [360, 390]) {
          that form's Save the one primary; saved, "Enter my figures" the one
          primary and Compare scenarios a secondary; a name form left open
          under another key changes nothing. Fails on 8fa698e38: no button,
-         the price box 1,537px down at 390. */
+         the price box 1,537px down at 390. ONE FILLED BUTTON IN EVERY STATE
+         (30 Dec 2026, pcPrimaries; the action bar's Save never one, as the
+         Lab's): at 390 in the page's font, with the price typed, the work
+         bar's Save alone; the name asked for from the action bar, the form's
+         Save alone; the page opened again, "Continue this deal" alone; the
+         full model, the work bar's Save alone; its Scenarios chosen and "Save
+         this property first" pressed, the form's Save alone, and with
+         Acquisition chosen (the form out of sight, no redraw) the work bar's
+         Save again. At 1440 in Verdana, typed into straight at the page's
+         top: the box where it was. Fails on 7fa25bce4: two or three filled at
+         390 in each of those states. The top bar is the one shown (the app's;
+         the public header, first in the page, is hidden here). */
       {
         const PEEK = `(() => {
           const shown = (n) => !!n && n.getClientRects().length > 0 && getComputedStyle(n).visibility !== 'hidden';
-          const dock = document.querySelector('body > .dock'), tb = document.querySelector('.topbar');
+          const dock = document.querySelector('body > .dock'), tb = [...document.querySelectorAll('.topbar')].find(shown);
           const a = document.getElementById('pc-enter'), ab = a && shown(a) ? a.getBoundingClientRect() : null;
           const n = document.getElementById('d-price'), b = n ? n.getBoundingClientRect() : null;
           return { prim: [...document.querySelectorAll('#views .btn-primary, body > .dock .btn-primary, body > .dock .ls-act-primary')].filter(shown).map(x => x.textContent.trim()),
@@ -5714,9 +5725,58 @@ for (const w of [360, 390]) {
             for (let i = 0; i < 20; i++) { await sleep(200); e2 = await ev(PEEK); if (e2.a && !e2.a.primary) break; }
             if (e2.value !== '612000' || e2.focus !== 'd-price') fails.push(`${at}: typed 612000 into the price box, which reads "${e2.value}" with the keyboard on #${e2.focus}`);
             if (!e2.a || e2.a.primary || !e2.a.underLede) fails.push(`${at}: once a price is typed "Enter my figures" is ${e2.a ? (e2.a.primary ? 'still the primary' : 'not under the lede') : 'gone'}, not a secondary in its place`);
-            if (e2.prim[0] !== 'Save this property') fails.push(`${at}: once a price is typed the primaries in sight are ${JSON.stringify(e2.prim)}, not "Save this property" first`);
+            if (JSON.stringify(e2.prim) !== JSON.stringify(['Save this property'])) fails.push(`${at}: once a price is typed the primaries in sight are ${JSON.stringify(e2.prim)}, not the one "Save this property"`);
             if (before && e2.box && Math.abs(e2.box[0] - before[0]) > 2) fails.push(`${at}: the price box moved from ${before[0]}px to ${e2.box[0]}px on screen as the price was typed`);
             said.push(`${at} "Enter my figures" at ${e0.a.t}–${e0.a.b}px, the price box at ${before ? before.join('–') : '?'}px pressed`);
+            const waitPeek = async (cond) => {
+              let v = null;
+              for (let i = 0; i < 25; i++) {
+                await sleep(150);
+                v = await ev(`(() => ({ form: !!document.getElementById('pm-name-save'), resume: !!document.getElementById('pm-resume'), full: document.querySelectorAll('.pc-page .pc-sec').length > 0, peek: ${PEEK} }))()`);
+                if (cond(v)) break;
+              }
+              return v;
+            };
+            const one = (v, want, what) => { if (JSON.stringify(v.peek.prim) !== JSON.stringify([want])) fails.push(`${at}: ${what}, the primaries in sight are ${JSON.stringify(v.peek.prim)}, not the one "${want}"`); };
+            await ev(`(() => { document.getElementById('ls-act-save').click(); return true; })()`);
+            const o1 = await waitPeek(v => v.form);
+            if (!o1.form) fails.push(`${at}: with a price typed, the action bar's Save this opened no name form`);
+            else one(o1, 'Save', 'with a price typed and the name asked for');
+            await ev(`(() => { document.getElementById('pm-name-cancel')?.click(); return true; })()`);
+            one(await waitPeek(v => !v.form), 'Save this property', 'with a price typed and the name form cancelled');
+            await load('/property/calculator');
+            const o3 = await waitPeek(v => v.resume);
+            if (!o3.resume) fails.push(`${at}: the page opened again on a deal not saved, without "Continue, or start a new property?"`);
+            else {
+              one(o3, 'Continue this deal', 'with "Continue, or start a new property?" waiting');
+              await ev(`(() => { document.getElementById('pm-resume-continue').click(); return true; })()`);
+              await waitPeek(v => !v.resume);
+              await ev(`(() => { document.getElementById('pc-view-full').click(); return true; })()`);
+              const o4 = await waitPeek(v => v.full);
+              if (!o4.full) fails.push(`${at}: Full model pressed, the full model was not drawn`);
+              else {
+                one(o4, 'Save this property', 'in the full model');
+                await ev(`(() => { pcActivate('scenarios'); document.getElementById('pm-sc-save-first').click(); return true; })()`);
+                const o5 = await waitPeek(v => v.form);
+                if (!o5.form) fails.push(`${at}: in the full model's Scenarios, "Save this property first" opened no name form`);
+                else {
+                  one(o5, 'Save', 'in the full model\'s Scenarios with the name asked for');
+                  await ev(`(() => { pcActivate('acquisition'); return true; })()`);
+                  one(await waitPeek(v => v.peek.prim.length === 1 && v.peek.prim[0] !== 'Save'), 'Save this property', 'with that name form left open in Scenarios and Acquisition chosen');
+                }
+              }
+            }
+          }
+          if (w === 1440 && font) {
+            const t0 = await ev(`(async () => { document.activeElement?.blur?.(); scrollTo({ top: 0, behavior: 'instant' });
+              await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+              const f = document.getElementById('d-price'); f.focus({ preventScroll: true }); f.select(); return { y: Math.round(scrollY), peek: ${PEEK} }; })()`);
+            await send('Input.insertText', { text: '612000' }, sessionId);
+            let t1 = null;
+            for (let i = 0; i < 20; i++) { await sleep(200); t1 = await ev(PEEK); if (t1.a && !t1.a.primary) break; }
+            if (t0.y !== 0 || t0.peek.focus !== 'd-price' || !t0.peek.box || t0.peek.box[1] > t0.peek.floor) fails.push(`${at}: at the page's top (scrolled ${t0.y}px) the price box is at ${t0.peek.box ? t0.peek.box.join('–') : 'nowhere'}px with the keyboard on #${t0.peek.focus}, not whole on the first screen to type into`);
+            else if (!t1.box || Math.abs(t1.box[0] - t0.peek.box[0]) > 2) fails.push(`${at}: typed into at the page's top, the price box moved from ${t0.peek.box[0]}px to ${t1.box ? t1.box[0] : '?'}px on screen`);
+            if (JSON.stringify(t1.prim) !== JSON.stringify(['Save this property'])) fails.push(`${at}: typed into at the page's top, the primaries in sight are ${JSON.stringify(t1.prim)}, not the one "Save this property"`);
           }
           if (w === 360 && !font) {
             await ev(`(() => { document.getElementById('ls-act-save').click(); return true; })()`);
@@ -5745,7 +5805,8 @@ for (const w of [360, 390]) {
               if (JSON.stringify(s2.prim) !== JSON.stringify(['Enter my figures'])) fails.push(`${at}: the sample saved with its price untouched, the primaries in sight are ${JSON.stringify(s2.prim)}, not the one "Enter my figures"`);
               /* A name form left open under another key — the full model's
                  "Save this property first", left by pressing Quick model —
-                 is not this bar's: it changes nothing here. */
+                 is not drawn in the Quick model, and what is filled follows
+                 what is drawn (pcPrimaries): it changes nothing here. */
               const s3 = await ev(`(async () => { PM_NAME = { key: 'sc-first', label: 'Name', value: '', submit: 'Save', page: pageOnScreen() }; render();
                 await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); const p = ${PEEK}; PM_NAME = null; render(); return p; })()`);
               if (JSON.stringify(s3.prim) !== JSON.stringify(['Enter my figures'])) fails.push(`${at}: with another page part's name form left open the primaries in sight are ${JSON.stringify(s3.prim)}, not the one "Enter my figures"`);

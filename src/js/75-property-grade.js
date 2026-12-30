@@ -2899,11 +2899,13 @@ function propertyBarActions() {
       if (!pcViewIsFull()) pcSwitchView(true);
       goToPropertySection('scenarios', { focus: '#pm-sc-title' });
     } },
-    /* The bar's one filled action, except while the price is the sample's
-       (pcSaveQuiet): "Enter my figures" or the name form's Save leads, and
-       the sample's figures are not the reader's yet, as the Scenario Lab's
-       bar Save is not filled. */
-    { id: 'ls-act-save', label: 'Save this', icon: 'bookmark', primary: !(quick && pcSaveQuiet), disabled: !can,
+    /* Never the filled one, as the Scenario Lab's phone bar Save is not
+       (labBarActions): the page's own primary — "Enter my figures", the work
+       bar's Save, an open name form's Save or "Continue this property"
+       (pcPrimaries) — is the one. Filled here too, a phone showed two or
+       three: this and the work bar's Save, for the same save (30 Dec 2026,
+       the PR #22 review; measured on 7fa25bce4 in 12 of 14 states at 390). */
+    { id: 'ls-act-save', label: 'Save this', icon: 'bookmark', disabled: !can,
       aria: !can ? 'Saved in this browser' : st.kind === 'model' && st.sc ? 'Save this scenario' : 'Save this property',
       said: 'Saved in this browser — change a figure to save it again.', onclick: () => pmSaveProperty({ key: 'bar-save', returnId: 'ls-act-save', focus: ['#ls-act-save', '#pm-status'] }) },
   ];
@@ -3772,11 +3774,10 @@ function pcQuickElsLink() {
    pressed at a desk's page top, Start here hidden, could not be scrolled
    back by stayPut); in the full model always a secondary, its bar's Save
    the primary as before. In the Quick model, while the price is still
-   the sample's the work bar's Save or Compare scenarios and the phone bar's
-   Save are secondaries (pcSaveQuiet: propertyModelBar, propertyBarActions),
-   as the Scenario Lab's head did on Day 18, and it is the page's one primary
-   (pcEnterOn) except while the bar's own name form is open, whose Save is
-   then the one; once a price is typed it stays where it is as a
+   the sample's the work bar's Save or Compare scenarios is a secondary
+   (pcSaveQuiet), as the Scenario Lab's head did on Day 18, and it is the
+   page's one primary except while a question waits (pcPrimaries); once a
+   price is typed it stays where it is as a
    secondary, so nothing above the box the reader is typing in changes height
    (a box on a desk's first screen, at the page's top, could not be scrolled
    back by stayPut), and the bar's action is the primary again. A real link
@@ -3787,15 +3788,32 @@ function pcQuickElsLink() {
    here, at once and inside the tap, so a phone raises its keyboard and a
    second press works as the first did. */
 const PC_ENTER_WORDS = 'Enter my figures';
-let pcEnterOn = false, pcSaveQuiet = false;
-/* The work bar's name form, open on this page: only its keys and its page,
-   as pmNameForm draws it (71-property-models.js), so a form left open
-   elsewhere (My properties' Rename, the full model's scenarios) changes
-   nothing here. */
-function pcBarNaming() {
-  const n = PM_NAME;
-  return !!n && n.page === pageOnScreen() && (n.key === 'bar-save' || n.key === 'bar-scenario');
+let pcSaveQuiet = false;
+/* ONE FILLED BUTTON ON THE CALCULATOR, IN EVERY STATE (30 Dec 2026, the PR #22
+   review: two at 1440 in 6 of 14 states, two or three at 390 in 12, measured
+   on 7fa25bce4). A question the page is waiting on is the one to answer: an
+   open name form's Save (the work bar's, a scenario's, the proposal's; the
+   "saved in another tab" Save over it) or "Continue this property". While
+   one is in sight, "Enter my figures" and the work bar's Save or Compare
+   scenarios are secondaries, as the Scenario Lab's head is while its name
+   form is open (labDraw). Otherwise the link leads while the price is the
+   sample's (pcSaveQuiet) and the bar's action after. Read from what is
+   drawn, not from PM_NAME, so a form left open elsewhere — My properties'
+   Rename, or a scenario's in the full model when the Quick model is on —
+   changes nothing. In sight: on a phone the full model shows one section at
+   a time (PC_ACTIVE), and a form in another one is not, so the bar keeps its
+   Save filled; pcActivate and the phone width's edge call this again, as
+   neither redraws. `root`: the page being drawn, or the one on screen. */
+function pcPrimaries(root = document.querySelector('#views .pc-page')) {
+  if (!root) return;
+  const form = root.querySelector('#pm-name-save'), sec = form?.closest('.pc-sec');
+  const asking = !!root.querySelector('#pm-resume-continue')
+    || (!!form && (!sec || !lsPhone() || sec.classList.contains('is-on')));
+  const lead = (n, on) => { if (!n) return; n.classList.toggle('btn-primary', on); n.classList.toggle('btn-ghost', !on); };
+  lead(root.querySelector('#pc-enter'), pcSaveQuiet && !asking);
+  lead(root.querySelector('#wb-property-save'), !pcSaveQuiet && !asking);
 }
+if (typeof matchMedia === 'function') matchMedia(`(max-width: ${LS_BP.tablet - 0.02}px)`).addEventListener('change', () => pcPrimaries());
 function pcEnterLink(primary) {
   return el('div', { class: 'pc-enter-row' }, el('a', { class: `btn ${primary ? 'btn-primary' : 'btn-ghost'} pc-enter`, id: 'pc-enter', href: '#d-price',
     onclick: (e) => {
@@ -3842,18 +3860,16 @@ VIEWS.property = () => {
   const resume = propertyResumeChoice(d, arrival);
   const full = pcViewIsFull();
   const enterRow = !resume;
-  /* In the Quick model, the bar's and the phone bar's Save step down while
-     the price is the sample's, the name form open or not; and the link is the
-     primary except while the bar's name form is open: that form's Save is
-     the one to press, as on the Lab (labDraw). */
+  /* In the Quick model, the bar's Save steps down while the price is the
+     sample's, and the link leads; a question waiting outranks both
+     (pcPrimaries, once the page is drawn). */
   pcSaveQuiet = !full && enterRow && inputIsSeeded(d, 'price');
-  pcEnterOn = pcSaveQuiet && !pcBarNaming();
   /* The lede says the outcome (the owner's Day 20 wording, QT-D20-01, 2 Nov 2026, held to the head's one line; was "What owning this property would do to your cash, from the figures you enter."). */
   const head = pageHead({ title: 'Turn a property into a financial model', lede: 'See the cash needed, the monthly cost and how assumptions change the result.' });
   /* Inside the head's text, under the lede: beside it the lede would lose its
      one line, and a block of its own after the head would fall out of the
      head's rows on a wide screen (styles.css, .pc-page from 1366px). */
-  if (enterRow) head.querySelector('.page-hd-text').append(pcEnterLink(pcEnterOn));
+  if (enterRow) head.querySelector('.page-hd-text').append(pcEnterLink(pcSaveQuiet));
   wrap.append(head);
   wrap.append(el('details', { class: 'pc-more pc-more-page' }, [
     el('summary', { class: 'pc-more-sum' }, 'What this calculator models'),
@@ -3904,6 +3920,7 @@ VIEWS.property = () => {
        does (below), so the link to the full model is this deal's. */
     syncPropertyUrl(d);
     wrap.append(pcQuickView(d, m, propertyGrade(d, m), DK));
+    pcPrimaries(wrap);
     return wrap;
   }
   /* THE TWO QUESTIONS AND THE OBJECTIVE (the property decision layer, P1;
@@ -5776,6 +5793,7 @@ VIEWS.property = () => {
     pcL3('returns', 'Return, and tax on the rent, year by year', returnsPanel));
   rpt.outputs.append(checkCard, pcL3('gates', 'Against the methodology: each gate', gatesPanel), demandCard, envCard, pcL3('rests', 'What this rests on: every driving figure', ev), ...reportCards, propertyShareRow(d, paid), pcElsPanel(d), regNote);
   [acq, fnc, rnt, scn, rpt].forEach(s => wrap.append(s.node));
+  pcPrimaries(wrap);
   return wrap;
 };
 

@@ -820,9 +820,10 @@ function propertyResumeChoice(d = State.deal, arrival = null) {
 }
 
 /* quiet: while the price is the sample's (pcSaveQuiet, 75-property-grade.js)
-   "Enter my figures", or this bar's name form's Save while it is open, is
-   the page's one primary, and the bar's action — Save, or Compare scenarios
-   for a property saved with the sample's price — is a secondary. */
+   "Enter my figures" is the page's one primary, and the bar's action — Save,
+   or Compare scenarios for a property saved with the sample's price — is a
+   secondary. A name form or "Continue this property" in sight outranks
+   both, settled once the page is drawn (pcPrimaries). */
 function propertyModelBar(d = State.deal, { quiet = false } = {}) {
   const st = propertyStatus(d);
   const bar = el('section', { class: 'card pm-bar ls-bar', 'aria-label': 'The property on the calculator' });
@@ -966,6 +967,9 @@ function pcActivate(id) {
   document.querySelectorAll('.pc-page .pc-sec').forEach(n => n.classList.toggle('is-on', n.id === id));
   document.querySelectorAll('.pc-index-link').forEach(a => a.classList.toggle('is-on', a.dataset.sec === id));
   pcMarkCurrent();
+  /* A name form in the section left, or in the one chosen, came into sight
+     or went from it: which button is filled follows (pcPrimaries). */
+  pcPrimaries();
   /* An anchor followed with no script (:target) chooses no more once the
      script has chosen. */
   if (PC_SECTIONS.some(s => `#${s.id}` === location.hash) || location.hash === '#decide') history.replaceState(history.state, '', location.pathname + location.search);
