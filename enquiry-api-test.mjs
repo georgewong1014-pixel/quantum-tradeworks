@@ -16,6 +16,7 @@
  * but a reference ever comes back. Exit 0 when every check holds.
  */
 import { createServer } from 'node:http';
+import { createRequire, syncBuiltinESMExports } from 'node:module';
 import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
 import { existsSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -272,6 +273,50 @@ try {
   for (const col of ['logged_at', 'logged_by', 'owner', 'status', 'outcome', 'next_action', 'due_date', 'related_ref']) t(new RegExp(`^\\s+${col}\\s`, 'm').test(sql), `the person tracking enquiries has a column for ${col}`);
   t(/security_invoker = true/.test(sql) && /revoke all on public\.qt_enquiries_open from anon, authenticated/.test(sql), 'the tracking view is the invoker’s, and closed to the public roles');
   t(!/storage\.buckets/.test(sql), 'no file bucket is made: an enquiry carries no file');
+}
+
+/* THE CUSTOMER-SERVICE TRIAL (1 Jan 2027): no new workflow here. The gates
+   stay as the owner left them, an unconfigured function calls nothing and
+   writes nothing, and a report received by another route counts once. */
+
+/* A handler called directly, with every outbound call (its own fetch and the
+   global one) and every file or directory write counted. */
+const fsp = createRequire(import.meta.url)('node:fs/promises');
+async function counted(fn, req, env) {
+  const seen = { calls: [], writes: [], status: null, json: null };
+  const real = { writeFile: fsp.writeFile, mkdir: fsp.mkdir, fetch: globalThis.fetch };
+  const fetchImpl = async (url) => { seen.calls.push(String(url)); throw new Error('no network'); };
+  fsp.writeFile = async (p) => { seen.writes.push(String(p)); };
+  fsp.mkdir = async (p) => { seen.writes.push(String(p)); };
+  globalThis.fetch = fetchImpl; syncBuiltinESMExports();
+  try {
+    await fn({ socket: {}, headers: { 'content-type': 'application/json' }, ...req }, { writeHead: (s) => { seen.status = s; }, end: (b) => { seen.json = JSON.parse(b); } }, { env, fetchImpl, log: () => {}, buckets: new Map() });
+  } finally { Object.assign(fsp, { writeFile: real.writeFile, mkdir: real.mkdir }); globalThis.fetch = real.fetch; syncBuiltinESMExports(); }
+  return seen;
+}
+const srcOf = (name) => readFileSync(new URL(`./src/js/${name}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+{
+  const launch = srcOf('15-derivation.js'), form = srcOf('67-enquiry.js');
+  t(/^ {2}enquiry: \{ endpoint: '\/api\/enquiry', retention: '', storeRegion: '', mailboxHost: '' \},$/m.test(launch), 'the enquiry gates are blank in source: retention, storeRegion and mailboxHost');
+  t(/^const enquiryOffered = \(\) => !!\(LAUNCH\.enquiry && LAUNCH\.enquiry\.endpoint && LAUNCH\.enquiry\.retention && LAUNCH\.enquiry\.storeRegion && LAUNCH\.enquiry\.mailboxHost\);$/m.test(form) && form.includes('if (!enquiryOffered() ||'),
+    'the form is offered, and the store asked about, only when all of them are filled in');
+
+  for (const [name, env] of [['nothing configured', {}], ['an email service but no store', { QT_ENQUIRY_RESEND_KEY: 'RESEND_TEST_KEY', QT_ENQUIRY_TO: 'inbox@example.invalid' }]]) {
+    const off = await counted(handler, { method: 'POST', body: { ...good, email: 'test@example.invalid' } }, env);
+    t(off.status === 503 && off.json.reason === 'not-configured' && !('reference' in off.json), `${name}: POST is 503 not-configured, with no reference`);
+    t(off.calls.length === 0 && off.writes.length === 0, `${name}: no outbound call (no email) and nothing written`, JSON.stringify(off));
+    const probe = await counted(handler, { method: 'GET' }, env);
+    t(probe.json.configured === false && probe.calls.length === 0 && probe.writes.length === 0, `${name}: GET says configured: false, calls nothing and writes nothing`);
+  }
+
+  /* A synthetic enquiry received once, against a fake store and a fake
+     mailer, then replayed with the same submission ID. */
+  const sb = supabase(); let mails = 0;
+  const fetchImpl = async (url, init) => (url.startsWith('https://api.resend.com/') ? (mails++, { status: 200, json: async () => ({}) }) : sb(url, init));
+  const answers = [];
+  for (let i = 0; i < 3; i++) await handler({ method: 'POST', socket: {}, headers: { 'content-type': 'application/json' }, body: { ...good, email: 'test@example.invalid' } }, { writeHead: () => {}, end: (b) => answers.push(JSON.parse(b)) },
+    { env: { QT_ENQUIRY_SUPABASE_URL: SB.url, QT_ENQUIRY_SUPABASE_KEY: SB.key, QT_ENQUIRY_RESEND_KEY: 'RESEND_TEST_KEY', QT_ENQUIRY_TO: 'inbox@example.invalid' }, fetchImpl, log: () => {}, buckets: new Map() });
+  t(sb.rows.length === 1 && mails === 1 && answers.length === 3 && new Set(answers.map(a => a.reference)).size === 1, 'the same enquiry replayed twice: one record, one email, one reference', `${sb.rows.length} ${mails}`);
 }
 
 console.log(failed ? `${failed} enquiry-api check(s) broken.` : `all ${passed} enquiry-api checks hold`);
