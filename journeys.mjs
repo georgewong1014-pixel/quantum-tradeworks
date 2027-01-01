@@ -4098,12 +4098,66 @@ const JOURNEYS = [
        page made carries it, none leaves the site, and nothing says it was
        sent or received. Nothing but this browser's own storage is written,
        and that goes with the journey's context. */
+    /* THE CUSTOMER-SERVICE TRIAL (1 Jan 2027): "Open in my email program" is
+       pressed too (the mailto cancelled in the page, so no mail program
+       starts), the flow is taken again at two phone widths, and the local
+       report and enquiry stores are counted before and after: a case saved,
+       copied or opened as an email is no incoming case. */
     id: 'corrections', name: 'Correction case: reported from a company page, saved in this browser, reopened after a reload and copied — nothing sent',
     outcomes: ['Save the case: “saved in this browser. Nothing has been sent”', 'Copy it: the clipboard holds the case', 'Load /corrections afresh: the case is listed under its id',
-      'Open it: the same case, copied again', 'No request carried the case or left the site'],
+      'Open it: the same case, copied again', 'No request carried the case or left the site',
+      'Press “Open in my email program”: a mailto to the published address', 'On a phone at 390×844: saved, copied and opened as an email',
+      'On a phone at 360×800: saved, copied and opened as an email', 'The local report and enquiry stores hold no new case'],
     async run(j, tab) {
       const MARK = `synthetic journey case ${new Date().toISOString().slice(0, 16)}`;
       let id = null, saved = null, from = 0;
+      const local = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(new URL(BASE).origin);
+      /* The records a local server's two file stores hold, read from the
+         directories it names (not through the page). */
+      const cases = async () => {
+        const { readdir } = await import('node:fs/promises');
+        const out = {};
+        for (const [api, re] of [['report', /^QTR-\d+\.json$/], ['enquiry', /^enquiry-.+\.json$/]]) {
+          const probe = await fetch(new URL(`/api/${api}`, BASE + '/').href, { cache: 'no-store' }).then(r => r.json());
+          if (!probe.dir) throw new StepError(`the local server names no ${api} file store: ${JSON.stringify(probe).slice(0, 160)}`);
+          out[api] = (await readdir(probe.dir).catch(e => { if (e.code === 'ENOENT') return []; throw e; })).filter(f => re.test(f)).length;
+        }
+        return out;
+      };
+      const before = local ? await cases() : null;
+      /* The link is pressed as a reader presses it; the page's own handler
+         runs first, then the navigation is cancelled and the address kept. */
+      const pressMailto = async (caseId) => {
+        await tab.eval(`(window.__mailto = [], document.addEventListener('click', e => { const a = e.target.closest?.('a[href^="mailto:"]'); if (a) { window.__mailto.push(a.getAttribute('href')); e.preventDefault(); } }), true)`);
+        const where = await tab.where();
+        await tab.click(`document.querySelector('#drawer [data-support-mailto]')`, '“Open in my email program”');
+        const r = await tab.eval(`({ pressed: window.__mailto, address: supportEmail(), text: document.querySelector('#drawer textarea')?.value || '' })`);
+        const m = /^mailto:([^?]+)\?(.*)$/.exec(r.pressed[0] || '');
+        const q = m ? new URLSearchParams(m[2]) : null;
+        if (r.pressed.length !== 1 || !m || !r.address || m[1] !== r.address) throw new StepError(`pressing the link opened ${JSON.stringify(r.pressed).slice(0, 80)}, not one mailto to ${r.address}`);
+        if (!(q.get('subject') || '').includes(caseId) || q.get('body') !== r.text) throw new StepError('the mailto does not carry the case id and the reviewed text');
+        if (await tab.where() !== where) throw new StepError(`pressing the link moved the page to ${await tab.where()}`);
+      };
+      const phone = async (width, height) => {
+        await tab.S('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: true });
+        await tab.goto('/company/aapl-apple-inc');
+        await tab.click(visible('[data-action="report-error"]'), '“Report a data error”');
+        await tab.expect(`!!document.getElementById('err-description')`, '“Report a data error” opened no form');
+        await tab.fill(`document.getElementById('err-description')`, `${MARK} (${width})`, 'What looks wrong?');
+        await tab.click(byText('#drawer button', '/^Save this case here$/'), '“Save this case here”');
+        await tab.expect(`/^Case \\S+ saved here, not sent$/.test(document.getElementById('drawerTitle')?.textContent.trim() || '')`, 'saving did not confirm the case');
+        const r = await tab.eval(`({ id: State.corrections[0]?.id || null, text: document.querySelector('#drawer textarea')?.value || '', w: innerWidth, wide: document.documentElement.scrollWidth > innerWidth })`);
+        if (r.w !== width || r.wide) throw new StepError(`not a ${width}px layout without sideways scrolling: ${r.w}px${r.wide ? ', scrolls sideways' : ''}`);
+        if (!r.id || r.id === id || !r.text.includes(`(${width})`)) throw new StepError(`the case saved is not this one: ${r.id}`);
+        await tab.eval('navigator.clipboard.writeText("")');
+        await tab.click(byText('#drawer button', '/^Copy the (report|case)$/'), '“Copy the report”');
+        await tab.expect(`/Case copied/.test(document.getElementById('toast')?.textContent || '')`, 'copying said nothing was copied', 4000);
+        const clip = (await tab.eval('navigator.clipboard.readText()')).split('\r\n').join('\n');
+        if (clip !== r.text) throw new StepError('the clipboard does not hold the case saved');
+        await pressMailto(r.id);
+        await tab.goto('/corrections');
+        await tab.expect(`(document.getElementById('my-cases')?.innerText || '').includes(${JSON.stringify(r.id)})`, `/corrections does not list ${r.id}`);
+      };
       await step(j, tab, 'Open Apple’s company page', BUDGET.load, async () => {
         await tab.goto('/company/aapl-apple-inc');
         await tab.expect(`State.view === 'research' && /Apple/i.test(document.querySelector('main h1')?.textContent || '')`, 'the address did not open Apple’s company page');
@@ -4152,6 +4206,9 @@ const JOURNEYS = [
         const clip = (await tab.eval('navigator.clipboard.readText()')).split('\r\n').join('\n');
         if (clip !== saved) throw new StepError(`the clipboard holds ${JSON.stringify(clip.slice(0, 120))}, not the case saved`);
       });
+      await step(j, tab, 'Press “Open in my email program”: a mailto to the published address', BUDGET.action, async () => {
+        await pressMailto(id);
+      });
       await step(j, tab, 'Load /corrections afresh: the case is listed under its id', BUDGET.load, async () => {
         await tab.goto('/corrections');
         await tab.expect(`(document.getElementById('my-cases')?.innerText || '').includes(${JSON.stringify(id)})`, async () => `after a fresh load /corrections lists “${(await tab.eval(`(document.getElementById('my-cases')?.innerText || '').replace(/\\s+/g, ' ')`)).slice(0, 160)}”, not ${id}`);
@@ -4168,6 +4225,12 @@ const JOURNEYS = [
         const clip = (await tab.eval('navigator.clipboard.readText()')).split('\r\n').join('\n');
         if (clip !== saved) throw new StepError(`copied after the reload, the clipboard holds ${JSON.stringify(clip.slice(0, 120))}, not the case saved`);
       });
+      await step(j, tab, 'On a phone at 390×844: saved, copied and opened as an email', BUDGET.load * 2 + BUDGET.action * 4, async () => {
+        await phone(390, 844);
+      });
+      await step(j, tab, 'On a phone at 360×800: saved, copied and opened as an email', BUDGET.load * 2 + BUDGET.action * 4, async () => {
+        await phone(360, 800);
+      });
       await step(j, tab, 'No request carried the case or left the site', BUDGET.action, async () => {
         const site = new URL(BASE).origin;
         const sent = tab.sent.slice(from).filter(s => /^https?:/.test(s.url));
@@ -4179,8 +4242,21 @@ const JOURNEYS = [
         if (carried.length) throw new StepError(`the case went out in ${carried.length} request(s): ${carried[0].method} ${carried[0].url.slice(0, 100)}`);
         const away = sent.filter(s => new URL(s.url).origin !== site);
         if (away.length) throw new StepError(`the page asked ${away.length} address(es) off the site: ${away[0].url.slice(0, 100)}`);
+        /* The whole journey, from the first page: neither function is asked,
+           by any method, and nothing goes off the site. */
+        const all = tab.sent.filter(s => /^https?:/.test(s.url));
+        const apis = all.filter(s => /^\/api\/(report|enquiry)\b/.test(new URL(s.url).pathname));
+        const off = all.filter(s => new URL(s.url).origin !== site);
+        if (apis.length || off.length) throw new StepError(`${apis.length} request(s) to /api/report or /api/enquiry and ${off.length} off the site: ${(apis[0] || off[0]).url.slice(0, 100)}`);
+        j.notes.push(`${all.length} requests: ${apis.length} to /api/report or /api/enquiry, ${off.length} off the site`);
         if (await tab.where() !== '/corrections') throw new StepError(`the journey ended on ${await tab.where()}, not /corrections — a mail program or another page was opened`);
       });
+      await step(j, tab, 'The local report and enquiry stores hold no new case', BUDGET.action, async () => {
+        if (!local) return;
+        const after = await cases();
+        if (after.report !== before.report || after.enquiry !== before.enquiry) throw new StepError(`the stores went from ${JSON.stringify(before)} to ${JSON.stringify(after)}`);
+        j.notes.push(`stores before ${JSON.stringify(before)}, after ${JSON.stringify(after)}`);
+      }, local ? undefined : { gated: 'the stores of a deployment are not readable from here; the request check above stands' });
     },
   },
   {

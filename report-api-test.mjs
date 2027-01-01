@@ -15,6 +15,8 @@
  * store configured, a store that fails). Exit 0 when every check holds.
  */
 import { createServer } from 'node:http';
+import { readFileSync } from 'node:fs';
+import { createRequire, syncBuiltinESMExports } from 'node:module';
 import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -197,6 +199,57 @@ try {
 } finally {
   server.close();
   await rm(dir2, { recursive: true, force: true });
+}
+
+/* THE CUSTOMER-SERVICE TRIAL (1 Jan 2027): no new workflow here. The gates
+   stay as the owner left them, an unconfigured function calls nothing and
+   writes nothing, and a report received by another route counts once. */
+
+/* A handler called directly, with every outbound call (its own fetch and the
+   global one) and every file or directory write counted. */
+const fsp = createRequire(import.meta.url)('node:fs/promises');
+async function counted(fn, req, env) {
+  const seen = { calls: [], writes: [], status: null, json: null };
+  const real = { writeFile: fsp.writeFile, mkdir: fsp.mkdir, fetch: globalThis.fetch };
+  const fetchImpl = async (url) => { seen.calls.push(String(url)); throw new Error('no network'); };
+  fsp.writeFile = async (p) => { seen.writes.push(String(p)); };
+  fsp.mkdir = async (p) => { seen.writes.push(String(p)); };
+  globalThis.fetch = fetchImpl; syncBuiltinESMExports();
+  try {
+    await fn({ socket: {}, headers: { 'content-type': 'application/json' }, ...req }, { writeHead: (s) => { seen.status = s; }, end: (b) => { seen.json = JSON.parse(b); } }, { env, fetchImpl, log: () => {}, buckets: new Map() });
+  } finally { Object.assign(fsp, { writeFile: real.writeFile, mkdir: real.mkdir }); globalThis.fetch = real.fetch; syncBuiltinESMExports(); }
+  return seen;
+}
+const srcOf = (name) => readFileSync(new URL(`./src/js/${name}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+{
+  const launch = srcOf('15-derivation.js'), learn = srcOf('65-learn.js');
+  t(/^ {2}reportSubmit: 'off-by-owner-decision-2026-11-18',$/m.test(launch), 'QTW-002: submission from the page is off in source (LAUNCH.reportSubmit)');
+  t(/^ {2}waitlistEndpoint: '',$/m.test(launch), 'the waitlist endpoint is blank in source');
+
+  const off = await counted(handler, { method: 'POST', body: good }, {});
+  t(off.status === 503 && off.json.reason === 'not-configured' && !('receipt' in off.json), 'unconfigured: POST is 503 not-configured, with no receipt');
+  t(off.calls.length === 0 && off.writes.length === 0, 'unconfigured: POST makes no outbound call and writes nothing', JSON.stringify(off));
+  const probe = await counted(handler, { method: 'GET' }, {});
+  t(probe.status === 200 && probe.json.configured === false && probe.calls.length === 0 && probe.writes.length === 0, 'unconfigured: GET says configured: false, calls nothing and writes nothing');
+
+  /* THE TEST KEY, DOCUMENTED, NOT ENDORSED: the production code honours
+     localStorage qt.reportSubmitTest='1' (65-learn.js), so anyone can set it
+     in their own browser and lift the page's half of the gate. What holds then
+     is the server: unconfigured, it stores nothing and sends nothing. */
+  const fnSrc = /^const reportSubmitOff = \(\) => \{\n[\s\S]*?\n\};$/m.exec(learn)?.[0];
+  const offWith = (value) => new Function('LAUNCH', 'localStorage', `${fnSrc}\nreturn reportSubmitOff();`)({ reportSubmit: 'off-by-owner-decision-2026-11-18' }, { getItem: (k) => (k === 'qt.reportSubmitTest' ? value : null) });
+  t(!!fnSrc && offWith(null) === true && offWith('1') === false, 'the page’s gate is on, and the browser key qt.reportSubmitTest=1 lifts it (production code)');
+  t(probe.json.configured === false && off.status === 503 && off.calls.length === 0 && off.writes.length === 0, 'with that key set and the server unconfigured there is still no stored report and no email: 503');
+
+  /* A report received separately (synthetic), entered once into a configured
+     file store and replayed with the same case id. */
+  const d = await mkdtemp(join(tmpdir(), 'qt-report-test-'));
+  try {
+    const received = { ...good, id: 'QT-20270101-001-test', report: 'TEST report received by email from test@example.invalid' };
+    const statuses = [];
+    for (let i = 0; i < 3; i++) await handler({ method: 'POST', socket: {}, headers: { 'content-type': 'application/json' }, body: received }, { writeHead: (s) => statuses.push(s), end: () => {} }, { env: { QT_REPORTS_DIR: d }, log: () => {}, buckets: new Map() });
+    t(statuses.join() === '200,200,200' && (await readdir(d)).join() === 'QTR-1.json', 'a separately received report, replayed twice with the same id, is stored once', `${statuses.join()} ${(await readdir(d)).join()}`);
+  } finally { await rm(d, { recursive: true, force: true }); }
 }
 
 console.log(failed ? `${failed} report-api check(s) broken.` : `all ${passed} report-api checks hold`);
